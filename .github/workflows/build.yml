@@ -5,10 +5,14 @@ on:
   workflow_dispatch:
     inputs:
       scope:
-        description: "defs = core definitions only; full = everything plus the axiom audit"
+        description: "defs = core definitions only; full = everything plus the axiom audit; custom = the targets below"
         type: choice
-        options: [defs, full]
+        options: [defs, full, custom]
         default: defs
+      targets:
+        description: "Modules to build when scope is custom, separated by spaces"
+        type: string
+        default: ""
       minutes:
         description: "Stop the build step after this many minutes and save what finished"
         type: number
@@ -30,6 +34,7 @@ jobs:
     timeout-minutes: 355
     env:
       SCOPE: ${{ inputs.scope }}
+      TARGETS: ${{ inputs.targets }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -64,6 +69,9 @@ jobs:
         run: |
           set -o pipefail
           if [ "$SCOPE" = full ]; then targets="GaussianCore ResultsCore"
+          elif [ "$SCOPE" = custom ]; then
+            [[ "$TARGETS" =~ ^[A-Za-z0-9_.\ ]+$ ]] || { echo "targets must be module names"; exit 2; }
+            targets="$TARGETS"
           else targets="GaussianModel.Foundations.Defs.Code GaussianModel.Foundations.Statement.Category"; fi
           # Swap, plus a guard that stops the largest Lean process before memory runs out.
           # Without them one runaway module can take down the whole runner unsaved.
@@ -84,7 +92,7 @@ jobs:
           # live log. Hide it here; build.log (uploaded below) keeps everything.
           timeout ${{ inputs.minutes }}m lake build $targets 2>&1 | tee build.log \
             | grep --line-buffered -v 'designed for use with the module system' || status=$?
-          kill $sampler $guard
+          kill $sampler $guard 2>/dev/null || true
           [ ! -f guard.log ] || cat guard.log >> "$GITHUB_STEP_SUMMARY"
           echo "rebuilt=$(grep -cE 'Built (GaussianModel|Results)\.' build.log || true)" >> "$GITHUB_OUTPUT"
           {

@@ -231,13 +231,15 @@ theorem integrable_test (h : Continuous φ) (hs : HasCompactSupport φ) {g : ℝ
   Continuous.integrable_of_hasCompactSupport (by fun_prop) (hs.comp_left (g := Complex.ofReal) rfl).mul_right
 
 theorem fourier_deriv_eq_neg_mul (h : ContDiff ℝ ∞ φ) (hs : HasCompactSupport φ) (t : ℂ) : ft (deriv φ) t = -(ft φ t * (t * I)) := by
+  have ce : Continuous fun x : ℝ => Complex.exp (t * x * I) :=
+    Complex.continuous_exp.comp ((continuous_const.mul Complex.continuous_ofReal).mul continuous_const)
   have := integral_mul_deriv_eq_deriv_mul_of_integrable (u := fun x => (φ x : ℂ)) (u' := fun x => ↑(deriv φ x))
     (v := fun x => Complex.exp (t * x * I)) (v' := fun x => Complex.exp (t * x * I) * (t * I))
     (fun x _ => (h.differentiable (by simp) x).hasDerivAt.ofReal_comp)
     (fun x _ => by simpa using (((hasDerivAt_id x).ofReal_comp.const_mul t).mul_const I).cexp)
-    (integrable_test (g := fun x : ℝ => Complex.exp (t * x * I) * (t * I)) h.continuous hs (by fun_prop))
-    (integrable_test (g := fun x : ℝ => Complex.exp (t * x * I)) (h.continuous_deriv (by simp)) hs.deriv (by fun_prop))
-    (integrable_test (g := fun x : ℝ => Complex.exp (t * x * I)) h.continuous hs (by fun_prop))
+    (integrable_test (g := fun x : ℝ => Complex.exp (t * x * I) * (t * I)) h.continuous hs (ce.mul continuous_const))
+    (integrable_test (g := fun x : ℝ => Complex.exp (t * x * I)) (h.continuous_deriv (by simp)) hs.deriv ce)
+    (integrable_test (g := fun x : ℝ => Complex.exp (t * x * I)) h.continuous hs ce)
   simp only [← mul_assoc (φ _ : ℂ), integral_mul_const] at this
   simp only [ft, this, neg_neg]
 

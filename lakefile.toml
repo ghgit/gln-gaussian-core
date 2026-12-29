@@ -1,6 +1,9 @@
 name = "gln"
 defaultTargets = ["GaussianCore", "ResultsCore", "CoreAudit"]
 weakLeanArgs = ["-j4"]
+# These files don't use the module system. Without this, Lake repeats a warning for every
+# transitive import, which multiplies until Lake itself crashes.
+allowNonModules = true
 
 [[require]]
 name = "mathlib"

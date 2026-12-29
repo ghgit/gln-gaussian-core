@@ -186,7 +186,7 @@ theorem Mild.residue (h : Mild f) {ρ : ℂ} (lt : ρ.re < 2) :
   · refine .trans (le_of_eq (congrArg _ ?_)) (norm_sub_le_of_le (norm_mul_le_of_le le_rfl ((l y).trans_eq (by simp)))
       (norm_mul_le_of_le le_rfl (by simpa [norm_exp] : ‖cexp (-1 * y)‖ ≤ 1)))
     rw [q ρ]; linear_combination cexp (ρ ^ 2) * (f ρ * (ρ - -1)) * p
-  have n : s ≠ ρ := by grind
+  have n : s ≠ ρ := by rintro rfl; exact lt.ne e
   have := sub_ne_zero.2 n
   have := ne (s := s) (by simp [e])
   rw [dslope_of_ne _ n, slope_def_field]; rw [q s, q ρ]; field_simp; ring

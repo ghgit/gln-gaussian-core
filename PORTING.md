@@ -19,6 +19,10 @@ listed below with its reason, and the edited file carries a change notice.
   first full build, 12 of the 52 failing files failed only by running out of heartbeats. The
   setting limits how long Lean may work on a proof; it does not affect what is accepted.
 
+- `allowNonModules = true`. The core doesn't use Lean's module system, so Lake warned about
+  each file importing Mathlib and repeated the warning for every transitive import. One module
+  printed 113,568 of them, and Lake crashed. This is Lake's own opt-out.
+
 ## Source changes
 
 Every edited file starts with a one-line change notice.

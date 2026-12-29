@@ -171,7 +171,7 @@ instance : Building (Lim α) where
     have e : (fun n m => gap (tw a (X.1 n)) (tw a (X.1 m))) = fun n m => gap (X.1 n) (X.1 m) := by
       funext n m; simp only [gap, ex_tw]
     exact e ▸ Lim.cauchy X)⟩
-  volume_mono₂ {X Y} h := le_of_tendsto_of_tendsto' (tendsto_aux X) (tendsto_aux Y) fun n => volume_mono₂ (h n)
+  volume_mono₂ {X Y} h := le_of_tendsto_of_tendsto' (tendsto_aux X) (tendsto_aux Y) fun n => volume_mono₂ (show X.1 n ≤ Y.1 n from h n)
   volume_modular X Y := tendsto_nhds_unique (((tendsto_aux (X ⊔ Y)).add (tendsto_aux (X ⊓ Y))).congr fun _ => volume_modular ..)
     ((tendsto_aux X).add (tendsto_aux Y))
   volume_twist₂ a X := by simpa using ((tendsto_aux X).sub_const a).limUnder_eq
