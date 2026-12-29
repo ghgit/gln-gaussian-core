@@ -65,6 +65,10 @@ theorem height_kcomap (G : L.Sheaf κ) : height (G.scalarComap f) = height G - h
 theorem height_kcomap_le (G : L.Sheaf κ) : height (G.scalarComap f) ≤ height G := by simp [height_kcomap]
 
 variable {f} in
+-- TEMPORARY profiling
+set_option maxHeartbeats 3000000 in
+set_option trace.profiler true in
+set_option trace.profiler.threshold 5000 in
 theorem sheaf_height_scalarMap_eq (h : ∀ x ∈ F, act f x = 0 → x = 0) : height (F.scalarMap₂ f) = height F := by
   have e : F ⊓ scalarKer f = ⊥ := le_bot_iff.1 fun x m => h x m.1 m.2
   have k := height_kexact f F

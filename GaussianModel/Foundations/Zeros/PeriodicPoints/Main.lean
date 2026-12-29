@@ -75,7 +75,7 @@ theorem Orbits.le_integral (h : Orbits x H ℓ) (k : C.energy.Crosses κ) (ex : 
     {B} (b : C.energy.Tame B) (off : 1 ∉ tsupport B) (one : ∀ i, ∀ z ∈ classes (H i) (-t), 1 < B z) {c : ℝ} (pos : 0 < c) (lt : c < w) :
     c / Real.exp t * (Fintype.card β * ℓ) ≤ ∫ z, B z ∂κ := by
   choose θ mθ pθ using ex
-  have eθ i : Z.exp (θ i) = Real.exp t := congrArg _ (pθ i)
+  have eθ i : Z.exp (θ i) = Real.exp t := congrArg Real.exp (pθ i)
   obtain ⟨q, l, l'⟩ := exists_between lt
   obtain ⟨δ, pδ, sδ⟩ := (isCompact_iUnion fun i => isCompact_classes (h.closed i) (-t)).exists_thickening_subset_open
     (isOpen_lt continuous_const b.2) (iUnion_subset one)
