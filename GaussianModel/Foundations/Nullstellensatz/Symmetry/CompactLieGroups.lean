@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Galois.CompactGroups.Main
 
 noncomputable section
@@ -174,8 +175,10 @@ theorem Nearest.mean_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsP
 theorem Nearest.average_le {α : Type*} [Fintype α] [Nonempty α] {x : α → G} (k : M.Nearest y g)
     (e : (Fintype.card α : ℝ)⁻¹ • ∑ a, M (x a) = y) : ‖y - M g‖ ≤ 2 * M.κ * ((Fintype.card α : ℝ)⁻¹ * ∑ a, ‖M (x a) - y‖ ^ 2) := by
   let _ : MeasurableSpace α := ⊤
-  simpa [PMF.integral_eq_sum, Finset.mul_sum] using
-    k.mean_le (μ := (PMF.uniformOfFintype α).toMeasure) (x := x) .of_discrete (by simpa [PMF.integral_eq_sum, Finset.smul_sum] using e)
+  let p : PMF α := PMF.ofFintype (fun _ => (Fintype.card α : ENNReal)⁻¹) (by
+    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]; exact ENNReal.mul_inv_cancel (by simp) (by simp))
+  simpa [p, PMF.integral_eq_sum, Finset.mul_sum] using
+    k.mean_le (μ := p.toMeasure) (x := x) .of_discrete (by simpa [p, PMF.integral_eq_sum, Finset.smul_sum] using e)
 
 variable (M) [CompactSpace G]
 

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.ArtinReciprocity.CongruenceSubgroup
 import GaussianModel.Foundations.ArtinReciprocity.LatticeHerbrandQuotient
 
@@ -231,7 +232,7 @@ theorem herbrand_units (gen : ∀ g, g ∈ Subgroup.zpowers σ) :
   refine herbrand_lattice (ι := point) (fun a b => by ext; simp [point, Cover.mul_def]; ring) (fun _ _ _ => rfl) ?_ L.span_units gen L.finite_units
   rintro g a ⟨m, k⟩
   obtain ⟨u, e⟩ := ideal_eq_one.1 k
-  exact ⟨L.stable_W g a m, ideal_eq_one.2 ⟨Units.map (MulDistribMulAction.toMonoidHom _ g) u, congrArg g e⟩⟩
+  exact ⟨L.stable_W g a m, ideal_eq_one.2 ⟨Units.map (MulDistribMulAction.toMonoidHom _ g) u, (RingOfIntegers.coe_smul' g (u : 𝓞 K)).trans (congrArg g e)⟩⟩
 
 theorem card_dvd (σ : Gal(K/F)) :
     Nat.card Gal(K/F) ∣ (L.W.map (nrm Gal(K/F)) ⊓ ideal.ker).relIndex (L.W ⊓ ideal.ker ⊓ (dif σ).ker) := by

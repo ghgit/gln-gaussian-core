@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Fibres.Packings
 import GaussianModel.Foundations.Fibres.FlatFamilies
 import GaussianModel.Foundations.RiemannRoch.Basic
@@ -24,7 +25,6 @@ theorem ht_sorted_le {B : ℕ → L.Sub Unit} {p e : ℝ} (b : ∀ i, Bdl (B i))
     cases r; · simp
     grw [step, ih, ih]
     · rw [binTail_succ]; push_cast; linarith
-    · linarith
 
 theorem exists_level {p ε : ℝ} (e : ℝ) (e0 : 0 ≤ e) (hε : 0 < ε) (l : ε ≤ p) (p1 : p ≤ 1) : ∃ m r : ℕ, (p - ε) * (m + 1) ≤ r ∧ r ≤ m + 1 ∧
     1 - binTail p (m + 1) r ≤ ε ∧ (m + 1) * (1 - binTail p m r) * e ≤ ε := by

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.PeriodicPoints.OrbitPiece
 
 noncomputable section
@@ -66,6 +67,10 @@ theorem le_of_forall_mul {a b : ℝ} (k : ℝ) (h : ∀ ε > 0, a ≤ b + k * ε
 
 variable [C.Wide] [C.Subadditive] [C.Flat] [C.Cancels] [C.Composes] {x : ∀ i, PPoint C.Const C.Alg (Φ i)} {H : β → Subgroup Z} {κ : Measure Z} {w : ℝ}
 
+-- TEMPORARY profiling
+set_option maxHeartbeats 3000000 in
+set_option trace.profiler true in
+set_option trace.profiler.threshold 5000 in
 theorem Orbits.le_integral (h : Orbits x H ℓ) (k : C.energy.Crosses κ) (ex : ∀ i, ∃ θ ∈ H i, Z.pos θ = t) (wt : Weight C (Real.exp t) w)
     {B} (b : C.energy.Tame B) (off : 1 ∉ tsupport B) (one : ∀ i, ∀ z ∈ classes (H i) (-t), 1 < B z) {c : ℝ} (pos : 0 < c) (lt : c < w) :
     c / Real.exp t * (Fintype.card β * ℓ) ≤ ∫ z, B z ∂κ := by

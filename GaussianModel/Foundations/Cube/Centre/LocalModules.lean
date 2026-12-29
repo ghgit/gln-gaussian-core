@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Cube.RankSpaces.DefinableLattices
 import GaussianModel.Foundations.Cube.Volumes.Basic
 
@@ -48,15 +49,15 @@ theorem Spot.open_iff (ω : Spot Φ) {m : Matrix ι κ (Lam A s)} : (ω.order s)
     refine ⟨shift A s (-e) • a, fun k i => mul_mem (shift_local _) (Subring.closure_mono ?_ (ha k i)), ?_⟩
     · rintro _ ⟨a, g, h, e, -, rfl⟩; exact ⟨a, g, h, e, rfl⟩
     · rw [show m * shift A s (-e) • a = shift A s (-e) • (m * a) from Matrix.ext fun i j => by
-        simp [mul_apply, Finset.mul_sum, ← mul_assoc, shift_comm (-e) (m i _)], h, smul_smul, ← shift_add]; simp
+        simp [Matrix.mul_apply, Finset.mul_sum, ← mul_assoc, shift_comm (-e) (m i _)], h, smul_smul, ← shift_add]; simp
   · rintro ⟨a, ha, h⟩
     obtain ⟨z, hz, ha⟩ := ω.clear ha
-    exact ⟨z, hz, z • a, ha, h ▸ Matrix.ext fun i j => by simp [mul_apply, Finset.mul_sum, ← mul_assoc, (ω.order s).comm z hz (m i _)]⟩
+    exact ⟨z, hz, z • a, ha, h ▸ Matrix.ext fun i j => by simp [Matrix.mul_apply, Finset.mul_sum, ← mul_assoc, (ω.order s).comm z hz (m i _)]⟩
 
 theorem full_rows {m : Matrix ι κ (Lam A s)} (h : Full m) (d : ι → ℝ) : Full (.of fun i k => shift A s (d i) * m i k) := by
   obtain ⟨a, ha, h1, h0⟩ := h
   have e i j : (of (fun i k => shift A s (d i) * m i k) * of fun k j => a k j * shift A s (-d j)) i j =
-      shift A s (d i) * (m * a) i j * shift A s (-d j) := by simp [mul_apply, Finset.mul_sum, Finset.sum_mul, mul_assoc]
+      shift A s (d i) * (m * a) i j * shift A s (-d j) := by simp [Matrix.mul_apply, Finset.mul_sum, Finset.sum_mul, mul_assoc]
   exact ⟨.of fun k j => a k j * shift A s (-d j), fun k j => mul_mem (ha k j) (shift_local _),
     fun i => by rw [e, h1]; simp [← shift_add], fun i j h => by rw [e, h0 i j h]; simp⟩
 
@@ -85,7 +86,7 @@ def measure : Measure (ω.spot.order s) where
   perm {ι _ _} _ _ _ m e := by
     classical
     have := ω.is.left ((1 : Matrix ι ι (Lam A s)).submatrix e id) m (Fintype.card_congr e) fun i j => Def.one_mem (e i) j
-    rw [show (1 : Matrix ι ι (Lam A s)).submatrix e id * m = m.submatrix e id from Matrix.ext (by simp [mul_apply, one_apply])] at this
+    rw [show (1 : Matrix ι ι (Lam A s)).submatrix e id * m = m.submatrix e id from Matrix.ext (by simp [Matrix.mul_apply, Matrix.one_apply])] at this
     simpa only [Spot.open_iff] using this
   shear {ι μ κ} _ _ _ m n b h h' := by
     classical
@@ -94,7 +95,7 @@ def measure : Measure (ω.spot.order s) where
     let d : ι ⊕ μ → ℝ := Sum.elim (fun _ => e) 0
     have k : fromBlocks (1 : Matrix ι ι (Lam A s)) (shift A s e • b) 0 (1 : Matrix μ μ (Lam A s)) * of (fun i k => shift A s (d i) * fromRows m n i k) =
         of fun i k => shift A s (d i) * fromRows (m + b * n) n i k :=
-      Matrix.ext (by simp [d, mul_apply, one_apply, mul_add, Finset.mul_sum, mul_assoc])
+      Matrix.ext (by simp [d, Matrix.mul_apply, Matrix.one_apply, mul_add, Finset.mul_sum, mul_assoc])
     have := ω.is.left _ _ rfl (by simp [Def.one_mem, he]) (full_rows h d) (k ▸ full_rows h' d)
     rw [k, ω.is.rows d _ h, ω.is.rows d _ h'] at this; linarith
 

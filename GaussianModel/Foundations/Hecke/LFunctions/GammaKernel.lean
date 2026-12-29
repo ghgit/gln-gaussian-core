@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Hecke.LFunctions.Theta
 import GaussianModel.Foundations.Hecke.LFunctions.Laplace
 
@@ -58,7 +59,7 @@ theorem integral_bump (v) (h : 0 < s.re) : ∫ x, ψ.bump v s x = ψ.gammaAt v s
   · have := Measure.integral_comp_mul_left (fun x : ℝ => exp ((s + ψ.shift v) / 2 * x - (π * Real.exp x : ℝ))) 2
     rw [key (by simpa using pos) Real.pi_pos] at this
     convert this using 1
-    · simp only [bump, e]; congr; ext; push_cast; ring_nf
+    · simp only [bump, e]; refine integral_congr_ae (.of_forall fun x => ?_); push_cast; ring_nf
     · simp [gammaAt, e, Gammaℝ_def]; ring_nf
   · convert key pos Real.two_pi_pos using 1
     · simp [bump, e, mul_comm]

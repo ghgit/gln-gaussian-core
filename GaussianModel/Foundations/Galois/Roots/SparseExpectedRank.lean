@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Galois.LinearAlgebra
 
 namespace GaussianFoundations.Galois
@@ -34,7 +35,7 @@ theorem Sparse.of_off (r : R.Countable) (t : T.Countable) (h : ∀ {κ : Type} [
   obtain ⟨V, l, v, a⟩ := On.exists_countable a
   obtain ⟨W, l', w, x⟩ := On.exists_countable x
   obtain ⟨g, f, d⟩ := exists_copy (T := W \ R) (r.union v) (w.mono fun _ h => h.1) t (by grind)
-  have := h ((w.mono fun _ h => h.1).image g) d.symm (On.copy (On.mono x (by simp)) fun s m => f s (.inl m))
+  have := h ((w.mono (show W \ R ⊆ W from fun _ h => h.1)).image g) d.symm (On.copy (On.mono x (by simp)) fun s m => f s (.inl m))
   rw [← (perm g).rk_eq, perm_tens, On.fixed a fun s m => f s (.inr m)]; simpa using this
 
 theorem Sparse.of_copies {A : N.Sub Unit} (r : R.Countable) (t : T.Countable) (d : Disjoint R T) (h : ∀ g : ℕ → Perm Site, Copies R T g → ∀ m k,

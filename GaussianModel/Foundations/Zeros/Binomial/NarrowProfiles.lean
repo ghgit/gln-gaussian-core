@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.Binomial.Combs
 import GaussianModel.Foundations.Zeros.CrossingMeasure
 import GaussianModel.Foundations.Zeros.RiemannZeta.Mertens
@@ -142,7 +143,7 @@ theorem tame_narrowProfile_inf_const (n : 0 ≤ s) : 𝓔.Tame (scaledBumpProfil
   have k : HasCompactSupport fun ξ => t * χ (ξ / r) := (χ.hasCompactSupport.comp_homeomorph (.mulRight₀ r⁻¹ (by positivity))).mul_left
   obtain ⟨K, lip⟩ := ContDiff.lipschitzWith_of_hasCompactSupport k (contDiff_const.mul ((χ.contDiff (n := 1)).comp (contDiff_id.div_const r))) one_ne_zero
   refine (tame_plain g ⟨K, lip.min_const s⟩ (fun _ => le_min (mul_nonneg p χ.nonneg) n) (k.comp_left (g := (min · s)) (min_eq_left n)) fun ξ m => ?_).1
-  rw [χ.zero_of_le_dist (le_trans (by linarith [(one_le_div q).2 (l.trans m)]) (le_abs_self _)), mul_zero, min_eq_left n]
+  rw [χ.zero_of_le_dist (x := ξ / r) (le_trans (show χ.rOut ≤ ξ / r - c by linarith [(one_le_div q).2 (l.trans m)]) (le_abs_self _)), mul_zero, min_eq_left n]
 
 theorem tame_narrowProfile : 𝓔.Tame (scaledBumpProfile Z χ t r) := inf_of_le_left (b := fun _ : Z => t) (band_narrowProfile χ p q).2 ▸ tame_narrowProfile_inf_const χ g h p q l p
 

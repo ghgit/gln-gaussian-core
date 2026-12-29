@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Categories.FirstLimit.Basic
 import GaussianModel.Foundations.Categories.RescaledCodes.BoundedColength
 
@@ -28,7 +29,7 @@ theorem exists_twists {V : Q → ℕ → DivisorGroup P} (v : ∀ q n, 0 ≤ V q
     (ideal_degree_one.trans_le (ge_of_tendsto ((j q Δ h).sup (shallow q' h') (j q' Δ' h')).tendsto.2 ((d n).mono fun n d => ?_)))
   rw [Pi.sup_apply, ← ideal_inf _ (pos q h n) (pos q' h' n), show _ ⊓ _ = (0 : DivisorGroup P) from le_antisymm (fun p => ?_) (le_inf (pos q h n) (pos q' h' n))]
   · simp [Spectator.unit.degree]
-  exact not_lt.1 fun l => d p (pos_of_mul_pos_right (lt_min_iff.1 l).1 (by positivity)) (pos_of_mul_pos_right (lt_min_iff.1 l).2 (by positivity))
+  exact not_lt.1 fun l => d p (pos_of_mul_pos_right (lt_min_iff.1 l).1 (mul_nonneg h.le (Real.exp_pos _).le)) (pos_of_mul_pos_right (lt_min_iff.1 l).2 (mul_nonneg h'.le (Real.exp_pos _).le))
 
 variable {Λ τ}
 

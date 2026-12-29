@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.CurveSquare.WidthIndependence.Ideal
 import GaussianModel.Foundations.Places.Values
 
@@ -44,9 +45,12 @@ theorem len_le_zeros (n : Neutral N) (b : Bdl A) (s : A ⊔ N = ⊤) (l : sheaf 
     simp only [Pi.add_apply]
     by_cases z : v ∈ zeros A N t
     · rw [Set.indicator_of_mem z]
-      linear_combination t * h₁ + h₂ + mul_nonneg (exc_nonneg (val v A) (val v N)) (locLen_nonneg (lat N A) v)
+      have hx : 0 ≤ exc (val v A) (val v N) * locLen (lat N A) v := mul_nonneg (exc_nonneg (val v A) (val v N)) (locLen_nonneg (lat N A) v)
+      linear_combination t * h₁ + h₂ + hx
     · rw [Set.indicator_of_notMem z]
-      linear_combination t * (h₃ + locLen_nonneg (lat N (sat R)) v) + h₂ + mul_le_mul_of_nonneg_right (not_lt.1 z) (locLen_nonneg (lat N A) v)
+      have hz : t ≤ exc (val v A) (val v N) := not_lt.1 z
+      have hx : t * locLen (lat N A) v ≤ exc (val v A) (val v N) * locLen (lat N A) v := mul_le_mul_of_nonneg_right hz (locLen_nonneg (lat N A) v)
+      linear_combination t * (h₃ + locLen_nonneg (lat N (sat R)) v) + h₂ + hx
   rw [integral_add' (i ..) (i ..), integral_add' ((i ..).add j) (i ..), integral_add' (i ..) j] at h
   simp only [integral_const_mul, integral_locLen, hiddenPart_sup a, sheafCorank_move, show sheafCorank (lat N A) = 0 by simp [sheafCorank, s]] at h
   linear_combination h + t * (hiddenLength_anti m s'.ge + hiddenDegree_nonneg (lat N (sat R))) + mul_le_mul_of_nonneg_right q (hiddenDegree_nonneg (lat N A))

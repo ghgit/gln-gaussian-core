@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.MaassForms.AdicConstants.LargeMatrices.Defs
 import GaussianModel.Foundations.Motives.NumberFields.Embedding.SubfieldMatrices
 
@@ -72,7 +73,7 @@ theorem Below.of_zero_one (h : ∀ i u u', a i u u' = 0 ∨ a i u u' = 1) : Belo
 theorem Below.zero : Below (fun i => (0 : Matrix (ι i) (κ i) K)) D := .of_forall (by simp [Real.exp_nonneg])
 
 theorem Below.one [∀ i, DecidableEq (ι i)] : Below (fun i => (1 : Matrix (ι i) (ι i) K)) 0 :=
-  .of_zero_one fun _ _ _ => by rw [one_apply]; split <;> simp
+  .of_zero_one fun _ _ _ => by rw [Matrix.one_apply]; split <;> simp
 
 theorem abs_mul_le_exp {v : Spot K} {x y : K} {r s : ℝ} (h : v.abs x ≤ Real.exp r) (h' : v.abs y ≤ Real.exp s) : v.abs (x * y) ≤ Real.exp (r + s) :=
   (v.abs_mul_le x y).trans (Real.exp_add r s ▸ mul_le_mul h h' (v.abs_nonneg _) (Real.exp_nonneg _))

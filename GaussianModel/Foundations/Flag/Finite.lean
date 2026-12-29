@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Flag.Subquotient
 
 noncomputable section
@@ -24,7 +25,7 @@ theorem lawSupportedIn_Iic_iff : y.LawSupportedIn (Iic b) ↔ ∀ t > b, y t = �
 theorem lawSupportedIn_Icc_iff : y.LawSupportedIn (Icc a b) ↔ y a = ⊤ ∧ ∀ t > b, y t = ⊥ := eventually_and.trans (and_congr lawSupportedIn_Ici_iff lawSupportedIn_Iic_iff)
 
 theorem LawSupportedIn.comp (H : y.LawSupportedIn S) (h : Score φ) (m : MeasurableSet T) (e : MapsTo φ S T) : (y.comp φ h).LawSupportedIn T := by
-  rw [LawSupportedIn, law_comp]; exact (ae_map_iff h.mono.measurable.aemeasurable m).2 (H.mono e)
+  rw [LawSupportedIn, law_comp]; exact (ae_map_iff h.mono.measurable.aemeasurable m).2 (Filter.Eventually.mono H fun x hx => e hx)
 
 theorem lawSupportedIn_comp (y : Flag α) (h : Score φ) (m : MeasurableSet T) (e : ∀ x, φ x ∈ T) : (y.comp φ h).LawSupportedIn T :=
   LawSupportedIn.comp (S := univ) univ_mem h m fun x _ => e x

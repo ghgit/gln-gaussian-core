@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Defs.Code
 import GaussianModel.Foundations.Places.Values
 import GaussianModel.Foundations.Galois.Defs
@@ -72,11 +73,11 @@ def thickDist (D : PrimeDivisors L Nat.Primes) (x : PrimePlace L) (h : ℝ) (X Y
 structure Classes (D : PrimeDivisors L Nat.Primes) (Z : Flow) where
   given : Set (PrimePlace L)
   cls : PrimePlace L → Z
-  measurableSet : MeasurableSet given
+  measurableSet : MeasurableSet (given)
   measurable : Measurable cls
   pos_cls (x) : Z.pos (cls x) = Real.log x.1
   length : ℝ
-  heavy : ∃ c > 0, ∀ᶠ P in atTop, c ≤ window D length P given
+  heavy : ∃ c > 0, ∀ᶠ P in atTop, c ≤ window D length P (given)
 
 def HoldsForMostPlaces (D : PrimeDivisors L Nat.Primes) (Q : PrimePlace L → Prop) : Prop := ∀ ℓ, Tendsto (fun P => window D ℓ P {x | ¬Q x}) atTop (𝓝 0)
 

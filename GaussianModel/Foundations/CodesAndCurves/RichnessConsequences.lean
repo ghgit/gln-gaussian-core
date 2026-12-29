@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.CodesAndCurves.CellsAndCentres
 import GaussianModel.Foundations.Classes.Metric
 
@@ -51,7 +52,7 @@ theorem eventually_generic [Finite α] {C : ℝ} (hA : b.Fits C A) {p : I → Pr
     obtain ⟨V, hV, H⟩ := exists_congruent_family h hs e
     obtain ⟨t, ht, l⟩ := exists_le_exp z
     have hB : Bdl (B z) := Bdl.pi fun a => by simpa using hA.bdl _
-    filter_upwards [mem_cocountable.2 ((hV.smul fun _ => ht.le).summable hB hK.1).countable_support] with i (hi : _ = _)
+    filter_upwards [mem_cocountable.2 (s := {i | loss (t • V i) (B z) K = 0}) (show ({i | loss (t • V i) (B z) K = 0}ᶜ).Countable from ((hV.smul fun _ => ht.le).summable hB hK.1).countable_support)] with i (hi : _ = _)
     have hY : Neutral (Y i z) := Neutral.pi fun a => by simpa using (p i).fits.neutral _
     have d := (H i).1.smul ht
     have h1 : lenDist (t • V i) (B z) (Y i z) ≤ ddeg (t • V i) * (Fintype.card α * ε) := by

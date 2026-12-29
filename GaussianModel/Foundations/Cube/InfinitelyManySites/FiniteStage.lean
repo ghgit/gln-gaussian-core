@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Cube.InfinitelyManySites.DefinableSubspaces
 import GaussianModel.Foundations.Cube.InfinitelyManySites.AdmissibleCoefficients
 import GaussianModel.Foundations.Cube.InfinitelyManySites.CubeAxes
@@ -24,7 +25,7 @@ variable {s S C D}
 theorem nonempty_stage (F : Fibre s (coeffs s S) (places S) C D) (hD : 0 < D) : Nonempty (Stage s S C D) := by
   obtain ⟨p, deg, const, graph⟩ := F.lengths.exists_pre F.top_mem (𝒟 := finsuppDivisors K)
     (fun q => (part S q).comp (finsuppDivisors K).group.subtype) (by
-      rintro (_ | _) E E'; exacts [mul_min_of_nonneg _ _ (by positivity), rfl])
+      rintro (_ | _) E E'; exacts [mul_min_of_nonneg _ _ (inv_nonneg.2 (Nat.cast_nonneg (Module.finrank ℚ K))), rfl])
   refine ⟨F, p, fun E h => (deg _).trans ((sum_part S h).trans (degree_divisor E).symm),
     F.q_mem hD ?_ fun j => (const j).imp_right le_of_eq, fun r => (graph r).imp fun G h => ⟨h.1, h.2.1, ?_⟩⟩
   · refine ⟨⟨by simp, by simpa [p.ht_top, Lin.Sub.ker] using (p.ht_le (p.Def.top (ι := Unit)) (1 : Mat Unit Unit)).1⟩, ⟨by simp, p.ht_top.le⟩,

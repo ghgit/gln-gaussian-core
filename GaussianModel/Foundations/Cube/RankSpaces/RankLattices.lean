@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Cube.RankSpaces.DefinableLattices
 import GaussianModel.Foundations.LinearAlgebra.Lattice
 
@@ -68,7 +69,7 @@ theorem exists_rankLattice (O : Subring Λ) (r : ∀ ⦃ι κ : Type⦄ [Fintype
     { fn := r
       right m a h _ _ := right m a h
       perm {ι _ _} _ _ _ m e _ _ := by
-        convert left ((1 : Matrix ι ι Λ).submatrix e id) m; ext; simp [mul_apply, one_apply]
+        convert left ((1 : Matrix ι ι Λ).submatrix e id) m; ext; simp [Matrix.mul_apply, Matrix.one_apply]
       shear {ι μ _} _ _ _ m n b _ _ := by
         simpa [fromBlocks_mul_fromRows] using left (fromBlocks (1 : Matrix ι ι Λ) b 0 (1 : Matrix μ μ Λ)) (fromRows m n)
       tri a x b _ _ _ := tri a x b

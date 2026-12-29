@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.CostComplexityMeasures.ComplexityCalculus.LargeNumbers
 import GaussianModel.MaassForms.HardSubspace.Cost.WordFunnels
 
@@ -116,7 +117,7 @@ protected theorem wrap (h : Expands v T q S j x A A' M) (B : ℕ) (k : ∀ᶠ ω
   rw [e, key]
   refine ex_mix (h.mono (by linarith) (by linarith) fun _ _ h => h) (Q.nonneg _) c6 (le_trans ?_ c5) (fun _ _ _ => ?_) _ fun y Z hZ => ?_
   · simp only [Fintype.card_prod, Nat.cast_mul]; gcongr
-  · rw [Matrix.of_apply]; split_ifs <;> first | exact (bX _ _ _).trans c1 | simp [Real.exp_nonneg]
+  · rw [Matrix.of_apply]; split_ifs <;> first | (simp [Real.exp_nonneg]; done) | exact (bX _ _ _).trans c1
   rw [← key]
   exact (hZ.wrap Y α hX (fun w => (bX w).mono c1) (hJ.trans c1) (le_trans (by simp only [Fintype.card_prod, Nat.cast_mul]; gcongr) c2) c4 c3
     (hs.trans c1)).mono hb (by linarith)

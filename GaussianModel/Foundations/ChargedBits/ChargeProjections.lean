@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.ChargedBits.InitialAction
 import GaussianModel.Foundations.ChargedBits.SitePermutations
 import GaussianModel.Foundations.Flag.Opposite
@@ -44,7 +45,7 @@ variable {K : Type} [Field K] [NumberField K] {L : Lin} [Ranked L] [Complete L] 
 
 theorem linear : Flag.Additive W.q ∧ ∀ c ≥ (0 : ℝ), ∀ ξ, W.q (c • ξ) = c • W.q ξ :=
   let ⟨c, _, h⟩ := W.pair_q
-  Flag.linear_of_pair (c • Finsupp.linearCombination ℝ Finsupp.lapply) fun _ _ => by simp [h, Finsupp.linearCombination_apply]
+  Flag.linear_of_pair (c • Finsupp.linearCombination ℝ Finsupp.lapply) fun _ _ => by simp [h, Finsupp.linearCombination_apply]; exact .inl rfl
 
 theorem compl : IsCompl (W.q ξ t) ((W.q (-ξ)).above (-t)) := Flag.isCompl_above (W.linear.1.add_neg ξ) t
 

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Scalars.InheritedScalars
 import GaussianModel.Foundations.Sheaves.MonoidAction
 
@@ -65,7 +66,9 @@ theorem height_kcomap_le (G : L.Sheaf κ) : height (G.scalarComap f) ≤ height 
 
 variable {f} in
 theorem sheaf_height_scalarMap_eq (h : ∀ x ∈ F, act f x = 0 → x = 0) : height (F.scalarMap₂ f) = height F := by
-  simpa [show F ⊓ scalarKer f = ⊥ from le_bot_iff.1 fun x m => h x m.1 m.2] using height_kexact f F
+  have e : F ⊓ scalarKer f = ⊥ := le_bot_iff.1 fun x m => h x m.1 m.2
+  have k := height_kexact f F
+  rw [e] at k; simpa using k
 
 theorem length_scalarMap_eq_length_scalarComap (F : L.Sheaf ι) (G : L.Sheaf κ) : len (F.scalarMap₂ f) G = len F (G.scalarComap f) := by rw [len, len_eq]; linarith [height_kfibre f F G]
 theorem length_scalarMap_le (s : sat F ≤ sat F') : len (F.scalarMap₂ f) (F'.scalarMap₂ f) ≤ len F F' := length_scalarMap_eq_length_scalarComap f F _ ▸ len_mono le_rfl (le_scalarComap_scalarMap ..) s

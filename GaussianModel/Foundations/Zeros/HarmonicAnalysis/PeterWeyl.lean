@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.HarmonicAnalysis.CompleteReducibility
 
 noncomputable section
@@ -22,8 +23,8 @@ private theorem map_eq_one_of_forall_unitaryRep [FiniteDimensional ℂ H] {a : Z
 theorem eq_zero_of_orthogonal [CompleteSpace H] {v : H}
     (h : ∀ W : Submodule ℂ H, FiniteDimensional ℂ W → (∀ g, ∀ w ∈ W, L g w ∈ W) → v ∈ Wᗮ) : v = 0 := by
   have i : Integrable (fun g => rankOne ℂ (L g v) (L g v)) (haar Z) := integrable_haar <|
-    Continuous.clm_apply (f := fun g => ContinuousLinearMap.smulRightL ℂ H H (innerSL ℂ (L g v)))
-      ((ContinuousLinearMap.smulRightL ℂ H H).continuous.comp ((innerSL ℂ).continuous.comp (c v))) (c v)
+    Continuous.clm_apply (f := fun g => ContinuousLinearMap.smulRightL ℂ ℂ ℂ H H (innerSL ℂ (L g v)))
+      ((ContinuousLinearMap.smulRightL ℂ ℂ ℂ H H).continuous.comp ((innerSL ℂ).continuous.comp (c v))) (c v)
   let T : H →L[ℂ] H := ∫ g, rankOne ℂ (L g v) (L g v) ∂haar Z
   have eq (x y) : ⟪x, T y⟫_ℂ = ∫ g, ⟪x, L g v⟫_ℂ * ⟪L g v, y⟫_ℂ ∂haar Z := by
     rw [ContinuousLinearMap.integral_apply i, ← integral_inner (i.apply_continuousLinearMap y)]
@@ -73,7 +74,7 @@ theorem polys.separates {g h : Z.ker} (n : g ≠ h) : ∃ p ∈ polys Z, p g ≠
   simp [show σ.hom g = σ.hom h from Matrix.ext fun i j => n _ (σ.entry_mem i j)]
 
 theorem polys.dense {f : Z.ker → ℂ} (c : Continuous f) {ε : ℝ} (pos : 0 < ε) : ∃ p ∈ polys Z, ∀ g : Z.ker, ‖f g - p g‖ ≤ ε := by
-  let F : C(Z.ker, ℂ) →⋆ₐ[ℂ] Z → ℂ := ⟨⟨⟨⟨⟨fun f z => f (toKer Z z), rfl⟩, fun _ _ => rfl⟩, rfl, fun _ _ => rfl⟩, fun _ => rfl⟩, fun _ => rfl⟩
+  let F : C(Z.ker, ℂ) →⋆ₐ[ℂ] Z → ℂ := ⟨⟨⟨⟨⟨fun f z => f (toKer Z z), rfl⟩, fun _ _ => rfl⟩, rfl, fun _ _ => rfl⟩, fun _ => rfl, fun _ _ => rfl⟩, fun _ => rfl⟩
   have := ContinuousMap.starSubalgebra_topologicalClosure_eq_top_of_separatesPoints ((polys Z).comap F) fun g h n => by
     obtain ⟨p, m, n⟩ := polys.separates n
     refine ⟨_, ⟨⟨fun g => p g, (polys.continuous m).comp continuous_subtype_val⟩, ?_, rfl⟩, n⟩

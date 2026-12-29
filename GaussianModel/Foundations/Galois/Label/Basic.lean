@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Galois.Label.Defs
 import GaussianModel.Foundations.Sites.Independence
 
@@ -70,7 +71,7 @@ theorem isCompl_pow (h : MeasurableSet V) : IsCompl ((u V).pow ι) ((u Vᶜ).pow
 
 theorem dist_eq (h : MeasurableSet V) (h' : MeasurableSet V') : dist (u V) (u V') = u.law.real (V ∆ V') := by
   rw [dist_eq_rk, ← u.union h h', ← u.inter h h', u.rk_eq (h.union h'), u.rk_eq (h.inter h'),
-    ← measureReal_sdiff (inter_subset_left.trans subset_union_left) (h.inter h'), symmDiff_eq_sup_sdiff_inf]; rfl
+    ← measureReal_sdiff (inter_subset_left.trans subset_union_left) (h.inter h'), symmDiff_eq_sup_sdiff_inf]
 
 theorem eq_bot_iff (h : MeasurableSet V) : u V = ⊥ ↔ u.law V = 0 := by rw [← rk_eq_zero, u.rk_eq h, measureReal_eq_zero_iff]
 

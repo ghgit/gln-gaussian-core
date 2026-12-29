@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.RiemannZeta.ExponentialTestFunction
 
 noncomputable section
@@ -53,8 +54,8 @@ theorem summable_of_sparse (h : Sparse fun t => n t) : Summable fun t : ℝ => n
   summable_rho (fun _ => by positivity) (by simpa using h.summable)
 
 theorem summable_sq {n : ℝ → ℂ} (h : Sparse n) (s : ℂ) : Summable fun t : ℝ => n t / (s - 1 / 2 - t * I) ^ 2 :=
-  (h.summable_mul small_sq (up s)).neg.congr fun t => by
-    rw [show s - 1 / 2 - t * I = (up s - t) * I by unfold up; linear_combination (s - 1 / 2) * I_sq]; simp [mul_pow, div_eq_mul_inv]
+  (h.summable_mul small_sq (LFun.up s)).neg.congr fun t => by
+    rw [show s - 1 / 2 - t * I = (LFun.up s - t) * I by unfold LFun.up; linear_combination (s - 1 / 2) * I_sq]; simp [mul_pow, div_eq_mul_inv]
 
 theorem explicit (F : LFun.Formula 1 1 1 fun t => n t) (d : ContDiff ℝ ∞ A) (c : HasCompactSupport A) (p : tsupport A ⊆ Ioi 0) :
     HasSum (fun t => n t * tilde A t) ((∫ ξ, A ξ) + (∫ ξ, Real.exp ξ * A ξ) - ∫ ξ, A ξ ∂primeMeasure : ℝ) := by

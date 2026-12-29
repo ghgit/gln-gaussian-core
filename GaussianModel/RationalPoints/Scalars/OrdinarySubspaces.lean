@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Scalars.InheritedScalars
 
 noncomputable section
@@ -76,7 +77,8 @@ theorem ofSpace_le_iff {X : L.Sub ι} : ofSpace L E ≤ X ↔ ∀ v ∈ E, ∀ w
   rw [← rk_ofSpace (L := L), ofSpace_inf, inf_eq_left.2 h, rk_ofSpace]
 
 theorem rank_scalarMap_top [Ranked L] {ι : Type} [Fintype ι] (f : Matrix κ ι k) : rk (scalarMap₂ f ⊤ : L.Sub κ) = f.rank := by
-  rw [← ofSpace_range, rk_ofSpace, show actₗ k f = f.mulVecLin from LinearMap.ext (act_eq_mulVec f)]; rfl
+  rw [← ofSpace_range, rk_ofSpace, show actₗ k f = f.mulVecLin from LinearMap.ext (act_eq_mulVec f),
+    Matrix.finrank_range_mulVecLin]
 
 theorem scalarMap_top_eq_scalarKer {μ : Type} [Finite μ] {f : Matrix κ ι k} {g : Matrix μ κ k} (h : Function.Exact (act (V := k) f) (act g)) :
     (scalarMap₂ f ⊤ : L.Sub κ) = scalarKer g := by

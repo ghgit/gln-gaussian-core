@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.ExplicitFormula.LowFrequencyEnergy
 
 noncomputable section
@@ -65,7 +66,8 @@ theorem primes_le (h : 𝓔.Crosses κ) (c : Continuous a) (k : HasCompactSuppor
   · simp [e]
   have l := s _ e
   have o : (0 : ℝ) < n := Nat.cast_pos.2 (Nat.pos_of_ne_zero (by rintro rfl; norm_num at l))
-  have e : S n = {z | Z.pos z = Real.log n} := by ext z; rw [mem_ofPred, ← Real.exp_eq_exp, Real.exp_log o]; rfl
+  have e : S n = {z | Z.pos z = Real.log n} := Set.ext fun z => show Z.exp z = n ↔ Z.pos z = Real.log n by
+    rw [← Real.exp_eq_exp (x := Z.pos z), Real.exp_log o]; rfl
   have f : κ (S n) ≠ ⊤ := e ▸ (h.finite (Z.isCompact_preimage_pos isCompact_singleton) (by simp; linarith)).ne
   rw [setLIntegral_congr_fun (m n) (g := fun _ => .ofReal (a (Real.log n))) fun z k => by simp [(e ▸ k).out], setLIntegral_const, cut,
     κ.restrict_eq_self (t := {z | 1 ≤ Z.pos z}) fun z k => l.trans (e ▸ k).out.ge, ← ofReal_measureReal f, lintegral_smul_measure, lintegral_dirac, smul_eq_mul,
@@ -110,7 +112,7 @@ theorem explicit_le (h : 𝓔.Crosses κ) (l : FiniteLoss κ) (d : ContDiff ℝ 
   obtain ⟨s, b⟩ := b _ ((Nat.le_ceil r).trans le)
   have d' : ContDiff ℝ ∞ (slide a (Z.pos z)) := by unfold slide; fun_prop
   have k' : HasCompactSupport (slide a (Z.pos z)) := (k.comp_homeomorph (.subRight _)).mul_left
-  have e := Riemann.explicit d' k' ((closure_minimal s isClosed_Ici).trans (Ici_subset_Ioi.2 one_pos))
+  have e := Riemann.explicit d' k' ((closure_minimal (t := Ici 1) (fun ξ h => s ξ h) isClosed_Ici).trans (Ici_subset_Ioi.2 one_pos))
   simp only [tilde_slide, ← mul_assoc] at e
   refine ⟨_, e, ?_⟩
   have := primes_le h d'.continuous k' (fun x => mul_nonneg (by positivity) (p _)) s (u _)
@@ -130,7 +132,7 @@ theorem mean_series {b : ℝ → ℂ} (s : Summable b) (t : ℝ) :
     refine this.congr' (f.mono fun w h => ?_)
     simp only [mean, ← tsum_mul_left]
     have := s.countable_support.to_subtype
-    have e {g : ℝ → ℂ} (h : ∀ u, b u = 0 → g u = 0) : ∑' u, g u = ∑' u : support b, g u := (tsum_subtype_eq_of_support_subset fun u => mt (h u)).symm
+    have e {g : ℝ → ℂ} (h : ∀ u, b u = 0 → g u = 0) : ∑' u, g u = ∑' u : support b, g u := (tsum_subtype_eq_of_support_subset (s := support b) fun u => mt (h u)).symm
     rw [e (by simp +contextual), integral_tsum_of_summable_integral_norm fun _ => h.integrable_mul (by fun_prop)]
     · exact congrArg _ (funext fun z => Eq.symm (e (by simp +contextual)))
     · simp only [norm_mul (w _ : ℂ), n, integral_mul_const]; exact (s.norm.subtype _).mul_left _

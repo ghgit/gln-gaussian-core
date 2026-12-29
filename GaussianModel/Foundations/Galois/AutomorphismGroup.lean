@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Galois.Quotient
 
 noncomputable section
@@ -59,7 +60,7 @@ def convergent : SubField L where
   perm_mem g _ := fun ⟨Y, h⟩ => ⟨_, by simpa [Function.comp_def] using ((perm g).continuous.tendsto Y).comp h⟩
   closed ι _ := isClosed_of_closure_subset fun X h => cauchy_map_iff_exists_tendsto.1 <| Metric.cauchy_iff.2 ⟨inferInstance, fun ε e0 => by
     obtain ⟨X', ⟨Y, t⟩, d⟩ := Metric.mem_closure_iff.1 h (ε / 4) (by positivity)
-    refine ⟨{Z | dist Z Y < ε / 2}, (Metric.tendsto_nhds.1 t (ε / 4) (by positivity)).mono fun i k => show dist _ _ < _ from ?_,
+    refine ⟨{Z | dist Z Y < ε / 2}, (Metric.tendsto_nhds.1 t (ε / 4) (by positivity)).mono fun i k => show dist (σ i X) Y < ε / 2 from ?_,
       fun a (x : dist a Y < ε / 2) b (y : dist b Y < ε / 2) => by linarith [dist_triangle_right a b Y]⟩
     linarith [dist_triangle (σ i X) (σ i X') Y, (σ i).dist_eq X X']⟩
 

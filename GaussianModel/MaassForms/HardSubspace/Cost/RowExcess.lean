@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.CostComplexityMeasures.Ladders.Defs
 import GaussianModel.Foundations.Cube.Volumes.MaximumOfRanks
 import GaussianModel.MaassForms.HardSubspace.Cost.MeanCostIncrements
@@ -32,7 +33,7 @@ theorem shifted_cls (e : ℝ) (m : Matrix α β (Lam A s)) : shifted e (cls m) =
 theorem cls_copies [DecidableEq κ] (m : Matrix α β A) : cls (blockDiagonal fun _ : κ => m) = card κ • cls m := by simp [cls_sum]
 
 theorem cls_one (α : Type) [Fintype α] [DecidableEq α] : cls (1 : Matrix α α A) = card α • cls (1 : Matrix Unit Unit A) := by
-  rw [← cls_copies]; exact (cls_eq (.punitProd α) (.punitProd α) (by simp [blockDiagonal_apply, one_apply])).symm
+  rw [← cls_copies]; exact (cls_eq (.punitProd α) (.punitProd α) (by simp [blockDiagonal_apply, Matrix.one_apply])).symm
 
 namespace IsPreColengthFunction
 variable (h : IsPreColengthFunction O O' c)
@@ -123,8 +124,8 @@ def ofIntArray (Z : Arr α κ β κ ℤ) : Matrix β α (Lam A s) := .of fun b a
 
 omit [Fintype β] [Fintype α'] [DecidableEq α] [DecidableEq β] in
 theorem ofIntArray_mul (Z : Arr α κ β κ ℤ) (Y : Arr α' κ α κ ℤ) : ofIntArray ψ Z * ofIntArray ψ Y = ofIntArray ψ (Z * Y) := Matrix.ext fun _ _ => by
-  simp only [ofIntArray, mul_apply, of_apply, ← map_mul, ← map_sum]
-  congr 1; ext; simp [Matrix.sum_apply, mul_apply, Fintype.sum_prod_type]
+  simp only [ofIntArray, Matrix.mul_apply, of_apply, ← map_mul, ← map_sum]
+  congr 1; ext; simp [Matrix.sum_apply, Matrix.mul_apply, Fintype.sum_prod_type]
 
 include h in
 theorem excess_le [Nonempty α] [Nonempty κ] (k : ∀ g, ψ g ∈ O) (Z : Arr α κ β κ ℤ) (p : 0 < c (ofIntArray ψ Z)) :
@@ -136,14 +137,14 @@ theorem excess_le [Nonempty α] [Nonempty κ] (k : ∀ g, ψ g ∈ O) (Z : Arr �
     refine (lift_nsmul h Fintype.card_pos (cls (ofIntArray ψ Z))).ge.trans (le_trans ?_ (h.left (ofIntArray ψ σ') _ fun _ _ => k _))
     rw [← cls_copies, ofIntArray_mul, ofIntArray_mul]
     refine h.mono'.le id .swap fun i j => ?_
-    by_cases e : i.2 = j.2 <;> simp [ofIntArray, blockDiagonal_apply, mul_apply, σ, σ', S, e]
+    by_cases e : i.2 = j.2 <;> simp [ofIntArray, blockDiagonal_apply, Matrix.mul_apply, σ, σ', S, e]
     · congr 1; ext u; simp only [of_apply]; rw [Fintype.sum_eq_single ((u, i.1), j.2)] <;> simp +contextual
     · exact ψ.map_zero.symm.trans (congrArg ψ (Matrix.ext fun _ _ => (Finset.sum_eq_zero (by grind)).symm))
   have b : c (fromCols (1 : Matrix (κ × α) (κ × α) _) (ofIntArray ψ (σ α))) = card α * c (fromCols (1 : Matrix κ κ _) (ofIntArray ψ (swapArray κ))) := by
     refine .trans ?_ (lift_nsmul h Fintype.card_pos (cls _))
     rw [← cls_copies]
     refine h.mono'.eq (.refl _) (Equiv.sumProdDistrib ..).symm ?_
-    rintro i (j | j) <;> by_cases e : i.2 = j.2 <;> simp [ofIntArray, blockDiagonal_apply, one_apply, Prod.ext_iff, σ, swapArray, e]
+    rintro i (j | j) <;> by_cases e : i.2 = j.2 <;> simp [ofIntArray, blockDiagonal_apply, Matrix.one_apply, Prod.ext_iff, σ, swapArray, e]
     exact ψ.map_zero
   have := excess_mul h (ofIntArray ψ S) (ofIntArray ψ (σ α)) (fun i j => ?_) (lt_of_lt_of_le (by positivity) a)
   · simp only [b, Fintype.card_prod, Nat.cast_mul] at this; linarith

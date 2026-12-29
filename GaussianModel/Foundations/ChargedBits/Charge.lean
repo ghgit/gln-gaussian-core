@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Flag.Opposite
 import GaussianModel.Foundations.Sites.Independence
 import GaussianModel.Foundations.Slopes.Height
@@ -123,7 +124,7 @@ theorem auxiliaryMap_zero : S.raw 0 = 0 := (S.near 0).eq fun s t l => by
   simpa only [e, and_self] using Flag.antitone _ l.le
 
 theorem flag_additive_raw : Flag.Additive S.raw := by
-  have le ξ η a b : S.raw ξ a ⊓ S.raw η b ≤ S.raw (ξ + η) (a + b) := ge_of_tendsto (S.tendsto ..) <| eventually_mem_nhdsWithin.mono fun t (l : t < _) =>
+  have le ξ η a b : S.raw ξ a ⊓ S.raw η b ≤ S.raw (ξ + η) (a + b) := ge_of_tendsto (S.tendsto ..) <| eventually_mem_nhdsWithin.mono fun t (l : t < a + b) =>
     (inf_le_inf (S.near ξ (s := (t + a - b) / 2) (by linarith)).1 (S.near η (s := (t + b - a) / 2) (by linarith)).1).trans
       ((S.inf ..).trans (S.anti _ (by linarith)))
   have m ξ η : (S.raw ξ).mean + (S.raw η).mean ≤ (S.raw (ξ + η)).mean := by simpa using mean_mono (add_le_iff.2 (le ξ η))

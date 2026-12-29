@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.CodesAndCurves.Rigidity.HeightBound
 
 noncomputable section
@@ -113,7 +114,7 @@ theorem exists_ratio (P : SmoothingHypothesisPrice K) (H : ∀ w, ∃ F : Factor
     exact ⟨_, mem (t := M * F.width) p fun B a b => by simpa only [C.tr_tr _ _ a, inv_mul_cancel, C.tr_one a] using h _ l _ (C.alg_tr _ a) (b.tr a u⁻¹)⟩
   refine ⟨sInf S, T.1, fun {w t} p => ⟨fun h => (le_div_iff₀ p).1 (csInf_le ⟨0, S0⟩ (mem p h)), fun l => .mono ?_ le_rfl l⟩⟩
   refine .of_tendsto (l := 𝓝[>] sInf S) ((tendsto_id.mono_left nhdsWithin_le_nhds).mul_const w)
-    (eventually_nhdsWithin_of_forall (s := Ioi _) fun d (l : sInf S < d) => ?_).frequently
+    (eventually_nhdsWithin_of_forall (s := Ioi (sInf S)) fun d (l : sInf S < d) => ?_).frequently
   obtain ⟨d', m, l⟩ := exists_lt_of_csInf_lt ne l
   have light : Light φ {1} d := by
     obtain ⟨v, hv, h⟩ := m

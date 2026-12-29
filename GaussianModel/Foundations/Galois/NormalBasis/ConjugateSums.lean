@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Galois.Action
 
 noncomputable section
@@ -24,7 +25,7 @@ def span (V : Set G) (A : L.Sub ι) : L.Sub ι := (exists_sum (ρ · A) V).choos
 theorem le_span (h : g ∈ V) : ρ g A ≤ ρ.span V A := (exists_sum (ρ · A) V).choose_spec.2 g h
 
 theorem span_of_finset {p : L.Sub ι → Prop} (c : IsClosed {X | p X}) (h : ∀ s : Finset G, ↑s ⊆ V → p (s.sup (ρ · A))) : p (ρ.span V A) :=
-  closure_minimal (image_subset_iff.2 h) c (exists_sum (ρ · A) V).choose_spec.1
+  closure_minimal (t := {X | p X}) (image_subset_iff.2 fun s hs => h s hs) c (exists_sum (ρ · A) V).choose_spec.1
 
 theorem span_le_iff : ρ.span V A ≤ Y ↔ ∀ g ∈ V, ρ g A ≤ Y :=
   ⟨fun h _ m => (ρ.le_span m).trans h, fun h => ρ.span_of_finset (p := (· ≤ Y)) isClosed_Iic fun _ l => Finset.sup_le fun g m => h g (l m)⟩

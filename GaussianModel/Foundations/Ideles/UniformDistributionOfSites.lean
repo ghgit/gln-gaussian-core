@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Ideles.Boxes
 
 noncomputable section
@@ -69,7 +70,7 @@ theorem IsStep.of_dependsOn {F : Adele K → β} (h : IsStep y) (k : ∀ z ∈ c
   refine ⟨(f.image F).subset (image_subset_iff.2 fun z m => ?_), fun z _ => ?_⟩
   · obtain ⟨s, p, q⟩ := e.ge ⟨z, m, rfl⟩
     exact ⟨s, p, k z m s (sub p) q⟩
-  convert (f.sep (F · = F z)).measurableSet_biUnion fun s m => h.measurableSet s (sub m.1)
+  convert (f.sep (F · = F z)).measurableSet_biUnion fun s m => h.measurableSet s (sub m.1) using 1
   refine Subset.antisymm (fun z' m => ?_) (iUnion₂_subset fun s p z' m => ⟨m.1, (k s (sub p.1) z' m.1 m.2).trans p.2⟩)
   obtain ⟨s, p, q⟩ := e.ge ⟨z', m.1, rfl⟩
   exact mem_iUnion₂.2 ⟨s, ⟨p, (k z' m.1 s (sub p) q).trans m.2⟩, m.1, q.symm⟩
@@ -79,7 +80,7 @@ theorem IsStep.comp (h : IsStep y) (f : α → β) : IsStep fun z => f (y z) := 
 
 theorem IsStep.pi {ι : Type*} [Finite ι] {α : ι → Type*} {y : ∀ i, Adele K → α i} (h : ∀ i, IsStep (y i)) : IsStep fun z i => y i z := by
   refine ⟨(Finite.pi' fun i => (h i).finite).subset (image_subset_iff.2 fun z m i => ⟨z, m, rfl⟩), fun z m => ?_⟩
-  convert (measurableSet_cube (r := 1)).inter (.iInter fun i => (h i).measurableSet z m)
+  convert (measurableSet_cube (r := 1)).inter (.iInter fun i => (h i).measurableSet z m) using 1
   ext z; simp +contextual [funext_iff]
 
 theorem IsStep.prod {y' : Adele K → β} (h : IsStep y) (k : IsStep y') : IsStep fun z => (y z, y' z) :=

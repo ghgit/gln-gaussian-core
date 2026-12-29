@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Places.Ideal.LatticeOrder
 
 noncomputable section
@@ -124,8 +125,8 @@ theorem tails_rand (a) : tails (rand x) v a = volume.real ({t | .ofReal a < leve
 
 theorem tails_le_of_ord {t a} (q : 0 < t) (e : ord (level x t) v ≤ .ofReal a) : tails (rand x) v a ≤ t := by
   rw [tails_rand]
-  exact (measureReal_mono (s₂ := Ioc 0 t) (fun s k => ⟨k.2.1,
-    ((antitone_levelAt x v).reflect_lt (((levelAt_le x v q).trans e).trans_lt k.1)).le⟩) (by simp)).trans (by simp [q.le])
+  exact le_trans (measureReal_mono (s₂ := Ioc 0 t) (fun s k => ⟨k.2.1,
+    ((antitone_levelAt x v).reflect_lt (((levelAt_le x v q).trans e).trans_lt k.1)).le⟩) (by simp)) (by simp [q.le])
 
 theorem ord_level_le {t a} (q : t ≤ 1) (h : tails (rand x) v a < t) : ord (level x t) v ≤ .ofReal a := not_lt.1 fun e => h.not_ge <| by
   rw [tails_rand]

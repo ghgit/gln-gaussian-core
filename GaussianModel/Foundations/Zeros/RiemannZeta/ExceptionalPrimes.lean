@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.RiemannZeta.PrimeCounting
 
 noncomputable section
@@ -52,7 +53,7 @@ theorem add_windows {δ K : ℝ} (α₀ : 0 < α) (δ₀ : 0 < δ) (K₀ : 0 ≤
   obtain ⟨a, h⟩ := eventually_atTop.1 h
   have : 0 < 1 - exp (-(α * δ)) := by simp; positivity
   refine ⟨K / (1 - exp (-(α * δ))), by positivity, (eventually_gt_atTop (4 * a)).mono fun x l =>
-    (measure_mono (t := Ioc a x) fun y m => ⟨by linarith [m.1], m.2⟩).trans ?_⟩
+    le_trans (measure_mono (t := Ioc a x) fun y m => ⟨by linarith [m.1], m.2⟩) ?_⟩
   obtain ⟨n, le⟩ := Archimedean.arch (x - a) δ₀
   clear l
   induction n generalizing x with
@@ -106,7 +107,7 @@ theorem halve (C₀ : 0 ≤ C) (α₀ : 0 < α) (per : ∀ᶠ p : ℕ in atTop, 
   rw [mul_assoc, ← div_le_iff₀' (by simp), Finset.sum_div, ← ENNReal.ofReal_le_ofReal_iff (by positivity),
     ENNReal.ofReal_sum_of_nonneg fun _ _ => by positivity]
   calc _ ≤ ∑ p ∈ s, μ (multiples p ∩ Icc (x / 2 / 4) (x / 2)) := Finset.sum_le_sum fun p m => ?_
-    _ = μ (⋃ p ∈ s, multiples p ∩ Icc (x / 2 / 4) (x / 2)) := (measure_biUnion_finset
+    _ = μ (⋃ p ∈ s, multiples p ∩ Icc (x / 2 / 4) (x / 2)) := (measure_biUnion_finset (f := fun p => multiples p ∩ Icc (x / 2 / 4) (x / 2))
       (fun p a q b ne => disjoint_left.2 fun _ u v => ne (multiples_unique (mem a).1 (mem b).1 u.1 v.1))
       fun p _ => .inter (by unfold multiples; measurability) measurableSet_Icc).symm
     _ ≤ μ.restrict primeLogsᶜ (Icc (x / 2 / 4) (x / 2)) := ?_

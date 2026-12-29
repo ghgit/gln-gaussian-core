@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Curve.Translation
 
 noncomputable section
@@ -89,7 +90,7 @@ theorem _root_.GaussianFoundations.eventually_separable {α β : Type*} [PseudoM
     ∀ᶠ y in l, ∀ b ∈ S, p y b := by
   obtain ⟨T, m, n, d⟩ := s.exists_countable_dense_subset
   filter_upwards [closed, (eventually_countable_ball n).2 fun b hb => h b (m hb)] with y closed h b hb
-  exact closure_minimal h closed (d hb)
+  exact closure_minimal (t := {b | p y b}) (fun b hb => h b hb) closed (d hb)
 
 theorem _root_.GaussianFoundations.eventually_closed {α β : Type*} [PseudoMetricSpace β] [SeparableSpace β] {l : Filter α} [CountableInterFilter l]
     {p : α → β → Prop} (closed : ∀ᶠ y in l, IsClosed {b | p y b}) (h : ∀ b, ∀ᶠ y in l, p y b) : ∀ᶠ y in l, ∀ b, p y b := by

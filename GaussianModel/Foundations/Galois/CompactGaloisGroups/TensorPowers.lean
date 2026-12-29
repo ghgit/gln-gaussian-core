@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Galois.CompactGaloisGroups.LocalSubspaces
 import GaussianModel.Foundations.Galois.CompactGaloisGroups.PermutationApproximationSample
 import GaussianModel.Foundations.Galois.ConstantFieldAxioms
@@ -206,7 +207,7 @@ theorem rk_event : rk (event s V) = share V := by
 theorem dist_event : dist (event s V) (event s V') = share (symmDiff V V') := by
   have e : event s V ⊓ event s V' = event s (V ∩ V') := Lin.Sub.ext fun _ =>
     ⟨fun h η n => (not_and_or.1 n).elim (h.1 η) (h.2 η), fun h => ⟨fun η n => h η (n ·.1), fun η n => h η (n ·.2)⟩⟩
-  rw [dist_eq_excess_add_excess, excess_eq_rank_sub_rank_inf₂, excess_eq_rank_sub_rank_inf₂, e, inf_comm, e]
+  rw [dist_eq_excess_add_excess, excess_eq_rank_sub_rank_inf₂, excess_eq_rank_sub_rank_inf₂, e, inf_comm (event s V') (event s V), e]
   simp only [rk_event, share, Set.symmDiff_def]
   rw [Set.ncard_union_eq disjoint_sdiff_sdiff, ← Set.ncard_inter_add_ncard_sdiff_eq_ncard V V', ← Set.ncard_inter_add_ncard_sdiff_eq_ncard V' V,
     Set.inter_comm]

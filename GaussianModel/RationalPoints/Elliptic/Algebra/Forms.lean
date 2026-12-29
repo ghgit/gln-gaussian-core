@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Elliptic.GroupLaw.GaussianMultiplication
 
 noncomputable section
@@ -146,11 +147,17 @@ theorem IsForm.mem_of_monomials [Fintype (Idx X)] {d : Idx X →₀ ℕ} {f : X 
   | const c => simpa [coordinateMonomial, Pi.smul_def] using A.smul_mem c (hA 0 fun _ => rfl)
   | zero => exact A.zero_mem
   | pen j a =>
-    have := hA (fun l => if j = l then (1 - a, a, 0) else 0) fun l => by rw [Finsupp.single_apply]; split <;> fin_cases a <;> rfl
+    have := hA (fun l => if j = l then (1 - a, a, 0) else 0) fun l => by
+      rcases eq_or_ne j l with rfl | e
+      · fin_cases a <;> simp [coordinateMonomialDegree]
+      · simp [coordinateMonomialDegree, Finsupp.single_apply, e, e.symm]
     simp only [one] at this
     fin_cases a <;> simpa [coordinateMonomial] using this
   | y j =>
-    have := hA (fun l => if j = l then (0, 0, 1) else 0) fun l => by rw [Finsupp.single_apply]; split <;> rfl
+    have := hA (fun l => if j = l then (0, 0, 1) else 0) fun l => by
+      rcases eq_or_ne j l with rfl | e
+      · simp [coordinateMonomialDegree]
+      · simp [coordinateMonomialDegree, Finsupp.single_apply, e, e.symm]
     simp only [one] at this
     simpa [coordinateMonomial] using this
   | add _ _ h h' => exact A.add_mem (h hA) (h' hA)
