@@ -15,6 +15,10 @@ listed below with its reason, and the edited file carries a change notice.
 - `lean-toolchain`, the Mathlib revision in `lakefile.toml`, and `lake-manifest.json`. The
   manifest's other packages are the ones pinned by Mathlib's own `v4.37.1` manifest.
 
+- `maxHeartbeats` raised from the default 200,000 to 1,000,000 for `GaussianCore`. In the
+  first full build, 12 of the 52 failing files failed only by running out of heartbeats. The
+  setting limits how long Lean may work on a proof; it does not affect what is accepted.
+
 ## Source changes
 
 Every edited file starts with a one-line change notice.
