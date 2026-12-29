@@ -72,3 +72,17 @@ terms. The fix is to give the argument, or the continuity proof, explicitly. The
 limit was enough on its own for `EulerFactors.lean` and `GramMatrix.lean`. In
 `VerticalIntegrals.lean`, a local definition is replaced by an opaque function with a
 defining equation, so that Lean stops expanding it.
+
+### 4. Proof repairs, round 3 (7 files)
+
+All inside proofs, or in private helper lemmas used by them. `Moves.lean` needed its side
+goals reordered, and `Admissible.lean` a different `simp` set. The other five timed out:
+`ConvexDuality`, `LatticeBuilding`, `Density`, `Moments` and `VerticalIntegrals`. In
+`LatticeBuilding.lean`, three proof fields of the `Building (Lim α)` instance moved into
+private lemmas; its data fields (`vl`, `tw`) are unchanged.
+
+**Pattern to check first when a proof times out.** Lean may be matching a statement such as
+`Integrable ?f` or `ContinuousOn ?f` before it knows the function. When the match fails, it
+unfolds measures, filters and `Set` membership, which can take minutes. State the fact in
+full with `have` first, then use it. `set_option trace.profiler true` shows where the time
+goes.
