@@ -92,7 +92,7 @@ structure TamePoly (n : σ → ℕ) (p : σ → K[X]) : Prop where
 def part (t : Finset ℕ) : K[X] →ₗ[K] K[X] := ∑ i ∈ t, monomial i ∘ₗ lcoeff K i
 
 omit [NumberField K] in
-@[simp] theorem coeff_part (t) (p : K[X]) (i) : (part t p).coeff i = if i ∈ t then p.coeff i else 0 := by simp [part, coeff_monomial_apply]
+@[simp] theorem coeff_part (t) (p : K[X]) (i) : (part t p).coeff i = if i ∈ t then p.coeff i else 0 := by simp [part, coeff_monomial, Finsupp.single_apply]
 
 namespace TamePoly
 

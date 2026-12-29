@@ -129,9 +129,9 @@ theorem all_moves {q s d B : ℕ} (H : CrossingIsThinCycleCombination k q s) (hq
       rw [← natCast_zsmul, smul_smul, ← add_smul, Int.emod_add_mul_ediv]]
     refine (IsSumOfAtMost.add (S := pieces p X B d q (2 ^ (3 * k)) ∪ AddMonoidHom.mrange (nsmulAddMonoidHom (α := (Fin p → X) → ℤ) q)) (hT.remove.map (zsmulAddGroupHom _) fun N hN => .inl ⟨_, _, N, IsNetworkOnWiring.le hN (by omega),
       fun a => le_trans ?_ (hW a), rfl, .inl ⟨hflat, ?_⟩⟩) (.of_mem (.inr ⟨_, rfl⟩))).le ?_
-    · nlinarith [Nat.pow_le_pow_right two_pos hc]
     · rw [Multiset.map_add, Multiset.sum_add]; omega
     · rw [abs_of_nonneg (Int.emod_nonneg _ (by omega))]; exact (Int.emod_lt_of_pos _ (by omega)).le
+    · nlinarith [Nat.pow_le_pow_right two_pos hc]
   obtain ⟨e, he, h1, h2⟩ : ∃ e : Fin 4 ↪ Fin p, StrictMono e ∧ k ≤ W.count s(e 0, e 2) ∧ k ≤ W.count s(e 1, e 3) := by
     simp only [Flat, not_forall, not_not, Multiset.mem_filter] at hflat
     obtain ⟨a, b, c, d, h1, h2, h3, h4, h5⟩ := hflat

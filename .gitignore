@@ -13,3 +13,10 @@ __pycache__/
 /bad.json
 /bad.log
 /core.json
+<<<<<<< HEAD
+=======
+/want.txt
+/have.txt
+/comparator.log
+/guard.log
+>>>>>>> 8542309 (Keep a runaway module from taking down the build runner)

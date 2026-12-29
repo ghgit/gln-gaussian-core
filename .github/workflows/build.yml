@@ -9,6 +9,10 @@ on:
         type: choice
         options: [defs, full]
         default: defs
+      minutes:
+        description: "Stop the build step after this many minutes and save what finished"
+        type: number
+        default: 310
       resume:
         description: "Reuse build output saved by an earlier run (leave off for final checks)"
         type: boolean
@@ -61,14 +65,27 @@ jobs:
           set -o pipefail
           if [ "$SCOPE" = full ]; then targets="GaussianCore ResultsCore"
           else targets="GaussianModel.Foundations.Defs.Code GaussianModel.Foundations.Statement.Category"; fi
+          # Swap, plus a guard that stops the largest Lean process before memory runs out.
+          # Without them one runaway module can take down the whole runner unsaved.
+          sudo fallocate -l 16G /swap-build && sudo chmod 600 /swap-build && sudo mkswap /swap-build >/dev/null && sudo swapon /swap-build
+          ( while sleep 2; do
+              if [ "$(free -m | awk '/Mem:/{print $7}')" -lt 1500 ]; then
+                pid=$(ps -C lean -o pid= --sort=-rss | head -1 | tr -d ' ')
+                if [ -n "$pid" ]; then
+                  echo "MEMORY GUARD $(date +%T): stopping $(ps -p "$pid" -o rss=,args= | grep -oE '^ *[0-9]+|[A-Za-z/_0-9]+\.lean' | head -2 | tr '\n' ' ')" | tee -a guard.log
+                  kill -9 "$pid"; sleep 5
+                fi
+              fi
+            done ) & guard=$!
           ( while sleep 5; do free -m | awk '/Mem:/{print $3}'; done > mem.log ) & sampler=$!
           start=$(date +%s); status=0
           # Stop before the job limit so finished modules can still be saved.
           # Newer Mathlib repeats one harmless warning so often that GitHub truncates the
           # live log. Hide it here; build.log (uploaded below) keeps everything.
-          timeout 310m lake build $targets 2>&1 | tee build.log \
+          timeout ${{ inputs.minutes }}m lake build $targets 2>&1 | tee build.log \
             | grep --line-buffered -v 'designed for use with the module system' || status=$?
-          kill $sampler
+          kill $sampler $guard
+          [ ! -f guard.log ] || cat guard.log >> "$GITHUB_STEP_SUMMARY"
           echo "rebuilt=$(grep -cE 'Built (GaussianModel|Results)\.' build.log || true)" >> "$GITHUB_OUTPUT"
           {
             echo "| scope | status | build seconds | peak memory used (MiB) | modules built |"
@@ -101,3 +118,4 @@ jobs:
             build.log
             audit.log
             mem.log
+            guard.log
