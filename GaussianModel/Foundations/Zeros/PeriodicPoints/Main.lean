@@ -67,10 +67,6 @@ theorem le_of_forall_mul {a b : ℝ} (k : ℝ) (h : ∀ ε > 0, a ≤ b + k * ε
 
 variable [C.Wide] [C.Subadditive] [C.Flat] [C.Cancels] [C.Composes] {x : ∀ i, PPoint C.Const C.Alg (Φ i)} {H : β → Subgroup Z} {κ : Measure Z} {w : ℝ}
 
--- TEMPORARY profiling
-set_option maxHeartbeats 3000000 in
-set_option trace.profiler true in
-set_option trace.profiler.threshold 5000 in
 theorem Orbits.le_integral (h : Orbits x H ℓ) (k : C.energy.Crosses κ) (ex : ∀ i, ∃ θ ∈ H i, Z.pos θ = t) (wt : Weight C (Real.exp t) w)
     {B} (b : C.energy.Tame B) (off : 1 ∉ tsupport B) (one : ∀ i, ∀ z ∈ classes (H i) (-t), 1 < B z) {c : ℝ} (pos : 0 < c) (lt : c < w) :
     c / Real.exp t * (Fintype.card β * ℓ) ≤ ∫ z, B z ∂κ := by
@@ -78,7 +74,7 @@ theorem Orbits.le_integral (h : Orbits x H ℓ) (k : C.energy.Crosses κ) (ex : 
   have eθ i : Z.exp (θ i) = Real.exp t := congrArg Real.exp (pθ i)
   obtain ⟨q, l, l'⟩ := exists_between lt
   obtain ⟨δ, pδ, sδ⟩ := (isCompact_iUnion fun i => isCompact_classes (h.closed i) (-t)).exists_thickening_subset_open
-    (isOpen_lt continuous_const b.2) (iUnion_subset one)
+    (show IsOpen {z | 1 < B z} from isOpen_lt continuous_const b.2) (iUnion_subset fun i z hz => one i z hz)
   obtain ⟨r, pr, r₁, r₂⟩ := ((eventually_lt_nhds (half_pos pδ)).and ((Continuous.tendsto' (f := fun r => Real.exp (2 * r) * q) (by fun_prop) 0 q
     (by simp)).eventually (ge_mem_nhds l'))).exists_gt
   choose n U hU far full using fun i => exists_pieces (h.length i) pr
@@ -101,7 +97,7 @@ theorem Orbits.le_integral (h : Orbits x H ℓ) (k : C.energy.Crosses κ) (ex : 
   obtain ⟨δ', pδ', near⟩ := rad.abs_integral_crossCorrelation_sub_le isOpen_compl_singleton (b.within (subset_compl_singleton_iff.2 off)) hη
   obtain ⟨δ'', pδ'', sub⟩ := nhds_basis_closedBall.mem_iff.1 (inter_mem (ball_mem_nhds 1 pδ') ((isClosed_tsupport B).compl_mem_nhds off))
   obtain ⟨α, a, loc⟩ := ((C.eventually_diagonal pδ'').and (eventually_all.2 fun i => eventually_all.2 (loc i))).exists
-  obtain ⟨s₁, s₂⟩ := subset_inter_iff.1 ((closure_minimal (fun _ => a.thin.near) isClosed_closedBall).trans sub)
+  obtain ⟨s₁, s₂⟩ := subset_inter_iff.1 ((closure_minimal (s := Function.support α) (t := closedBall 1 δ'') (fun _ h => a.thin.near h) isClosed_closedBall).trans sub)
   have d := subset_compl_iff_disjoint_right.1 s₂
   have ta : C.energy.Tame α := ⟨a.fin, a.continuous⟩
   have near := (abs_le.1 (near α (ta.within s₁))).2

@@ -65,18 +65,14 @@ theorem height_kcomap (G : L.Sheaf κ) : height (G.scalarComap f) = height G - h
 theorem height_kcomap_le (G : L.Sheaf κ) : height (G.scalarComap f) ≤ height G := by simp [height_kcomap]
 
 variable {f} in
--- TEMPORARY profiling
-set_option maxHeartbeats 3000000 in
-set_option trace.profiler true in
-set_option trace.profiler.threshold 5000 in
 theorem sheaf_height_scalarMap_eq (h : ∀ x ∈ F, act f x = 0 → x = 0) : height (F.scalarMap₂ f) = height F := by
-  have e : F ⊓ scalarKer f = ⊥ := le_bot_iff.1 fun x m => h x m.1 m.2
-  have k := height_kexact f F
-  rw [e] at k; simpa using k
+  simpa [show F ⊓ scalarKer f = ⊥ from le_bot_iff.1 fun x m => h x m.1 m.2] using height_kexact f F
 
 theorem length_scalarMap_eq_length_scalarComap (F : L.Sheaf ι) (G : L.Sheaf κ) : len (F.scalarMap₂ f) G = len F (G.scalarComap f) := by rw [len, len_eq]; linarith [height_kfibre f F G]
-theorem length_scalarMap_le (s : sat F ≤ sat F') : len (F.scalarMap₂ f) (F'.scalarMap₂ f) ≤ len F F' := length_scalarMap_eq_length_scalarComap f F _ ▸ len_mono le_rfl (le_scalarComap_scalarMap ..) s
-theorem len_kcomap_le (s : sat G ≤ sat G') : len (G.scalarComap f) (G'.scalarComap f) ≤ len G G' := length_scalarMap_eq_length_scalarComap f _ G' ▸ len_mono (scalarMap_scalarComap_le ..) le_rfl s
+theorem length_scalarMap_le (s : sat F ≤ sat F') : len (F.scalarMap₂ f) (F'.scalarMap₂ f) ≤ len F F' :=
+  (length_scalarMap_eq_length_scalarComap f F (F'.scalarMap₂ f)).trans_le (len_mono le_rfl (le_scalarComap_scalarMap ..) s)
+theorem len_kcomap_le (s : sat G ≤ sat G') : len (G.scalarComap f) (G'.scalarComap f) ≤ len G G' :=
+  (length_scalarMap_eq_length_scalarComap f (G.scalarComap f) G').symm.trans_le (len_mono (scalarMap_scalarComap_le ..) le_rfl s)
 
 theorem scalarMap_product {H : L.Sheaf μ} (h : Apart F H) : F.scalarMap₂ f ⊠ H = (F ⊠ H).scalarMap₂ (kroneckerOneRight μ f) := by
   have e : sheaf (entries L f) = entries _ f := neutralSheaf.map_entries fun _ _ => PHom.KeepsScalars.keeps _
