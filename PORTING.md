@@ -105,3 +105,19 @@ packages the map `toFlow K : Class K ≃ₜ* flow K` as a homomorphism. Lean use
 conversion automatically. It is now written as `(toFlow K).toContinuousMonoidHom`, which is
 the same function, and the surrounding facts still hold by `rfl`. All other edits are inside
 proofs or private helper lemmas.
+
+### 6. Repairs, round 5 (36 files)
+
+Mostly the causes listed above (sets, matrix lemma names, terms Lean has to guess). New ones:
+
+| Upstream change | Fix |
+|---|---|
+| `given` is a specification keyword in Lean 4.37 | Write `(given)` where it is an argument |
+| `PMF.uniformOfFintype` now builds a measure from a finset | Build the same uniform distribution with `PMF.ofFintype` |
+| `Matrix.rank` is no longer the rank of `mulVecLin` by definition | `Matrix.finrank_range_mulVecLin` |
+| `LFun.up` is ambiguous with `Set.up` | Write `LFun.up` |
+| `Finsupp.single_apply` and `AddMonoidAlgebra` coefficients compare indices the other way round | Split on equality, or `eq_comm` |
+
+**One of these touches a definition; meaning unchanged.** In `Statement/Codes.lean`, the
+structure `Classes` has a field named `given`. Two later fields use it as an argument, and
+now write `(given)`. The parentheses only affect parsing.
