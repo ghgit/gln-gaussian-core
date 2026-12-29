@@ -60,9 +60,11 @@ All of these are inside proofs. No definition or theorem statement changes. See 
 | `Sym2` induction case renamed from `h` to `mk` | Rename |
 | Changed unification or `simp` results | Give the intermediate goal or implicit argument explicitly |
 
-### 3. Proof repairs, round 2 (9 files)
+### 3. Proof repairs, round 2 (10 files)
 
 All inside proofs. These files ran out of heartbeats even with the larger limit: with some
 arguments left for Lean to infer, it unfolded real or complex arithmetic while matching
 terms. The fix is to give the argument, or the continuity proof, explicitly. The larger
-limit was enough on its own for `EulerFactors.lean` and `GramMatrix.lean`.
+limit was enough on its own for `EulerFactors.lean` and `GramMatrix.lean`. In
+`VerticalIntegrals.lean`, a local definition is replaced by an opaque function with a
+defining equation, so that Lean stops expanding it.

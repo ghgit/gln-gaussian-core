@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Hecke.LFunctions.Laplace
 import GaussianModel.Foundations.Hecke.LFunctions.ExponentialGrowth
 
@@ -161,14 +162,19 @@ theorem Mild.fast_damp_of_mild (h : Mild f) : Fast (verticalIntegrand f) := by
 
 theorem Mild.residue (h : Mild f) {ρ : ℂ} (lt : ρ.re < 2) :
     ∃ C, ∀ y ≥ (0 : ℝ), ‖(ρ + 1) * (vert (fun s => cexp (s ^ 2) * f s / (s - ρ)) 2 y - cexp (ρ ^ 2) * f ρ * cexp (ρ * y))‖ ≤ C := by
-  let Q (s) := cexp (s ^ 2) * (f s * (s - -1))
-  obtain ⟨B, k⟩ := (h.mul (id.sub (const (-1)))).gauss_le 0 2 0
+  obtain ⟨Q, q⟩ : ∃ Q : ℂ → ℂ, ∀ s, Q s = cexp (s ^ 2) * (f s * (s - -1)) := ⟨_, fun _ => rfl⟩
+  have dQ : Differentiable ℂ Q := by
+    have := h.1
+    rw [funext q]; fun_prop
+  obtain ⟨B, k⟩ : ∃ B : ℝ, ∀ s : ℂ, s.re ∈ Icc 0 2 → ‖Q s‖ ≤ B := by
+    obtain ⟨B, k⟩ := (h.mul (id.sub (const (-1)))).gauss_le 0 2 0
+    refine ⟨B, fun s m => ?_⟩
+    rw [q]; exact (k s m).trans_eq (by simp)
   have ne {s : ℂ} (h : 0 ≤ s.re) : s - -1 ≠ 0 := ne_zero_of_re_pos (by simp; linarith)
-  have := h.1
   have T : Thin (fun s => _root_.dslope Q ρ s / (s - -1)) 0 2 :=
-    .of_sq ((entire_dslope (by fun_prop) ρ).differentiableOn.div (by fun_prop) fun s m => ne m.1) ρ (-1) (C := |B + ‖Q ρ‖|) fun s m => by
+    .of_sq ((entire_dslope dQ ρ).differentiableOn.div (by fun_prop) fun s m => ne m.1) ρ (-1) (C := |B + ‖Q ρ‖|) fun s m => by
       rw [mul_left_comm, div_mul_cancel₀ _ (ne m.1), ← smul_eq_mul, sub_smul_dslope]
-      exact (norm_sub_le_of_le ((k s m).trans_eq (by simp)) le_rfl).trans
+      exact (norm_sub_le_of_le (k s m) le_rfl).trans
         ((le_abs_self (B + _)).trans (le_mul_of_one_le_right (abs_nonneg _) (by simp)))
   obtain ⟨C, l⟩ := norm_vert_le (fun s => _root_.dslope Q ρ s / (s - -1)) 0
   have m : (-1 : ℂ).re < 2 := by norm_num
@@ -179,10 +185,10 @@ theorem Mild.residue (h : Mild f) {ρ : ℂ} (lt : ρ.re < 2) :
     vert_add (T.integrable (by simp)) (((thin_poles lt m).integrable (by simp)).const_mul _), vert_mul, ← T.shift zero_le_two]
   · refine .trans (le_of_eq (congrArg _ ?_)) (norm_sub_le_of_le (norm_mul_le_of_le le_rfl ((l y).trans_eq (by simp)))
       (norm_mul_le_of_le le_rfl (by simpa [norm_exp] : ‖cexp (-1 * y)‖ ≤ 1)))
-    linear_combination Q ρ * p
+    rw [q ρ]; linear_combination cexp (ρ ^ 2) * (f ρ * (ρ - -1)) * p
   have n : s ≠ ρ := by grind
   have := sub_ne_zero.2 n
   have := ne (s := s) (by simp [e])
-  rw [dslope_of_ne _ n, slope_def_field]; simp only [Q]; field_simp; ring
+  rw [dslope_of_ne _ n, slope_def_field]; rw [q s, q ρ]; field_simp; ring
 
 end GaussianFoundations.HeckeCharacters₂
