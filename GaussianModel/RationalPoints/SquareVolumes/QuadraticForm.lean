@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Elliptic.LineBundles.DeterminantalPolynomials
 
 noncomputable section
@@ -13,10 +14,14 @@ theorem block_square (e : τ → σ) (a) : block e (square a) = square (a ∘ e)
 variable [Fintype σ] [Fintype τ] [Fintype ρ]
 
 @[simp] theorem push_inl_apply (N : Herm σ) (a b : σ ⊕ τ) : push inl N a b = a.elim (fun j => b.elim (N j) 0) 0 := by
-  cases a <;> cases b <;> first | exact push_apply inl_injective .. | exact push_apply_eq_zero (by simp) _
+  rcases a with a | a <;> rcases b with b | b
+  · exact push_apply inl_injective N a b
+  all_goals exact push_apply_eq_zero (by simp) N
 
 @[simp] theorem push_inr_apply (N : Herm τ) (a b : σ ⊕ τ) : push inr N a b = a.elim (fun _ => 0) fun j => b.elim (fun _ => 0) (N j) := by
-  cases a <;> cases b <;> first | exact push_apply inr_injective .. | exact push_apply_eq_zero (by simp) _
+  rcases a with a | a <;> rcases b with b | b
+  on_goal 4 => exact push_apply inr_injective N a b
+  all_goals exact push_apply_eq_zero (by simp) N
 
 @[simp] theorem block_inl_inl (N : Herm σ) : block inl (push (inl (β := τ)) N) = N := ext' (by simp)
 @[simp] theorem block_inr_inr (N : Herm τ) : block inr (push (inr (α := σ)) N) = N := ext' (by simp)

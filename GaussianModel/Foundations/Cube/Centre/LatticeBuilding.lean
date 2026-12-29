@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import Mathlib
 
 noncomputable section
@@ -166,7 +167,10 @@ private theorem tendsto_aux (X : Lim α) : Tendsto (fun n => vl (X.1 n)) 𝒩 (�
 
 instance : Building (Lim α) where
   vl X := limUnder 𝒩 fun n => vl (X.1 n)
-  tw a X := ⟨fun n => tw a (X.1 n), IsCau.mk (by simpa [gap] using Lim.cauchy X)⟩
+  tw a X := ⟨fun n => tw a (X.1 n), IsCau.mk (by
+    have e : (fun n m => gap (tw a (X.1 n)) (tw a (X.1 m))) = fun n m => gap (X.1 n) (X.1 m) := by
+      funext n m; simp only [gap, ex_tw]
+    exact e ▸ Lim.cauchy X)⟩
   volume_mono₂ {X Y} h := le_of_tendsto_of_tendsto' (tendsto_aux X) (tendsto_aux Y) fun n => volume_mono₂ (h n)
   volume_modular X Y := tendsto_nhds_unique (((tendsto_aux (X ⊔ Y)).add (tendsto_aux (X ⊓ Y))).congr fun _ => volume_modular ..)
     ((tendsto_aux X).add (tendsto_aux Y))

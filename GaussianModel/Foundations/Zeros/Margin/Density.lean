@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.Margin.FourierVanishing
 
 noncomputable section
@@ -234,8 +235,9 @@ theorem fourier_deriv_eq_neg_mul (h : ContDiff ℝ ∞ φ) (hs : HasCompactSuppo
     (v := fun x => Complex.exp (t * x * I)) (v' := fun x => Complex.exp (t * x * I) * (t * I))
     (fun x _ => (h.differentiable (by simp) x).hasDerivAt.ofReal_comp)
     (fun x _ => by simpa using (((hasDerivAt_id x).ofReal_comp.const_mul t).mul_const I).cexp)
-    (integrable_test h.continuous hs (by fun_prop))
-    (integrable_test (h.continuous_deriv (by simp)) hs.deriv (by fun_prop)) (integrable_test h.continuous hs (by fun_prop))
+    (integrable_test (g := fun x : ℝ => Complex.exp (t * x * I) * (t * I)) h.continuous hs (by fun_prop))
+    (integrable_test (g := fun x : ℝ => Complex.exp (t * x * I)) (h.continuous_deriv (by simp)) hs.deriv (by fun_prop))
+    (integrable_test (g := fun x : ℝ => Complex.exp (t * x * I)) h.continuous hs (by fun_prop))
   simp only [← mul_assoc (φ _ : ℂ), integral_mul_const] at this
   simp only [ft, this, neg_neg]
 

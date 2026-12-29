@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Orbits.WeilInequality
 import GaussianModel.Foundations.Orbits.Packing
 
@@ -108,7 +109,8 @@ theorem crossings_of_bezout {Γ : Type*} {τ : Γ → Z} (pos : ∀ γ, 0 < Z.po
   · obtain ⟨σ, ne⟩ := Function.ne_iff.1 ne
     exact Continuous.integral_pos_of_hasCompactSupport_nonneg_nonzero (x := σ) (by fun_prop) k.mul_left.mul_right
       (fun σ => mul_nonneg (mul_nonneg (Z.exp_pos σ).le (n σ)) (n _)) (by simpa [(Z.exp_pos σ).ne'] using ne)
-  obtain ⟨R, b⟩ := IsCompact.bddAbove_image (f := fun u => 2 * C * Z.exp u⁻¹ * corr ψ 1) (hasCompactSupport_weightedAutocorrelation k) (by fun_prop)
+  obtain ⟨R, b⟩ := IsCompact.bddAbove_image (f := fun u => 2 * C * Z.exp u⁻¹ * corr ψ 1) (hasCompactSupport_weightedAutocorrelation k)
+    ((continuous_const.mul (Z.continuous_exp.comp continuous_inv)).mul continuous_const).continuousOn
   obtain ⟨E, E₀, RE, DE⟩ := ((eventually_ge_atTop (0 : ℝ)).and ((eventually_ge_atTop R).and (eventually_ge_atTop (3 * μ ^ 2 + 2 * D)))).exists
   refine ⟨E, E₀, ?_⟩
   filter_upwards [eventually_disjoint k, tendsto_exp.eventually_ge_atTop 1] with z d one s j m

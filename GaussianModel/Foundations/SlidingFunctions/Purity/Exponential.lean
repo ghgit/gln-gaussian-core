@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Flow.HaarVolume
 
 noncomputable section
@@ -92,7 +93,8 @@ theorem exists_exp {φ : Z → ℂ} (m : φ ∈ V) {g : ℝ → ℝ} (c : Contin
     rw [Function.comp_apply, ← integral_mul_left_eq_self _ z]
     simp [mul_comm]
   · have i : IntegrableOn (fun ζ => (g (Z.pos ζ) : ℂ) * φ (z * ζ)) (Z.pos ⁻¹' Ico a b) :=
-      (ContinuousOn.integrableOn_compact (Z.isCompact_preimage_pos isCompact_Icc) (by fun_prop)).mono_set (preimage_mono Ico_subset_Icc_self)
+      (ContinuousOn.integrableOn_compact (Z.isCompact_preimage_pos isCompact_Icc) ((Complex.continuous_ofReal.comp (c.comp Z.continuous_pos)).mul
+        ((cont _ m).comp (continuous_const.mul continuous_id))).continuousOn).mono_set (preimage_mono Ico_subset_Icc_self)
     refine (i.integrable_indicator (Z.measurable_pos measurableSet_Ico)).congr (.of_forall fun ζ => ?_)
     by_cases h : Z.pos ζ ∈ Ico a b <;> simp [h, -mem_Ico]
 

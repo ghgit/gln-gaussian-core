@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Orbits.WeilInequality
 
 noncomputable section
@@ -109,7 +110,8 @@ theorem sparse_rest (e : ∫ u, Z.exp u * f u = m) (rh : π.Riemann) {U : Set Γ
   filter_upwards [eventually_forall_ge_atTop.2 upper, lower] with T upper lower s hs l
   obtain ⟨r, k⟩ := exists_finset_primes (π := π) h.compact_smooth (T + 1)
   have := lower.trans <| intervalIntegral.integral_mono_on (g := fun _ => |C| * Real.exp ((T + 1) / 2) - ∑ γ ∈ s, Z.pos (τ γ) * b) (by simp)
-    (ContinuousOn.intervalIntegrable_of_Icc (by simp) (.congr (by fun_prop) fun t m => k t m.2)) intervalIntegrable_const fun t m => by
+    (ContinuousOn.intervalIntegrable_of_Icc (by simp) (.congr (Continuous.continuousOn (.sub (continuous_finsetSum _ fun p _ => continuous_const.mul
+      (cg.comp (continuous_const.sub continuous_id))) (Real.continuous_exp.mul continuous_const))) fun t m => k t m.2)) intervalIntegrable_const fun t m => by
       refine (le_sub_iff_add_le'.2 (upper t m.1 s hs)).trans ?_
       gcongr with γ n
       exacts [le_abs_self C, m.2, (h.pos γ).le, low _ ⟨by linarith [(l γ n).1, m.2], by linarith [(l γ n).2, m.1]⟩]

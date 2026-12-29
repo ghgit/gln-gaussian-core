@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import Mathlib.MeasureTheory.SpecificCodomains.Pi
 import GaussianModel.RationalPoints.Construction.Poincare.MomentExpansion
 
@@ -79,7 +80,7 @@ theorem Params.integral_linear (t : Params) {μ : Measure Ω} (i : Integrable η
     Integrable (fun ω => t.linear (η ω) (c ω)) μ ∧ ∫ ω, t.linear (η ω) (c ω) ∂μ = t.linear (∫ ω, η ω ∂μ) (∫ ω, c ω ∂μ) := by
   let f : (ℝ × ℝ × ℝ × ℂ) →L[ℝ] ℝ := LinearMap.toContinuousLinearMap
     ⟨⟨fun p => t.linear p.1 p.2, fun _ _ => by simp [linear]; ring⟩, fun _ _ => by simp [linear]; ring⟩
-  exact ⟨f.integrable_comp (i.prodMk j), (f.integral_comp_comm (i.prodMk j)).trans (by rw [integral_pair i j]; rfl)⟩
+  exact ⟨f.integrable_comp (i.prodMk j), (f.integral_comp_comm (i.prodMk j)).trans (by rw [integral_pair i j]; simp only [f, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk])⟩
 
 theorem Moments.le (h : Moments ν ν₀ D) (v : Variables μ g η η' c s) (v₀ : Variables μ₀ γ η₀ η₀' c₀ s₀) {ν' : Measure ℝ} [IsFiniteMeasure ν']
     (l : μ.map (fun ω => (g ω, η' ω)) = ν.prod ν') (l₀ : μ₀.map (fun ω => (γ ω, η₀' ω)) = ν₀.prod ν') {t : Params} {a₁ a₂ : ℂ} (hm : m ≠ 0) (pos : 0 < ε)

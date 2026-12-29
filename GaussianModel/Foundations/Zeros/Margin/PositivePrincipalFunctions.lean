@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.Margin.FourierVanishing
 
 noncomputable section
@@ -85,8 +86,8 @@ theorem comb_bounds {x : ℝ} (h : 0 ≤ x) : 0 ≤ comb x ∧ comb x ≤ Real.e
 theorem isBoundedOnHalfLine_comb : IsBoundedOnHalfLine comb := by
   refine ⟨?_, fun x => ?_, fun _ => comb_of_neg⟩
   · have : Measurable fun x => (⌊Real.exp x⌋₊ : ℝ) := measurable_from_nat.comp Real.measurable_exp.nat_floor
-    exact (by unfold cubicSum; fun_prop : Measurable fun p : ℝ × ℝ => cubicSum p.1 (Real.exp (-p.2))).comp
-      (this.prodMk measurable_id)
+    change Measurable fun x => cubicSum (⌊Real.exp x⌋₊ : ℝ) (Real.exp (-x))
+    unfold cubicSum; fun_prop
   rcases lt_or_ge x 0 with h | h
   · simp [comb_of_neg h]
   · rw [abs_of_nonneg (comb_bounds h).1]; exact (comb_bounds h).2.1.trans (by simpa)
