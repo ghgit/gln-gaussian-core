@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import Mathlib
 
 noncomputable section
@@ -87,7 +88,7 @@ instance : SetLike (L.Sub ι) (ι → L.M) where
   coe X := X.group
   coe_injective := by rintro ⟨X, _⟩ ⟨Y, _⟩ h; congr; exact SetLike.coe_injective h
 
-instance : PartialOrder (L.Sub ι) := .ofSetLike (L.Sub ι) (ι → L.M)
+instance : PartialOrder (L.Sub ι) := .ofSetLike (L.Sub ι)
 
 instance : AddSubgroupClass (L.Sub ι) (ι → L.M) where
   add_mem {X} := X.group.add_mem

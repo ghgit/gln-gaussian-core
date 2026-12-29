@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.CategoriesAndStructures.CategoryOfStructure.SymmetricSequences
 import GaussianModel.Foundations.Sheaves.Slopes.Product
 
@@ -51,7 +52,7 @@ instance : SetLike (Fam L s) (Vec L s) where
   coe X := {x | ∀ T, x T ∈ X.fib T}
   coe_injective := fun ⟨_, _⟩ ⟨_, _⟩ h => by congr; exact funext fun T => (fib_le h.le T).antisymm (fib_le h.ge T)
 
-instance : PartialOrder (Fam L s) := .ofSetLike (Fam L s) (Vec L s)
+instance : PartialOrder (Fam L s) := .ofSetLike (Fam L s)
 
 instance : AddSubgroupClass (Fam L s) (Vec L s) where
   add_mem {X} _ _ h k T := add_mem (s := X.fib T) (h T) (k T)

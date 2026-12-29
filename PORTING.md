@@ -17,4 +17,22 @@ listed below with its reason, and the edited file carries a change notice.
 
 ## Source changes
 
-None so far.
+Every edited file starts with a one-line change notice.
+
+### 1. `PartialOrder.ofSetLike` takes one explicit argument
+
+| File | Before | After |
+|---|---|---|
+| `Foundations/LinearAlgebra/Basic.lean` | `.ofSetLike (L.Sub ι) (ι → L.M)` | `.ofSetLike (L.Sub ι)` |
+| `Foundations/CategoriesAndStructures/CategoryOfStructure/SymmetricFamilies.lean` | `.ofSetLike (Fam L s) (Vec L s)` | `.ofSetLike (Fam L s)` |
+
+**Touches a definition; meaning unchanged.** The order is still "every element of the first
+is in the second". The element type is now inferred from the `SetLike` instance.
+
+- Mathlib made the argument implicit in
+  [#42705](https://github.com/leanprover-community/mathlib4/pull/42705), which made this
+  same edit to its own instances.
+- Others did the same:
+  [cslib](https://github.com/leanprover/downstream-lean4/pull/86),
+  [Mathematics in Lean](https://github.com/leanprover-community/mathematics_in_lean/pull/24),
+  [TauCeti](https://github.com/TauCetiProject/TauCeti/pull/8856).
