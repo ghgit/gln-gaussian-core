@@ -86,3 +86,22 @@ private lemmas; its data fields (`vl`, `tw`) are unchanged.
 unfolds measures, filters and `Set` membership, which can take minutes. State the fact in
 full with `have` first, then use it. `set_option trace.profiler true` shows where the time
 goes.
+
+### 5. Repairs, round 4 (28 files)
+
+| Upstream change | Fix |
+|---|---|
+| `Set` is a structure; `convert` descends into it | `using 1`, or name the set |
+| `Matrix.one_apply` and `Matrix.mul_apply` are protected | Write the full name |
+| `Ideal.absNorm` is no longer the cardinality by definition | `Ideal.absNorm_eq_natCard`; `frob_iff` is now proved by it instead of by `rfl` |
+| `dense_or_cyclic` returns `IsAddCyclic` | Derive the old form |
+| `MemLp.indicator` takes a null-measurable set | `nullMeasurableSet_Iic` |
+| `Set` inclusions have their own "eventually" relation | `eventuallySubset` |
+| `mem_sup_right` is ambiguous | `Submodule.mem_sup_right` |
+| Lean unfolds real arithmetic, `Set.indicator` or suprema while matching | State the goal or the fact in full; try the simple case first |
+
+**One of these touches a definition; meaning unchanged.** `onto` in `Ideles/Main.lean`
+packages the map `toFlow K : Class K ≃ₜ* flow K` as a homomorphism. Lean used to insert that
+conversion automatically. It is now written as `(toFlow K).toContinuousMonoidHom`, which is
+the same function, and the surrounding facts still hold by `rfl`. All other edits are inside
+proofs or private helper lemmas.

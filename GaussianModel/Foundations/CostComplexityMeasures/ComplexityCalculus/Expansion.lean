@@ -56,10 +56,6 @@ variable [Fintype α] [Fintype β] [Fintype α'] [Fintype β']
 lemma Near.mono {F : Finset (Matrix α β ℤ)} {T : Matrix α β R} (h : Near H F T) (hH : H' ≤ H) :
     Near H' F T := fun ℓ hℓ => h ℓ (hℓ.mono hH)
 
--- TEMPORARY profiling
-set_option maxHeartbeats 3000000 in
-set_option trace.profiler true in
-set_option trace.profiler.threshold 3000 in
 protected lemma Near.sel [Fintype J] {F : Finset (Matrix α β ℤ)} {G : Finset (Matrix α' β' ℤ)}
     {T : Matrix α β R} (h : Near (H * c) F T) (hH : 0 ≤ H) (hc : card (α' × β' × J) ≤ c)
     (P : J → α' → β' → Prop) (f : J → α' → β' → α) (g : J → α' → β' → β)
@@ -79,7 +75,7 @@ protected lemma Near.sel [Fintype J] {F : Finset (Matrix α β ℤ)} {G : Finset
   rw [← key]
   have bd : Bdd (H * c) ℓ' := fun x y => abs_sum_le_card (f := fun w : α' × β' × J =>
     if (f w.2.2 w.1 w.2.1, g w.2.2 w.1 w.2.1) = (x, y) then if P w.2.2 w.1 w.2.1 then ℓ w.1 w.2.1 else 0 else 0)
-    (fun w => by split_ifs <;> first | exact hℓ _ _ | simpa) hH hc
+    (fun w => by split_ifs <;> first | simpa using hH | exact hℓ _ _) hH hc
   exact h ℓ' bd fun S hS => by rw [key, hF _ (hG S hS)]
 
 def HasBoundedExpansion (v : AbsoluteValue K ℝ) (κ H d : ℝ) (𝒩 : ℝ → Matrix α β ℤ → Prop) (T : Matrix α β (Pol K)) :
