@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Plane.RandomWalk.WickFormula
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.MeanInequalitiesPow
@@ -89,12 +90,12 @@ theorem integral_gram (p : n ≠ 0) (i j : I) : ∫ x, (gram x - 1) i j ^ 2 ∂s
   have B : ∫ x, (∑ a, f a x) ^ 2 ∂std _ = n ^ 2 * (1 : Matrix I I ℝ) i j ^ 2 + n * (1 + (1 : Matrix I I ℝ) i j) := by
     simp only [sq, Finset.sum_mul_sum, ← Fintype.sum_prod_type']
     rw [integral_finsetSum _ fun _ _ => Tame.integrable (by fun_prop)]; simp only [f, wick, t]
-    by_cases h : i = j <;> simp [Finset.sum_add_distrib, Fintype.sum_prod_type, Pi.single_apply, one_apply, h, Ne.symm]; ring
+    by_cases h : i = j <;> simp [Finset.sum_add_distrib, Fintype.sum_prod_type, Pi.single_apply, Matrix.one_apply, h, Ne.symm]; ring
   have e (x : I × Fin n → ℝ) : (gram x - 1) i j ^ 2 = (∑ a, f a x) ^ 2 / n ^ 2 - 2 * (1 : Matrix I I ℝ) i j / n * ∑ a, f a x + (1 : Matrix I I ℝ) i j ^ 2 := by
     have this a : f a x = x (i, a) * x (j, a) := by simp [f, single_mulVec_eq, frame, mul_comm]
     simp only [this, gram, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one]; simp [Matrix.mul_apply, frame]; ring
   simp (disch := fun_prop) only [e, mean_add, mean_sub, integral_div, integral_const_mul, A, B, integral_const, probReal_univ, one_smul]
-  by_cases h : i = j <;> simp [one_apply, h] <;> field_simp <;> linarith
+  by_cases h : i = j <;> simp [Matrix.one_apply, h] <;> field_simp <;> linarith
 
 theorem exists_integral_gram {f : Matrix I I ℝ → ℝ} (c : ContinuousOn f {A | A.PosSemidef}) (h : ∀ t ≥ (0 : ℝ), ∀ A, f (t • A) = t ^ 2 * f A) {η : ℝ}
     (pos : 0 < η) : ∃ n ≠ 0, ∫ x, f (gram x) ∂std (I × Fin n) < f 1 + η := by

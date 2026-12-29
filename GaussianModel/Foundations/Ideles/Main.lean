@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Ideles.Metric
 import GaussianModel.Foundations.Flow.LieNoSmallSubgroups
 
@@ -51,7 +52,7 @@ theorem independent {v v' : Place K} (ne : v ≠ v') {m n : ℤ} (h : primeClass
   exact ⟨by simpa [ev_primeIdele_ne ne, key] using one v, by simpa [ev_primeIdele_ne ne.symm, key] using one v'⟩
 
 variable (K) in
-def onto : Onto K (flow K) := ⟨toFlow K, (toFlow K).surjective, fun _ => rfl, fun _ => rfl⟩
+def onto : Onto K (flow K) := ⟨(toFlow K).toContinuousMonoidHom, (toFlow K).surjective, fun _ => rfl, fun _ => rfl⟩
 
 @[simp] theorem onto_map (c : Class K) : (onto K).map c = toFlow K c := rfl
 

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.HarmonicAnalysis.SchurOrthogonality
 
 noncomputable section
@@ -22,7 +23,7 @@ private theorem exists_hermitian (e : Nonempty σ.ι) (n : ¬ σ.Irreducible) :
     have k := n _ h fun z => (c z).add_left (by simpa [← σ.unitary, ← star_eq_conjTranspose] using (c z⁻¹).star_star)
     refine ⟨h.eigenvalues e.some, h.spectral_theorem.trans ?_⟩
     rw [show Matrix.diagonal (RCLike.ofReal ∘ h.eigenvalues) = (h.eigenvalues e.some : ℂ) • (1 : Matrix σ.ι σ.ι ℂ) by
-      ext i j; simp [diagonal_apply, one_apply, k i e.some], map_smul, map_one]
+      ext i j; simp [diagonal_apply, Matrix.one_apply, k i e.some], map_smul, map_one]
   refine ⟨e, fun M c => ?_⟩
   obtain ⟨a, p⟩ := key M c
   obtain ⟨b, q⟩ := key (Complex.I • M) fun z => (c z).smul_left _
@@ -42,10 +43,10 @@ theorem decompose : ∃ (κ : Type) (_ : Fintype κ) (ρ : κ → URep Z) (V : �
   let p (x : ℝ) : Bool := x = h.eigenvalues j
   let V (b : Bool) : Matrix σ.ι {a // p (h.eigenvalues a) = b} ℂ := h.eigenvectorUnitary.1.submatrix id Subtype.val
   have u (b) : (V b)ᴴ * V b = 1 := by
-    ext x y; exact congr($(h.eigenvectorUnitary.2.1) x y).trans (by simp only [one_apply, Subtype.ext_iff])
+    ext x y; exact congr($(h.eigenvectorUnitary.2.1) x y).trans (by simp only [Matrix.one_apply, Subtype.ext_iff])
   have v (b) : V b * (V b)ᴴ = h.eigenvectorUnitary.1 * diagonal (fun a => if p (h.eigenvalues a) = b then 1 else 0) * star h.eigenvectorUnitary.1 := by
     ext x y
-    rw [mul_apply, mul_apply]
+    rw [Matrix.mul_apply, Matrix.mul_apply]
     simp only [mul_diagonal, mul_ite, ite_mul, mul_one, mul_zero, zero_mul, ← Finset.sum_filter]
     exact (Finset.sum_subtype _ (by simp) fun a => h.eigenvectorUnitary.1 x a * star h.eigenvectorUnitary.1 a y).symm
   have comm (b z) : Commute (V b * (V b)ᴴ) (σ.hom z) := by
@@ -101,7 +102,7 @@ theorem exists_conj_unitary : ∃ (B : (Matrix ι ι ℂ)ˣ) (ρ : Z.ker →ₜ*
   have inv (h) : star (π h) * P * π h = P := by
     ext a b
     rw [key]; exact .trans (by simp [matrixIntegral_apply, mul_assoc]) (integral_mul_right_eq_self _ h)
-  have pos : P.PosDef := .of_dotProduct_mulVec_pos (by ext a b; simp [P, matrixIntegral_apply, ← integral_conj, mul_apply, mul_comm]) fun v n => by
+  have pos : P.PosDef := .of_dotProduct_mulVec_pos (by ext a b; simp [P, matrixIntegral_apply, ← integral_conj, Matrix.mul_apply, mul_comm]) fun v n => by
     have e (M : Matrix ι ι ℂ) : star v ⬝ᵥ M *ᵥ v = (replicateRow Unit (star v) * M * replicateCol Unit v) () () := by rw [Matrix.mul_assoc]; rfl
     have f (M : Matrix ι ι ℂ) : star v ⬝ᵥ (star M * M) *ᵥ v = (∑ a, ‖(M *ᵥ v) a‖ ^ 2 : ℝ) := by
       rw [← mulVec_mulVec, dotProduct_mulVec, star_eq_conjTranspose, ← star_mulVec]; simp [dotProduct, Complex.conj_mul']
@@ -139,7 +140,7 @@ def polys : StarSubalgebra ℂ (Z → ℂ) where
   algebraMap_mem' c := ⟨.one Z, c • 1, by ext; simp [URep.coeff]⟩
   star_mem' := by
     rintro _ ⟨σ, M, rfl⟩
-    exact ⟨σ.bar, M.map conj, by ext; simp [URep.coeff, Matrix.trace, mul_apply]⟩
+    exact ⟨σ.bar, M.map conj, by ext; simp [URep.coeff, Matrix.trace, Matrix.mul_apply]⟩
 
 theorem URep.coeff_mem (σ : URep Z) (M) : σ.coeff M ∈ polys Z := ⟨σ, M, rfl⟩
 theorem URep.char_mem (σ : URep Z) : σ.char ∈ polys Z := ⟨σ, 1, σ.coeff_one⟩
@@ -161,7 +162,7 @@ theorem translate (a b : Z) : (fun z => f (a * z * b)) ∈ polys Z := by
 
 protected theorem inv : (fun z => f z⁻¹) ∈ polys Z := by
   obtain ⟨σ, M, rfl⟩ := h
-  exact ⟨σ.bar, Mᵀ, by ext; simpa [URep.coeff, Matrix.trace, mul_apply, σ.inv_apply] using Finset.sum_comm⟩
+  exact ⟨σ.bar, Mᵀ, by ext; simpa [URep.coeff, Matrix.trace, Matrix.mul_apply, σ.inv_apply] using Finset.sum_comm⟩
 
 theorem mem_span : f ∈ Submodule.span ℂ {f : Z → ℂ | ∃ σ : URep Z, σ.Irreducible ∧ ∃ i j, (σ.hom · i j) = f} := by
   obtain ⟨σ, M, rfl⟩ := h

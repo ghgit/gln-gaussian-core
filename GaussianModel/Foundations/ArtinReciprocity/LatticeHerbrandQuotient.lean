@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.ArtinReciprocity.HerbrandQuotient
 import GaussianModel.Foundations.ArtinReciprocity.Signs
 
@@ -46,7 +47,9 @@ theorem exists_permuted : ∃ v : X → M, (∀ x, v x ∈ E) ∧ (∀ (g : G) x
   · simpa [v, smul_prod', mul_smul] using ((Equiv.mulRight g).bijective.prod_comp fun h => g • h⁻¹ • u (h • x)).symm
   have e (x y) : |ι (v x) y - Fintype.card G * if y = x then t else 0| ≤ Fintype.card G * B := by
     have : ι (v x) = ∑ g : G, ι (g⁻¹ • u (g • x)) := map_sum f (fun g : G => Additive.ofMul (g⁻¹ • u (g • x))) univ
-    simpa [this, act] using norm_sum_le_of_le (E := ℝ) univ fun (g : G) _ => le (g • x) (g • y)
+    have h : ∀ g ∈ (univ : Finset G), ‖ι (u (g • x)) (g • y) - if g • y = g • x then t else 0‖ ≤ B :=
+      fun g _ => (Real.norm_eq_abs _).trans_le (le (g • x) (g • y))
+    simpa [this, act] using norm_sum_le_of_le univ h
   refine Matrix.linearIndependent_rows_of_det_ne_zero (A := .of (ι ∘ v)) (det_ne_zero_of_sum_row_lt_diag fun x => ?_)
   have a : ∑ y ∈ univ.erase x, |ι (v x) y| ≤ ∑ y ∈ univ.erase x, Fintype.card G * B :=
     sum_le_sum fun y k => by simpa [ne_of_mem_erase k] using e x y

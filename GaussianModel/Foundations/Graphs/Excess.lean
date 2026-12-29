@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Places.Values
 import GaussianModel.Foundations.Places.Length
 
@@ -69,7 +70,7 @@ theorem excessUpToDepth_of_nonpos (X Y : L.Sub ι) (v) (h : a ≤ 0) : excessUpT
 @[simp] theorem excessUpToDepth_zero (X Y : L.Sub ι) (v) : excessUpToDepth X Y v 0 = 0 := by simp [excessUpToDepth]
 
 theorem monotone_excessUpToDepth (X Y : L.Sub ι) (v) : Monotone (excessUpToDepth X Y v) := fun _ _ l =>
-  setIntegral_mono_set (integrableOn_excessAtDepth ..) (.of_forall fun _ => excAt_nonneg ..) (Ioc_subset_Ioc_right l).eventuallyLE
+  setIntegral_mono_set (integrableOn_excessAtDepth ..) (.of_forall fun _ => excAt_nonneg ..) (Ioc_subset_Ioc_right l).eventuallySubset
 
 theorem excessUpToDepth_le_mul (X Y : L.Sub ι) (v) (h : 0 ≤ a) : excessUpToDepth X Y v a ≤ a * excessAtDepth X Y v a :=
   (setIntegral_mono_on (integrableOn_excessAtDepth ..) (integrable_const _) measurableSet_Ioc fun _ m => monotone_excAt X Y v m.2).trans (by simp [h])

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.Margin.Density
 import GaussianModel.Foundations.Zeros.Margin.PositivePrincipalFunctions
 
@@ -86,7 +87,9 @@ theorem abs_smooth_le (ha : Integrable a) {k : ℝ} (h : ∀ x, |b x * k| ≤ a 
   refine norm_integral_le_of_norm_le (integrable_smooth n T ha x) (.of_forall fun t => ?_)
   rw [smul_eq_mul, mul_assoc, norm_mul, Real.norm_of_nonneg ((bump n).nonneg_normed t)]
   refine mul_le_mul_of_nonneg_left ?_ ((bump n).nonneg_normed t)
-  unfold indicator; split_ifs; exacts [h _, by simp]
+  by_cases m : x - t ∈ Icc (-T : ℝ) T
+  · rw [indicator_of_mem m, indicator_of_mem m]; exact (Real.norm_eq_abs _).trans_le (h _)
+  · rw [indicator_of_notMem m, indicator_of_notMem m]; simp
 
 theorem smooth_le (ha : Integrable a) {M x : ℝ} (hM : 0 ≤ M) (h : ∀ y, |y - x| ≤ 1 / (n + 1) → a y ≤ M) :
     smooth n T a x ≤ M := by

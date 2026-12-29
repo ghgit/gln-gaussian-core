@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.Binomial.LipschitzProfileEnergy
 
 noncomputable section
@@ -72,9 +73,10 @@ theorem exists_comb [Riemann] (gives : S.Gives 𝓔) {g k : ℝ → ℝ} {V δ �
     have j (n : ℕ) (_ : n ∈ Finset.range ⌊2 / δ⌋₊) := iA.comp_add_right (log (n + 1))
     rw [mass_plain]
     refine (integral_mono_of_nonneg (.of_forall nonneg) (i.add (integrable_finsetSum _ j)) (.of_forall fun ξ => (le ξ).trans ?_)).trans ?_
-    · by_cases h : ξ ≤ log δ
-      · exact le_add_of_le_of_nonneg (by simpa [h] using upper ξ) (Finset.sum_nonneg fun _ _ => n _)
-      refine le_add_of_nonneg_of_le (by simp [h]) ?_
+    · show _ ≤ 9 * V * (Set.Iic (log δ)).indicator (fun x => exp x) ξ + ∑ n ∈ Finset.range ⌊2 / δ⌋₊, A (ξ + log (n + 1))
+      by_cases h : ξ ≤ log δ
+      · exact le_add_of_le_of_nonneg (by simpa [Set.indicator_apply, h] using upper ξ) (Finset.sum_nonneg fun _ _ => n _)
+      refine le_add_of_nonneg_of_le (by simp [Set.indicator_apply, h]) ?_
       replace h := (log_le_iff_le_exp p).1 (le_of_not_ge h)
       refine ((far h).unique (hasSum_sum_of_ne_finset_zero fun n m => z₁ (le_trans (b := log 2) (by linarith) ?_))).le
       have : 2 / δ < (n + 1 : ℕ) := Nat.lt_of_floor_lt (by simpa [Nat.lt_succ_iff] using m)

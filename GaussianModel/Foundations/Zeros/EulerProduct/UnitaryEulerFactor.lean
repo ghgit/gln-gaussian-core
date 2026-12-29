@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.EulerProduct.ClassicalFactors
 
 noncomputable section
@@ -26,7 +27,9 @@ theorem factorAt_unitary {ι : Type*} [Fintype ι] [DecidableEq ι] {U : Matrix 
     Statement.factorAt a p s = (1 - (p : ℂ) ^ (-s) • U).det⁻¹ := by
   rw [factorAt_roots (A := U.charpoly.roots) hp
     (fun z m => (spectrum.norm_eq_one_of_unitary u (Matrix.mem_spectrum_iff_isRoot_charpoly.2 (isRoot_of_mem_roots m))).le)
-    (fun j => (e j j.2).trans (by simpa [← Matrix.toLin'_pow] using LFun.trace_pow U.toLin' j)) l]
+    (fun j => (e j j.2).trans (by
+      have h := LFun.trace_pow U.toLin' j
+      rwa [← Matrix.toLin'_pow, Matrix.trace_toLin'_eq, Matrix.charpoly_toLin'] at h)) l]
   have : (p : ℂ) ^ (-s) ≠ 0 := by simp [hp.ne_zero]
   generalize (p : ℂ) ^ (-s) = x at this
   rw [show 1 - x • U = x • (Matrix.scalar ι x⁻¹ - U) by simp [smul_sub, ← Matrix.smul_one_eq_diagonal, this], Matrix.det_smul, ← Matrix.eval_charpoly,

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Isotropic.Dimension
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
@@ -102,13 +103,13 @@ theorem exists_factor : ∃ U : Matrix (Fin d) I ℂ, A.submatrix id (pick A e) 
     · simpa [mulVec, dotProduct, Fin.sum_univ_succ] using this
     · simpa [mulVec, dotProduct, Fin.sum_univ_succ] using congr(star v ⬝ᵥ $z)
   have n : v 0 ≠ 0 := fun z => n <| funext <| Fin.cases z <| congrFun <|
-    eq_zero_of_mulVec_eq_zero (v := Fin.tail v) (Nat.sInf_mem s) <| funext fun k => by have := q (pick A e k); rwa [z, mul_zero, zero_add] at this
+    eq_zero_of_mulVec_eq_zero (v := Fin.tail v) (Nat.sInf_mem (s := {n | (A.submatrix (e ⟨n, ·⟩) (e ⟨n, ·⟩)).det ≠ 0}) s) <| funext fun k => by have := q (pick A e k); rwa [z, mul_zero, zero_add] at this
   refine ⟨fun k => v k.succ * -(v 0)⁻¹, fun x => ?_⟩
   simp only [← mul_assoc, ← Finset.sum_mul, eq_neg_of_add_eq_zero_right (q x)]; field_simp
 
 theorem ortho_spec : ortho A e * ortho A e * A.submatrix (pick A e) (pick A e) = 1 := by
   rw [ortho, ← Matrix.mul_inv_rev, CFC.sqrt_mul_sqrt_self _ (h.psd _).nonneg]
-  exact nonsing_inv_mul _ (.mk0 _ (Nat.sInf_mem s))
+  exact nonsing_inv_mul _ (.mk0 _ (Nat.sInf_mem (s := {n | (A.submatrix (e ⟨n, ·⟩) (e ⟨n, ·⟩)).det ≠ 0}) s))
 
 theorem parseval (x : α → I) (y : β → I) :
     A.submatrix x (pick A e) * (ortho A e * (ortho A e * A.submatrix (pick A e) y)) = A.submatrix x y := by

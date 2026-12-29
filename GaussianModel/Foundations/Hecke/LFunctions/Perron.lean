@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Hecke.LFunctions.VerticalIntegrals
 
 noncomputable section
@@ -16,7 +17,13 @@ theorem hasSum_riesz (z : c 0 = 0) (sum : LSeriesSummable c 2) (le : σ ≤ 2) (
   have d : (1 : ℂ).re < 2 := by simp
   have pos : 0 < X := by linarith
   have x : (X : ℂ) ≠ 0 := mod_cast pos.ne'
-  convert (hasSum_vert (σ := 2) (f := fun s => ((s - 0) * (s - -1))⁻¹) z sum ((thin_poles a b).integrable ⟨le_rfl, le_rfl⟩) (Real.log X)).mul_left (X : ℂ) using 1
+  have i₁ : Integrable fun t : ℝ => (fun s : ℂ => ((s - 0) * (s - -1))⁻¹) (((2 : ℝ) : ℂ) + t * I) :=
+    Thin.integrable (f := fun s : ℂ => ((s - 0) * (s - -1))⁻¹) (σ := 2) (thin_poles a b) ⟨le_rfl, le_rfl⟩
+  have i₂ : Integrable fun t : ℝ => (fun s : ℂ => ((s - 1) * (s - -1))⁻¹) (((2 : ℝ) : ℂ) + t * I) :=
+    Thin.integrable (f := fun s : ℂ => ((s - 1) * (s - -1))⁻¹) (σ := 2) (thin_poles d b) ⟨le_rfl, le_rfl⟩
+  have i₃ : Integrable fun t : ℝ => (fun s : ℂ => G s / (s * (s + 1))) (((2 : ℝ) : ℂ) + t * I) :=
+    Thin.integrable (f := fun s : ℂ => G s / (s * (s + 1))) (σ := 2) T ⟨le, le_rfl⟩
+  convert (hasSum_vert (σ := 2) (f := fun s => ((s - 0) * (s - -1))⁻¹) z sum i₁ (Real.log X)).mul_left (X : ℂ) using 1
   · ext n
     obtain rfl | p := n.eq_zero_or_pos
     · simp [z]
@@ -32,8 +39,7 @@ theorem hasSum_riesz (z : c 0 = 0) (sum : LSeriesSummable c 2) (le : σ ≤ 2) (
   have v := vert_poles d b (Real.log X)
   rw [max_eq_left (Real.log_nonneg h), one_mul, neg_one_mul, exp_neg, ← ofReal_exp, Real.exp_log pos] at v
   rw [vert_congr (σ := 2) (g := fun s => m * ((s - 1) * (s - -1))⁻¹ + G s / (s * (s + 1))) fun s k => ?_,
-    vert_add (f := fun s => m * ((s - 1) * (s - -1))⁻¹) (((thin_poles d b).integrable ⟨le_rfl, le_rfl⟩).const_mul _)
-      (T.integrable ⟨le, le_rfl⟩), vert_mul, T.shift le]
+    vert_add (f := fun s => m * ((s - 1) * (s - -1))⁻¹) (g := fun s => G s / (s * (s + 1))) (σ := 2) (i₂.const_mul _) i₃, vert_mul, T.shift le]
   · linear_combination -m * X / 2 * v + m / 2 * mul_inv_cancel₀ x
   have : s ≠ 0 := ne_zero_of_re_pos (by simp [k])
   have : s - 1 ≠ 0 := ne_zero_of_re_pos (by simp [k])

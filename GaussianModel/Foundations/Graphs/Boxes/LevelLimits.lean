@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Graphs.Boxes.ThinBoxBounds
 
 noncomputable section
@@ -73,6 +74,6 @@ theorem Rules.thin_of_levels (R : Rules Λ) (F : IsEven (ell Λ)) {q : ℝ → Z
   calc _ ≤ H * (H * b) * ω (H * b) / (t₃ - t₂) / c ^ 2 := (le_div_iff₀' (by positivity)).2 <|
         ge_of_tendsto (x := 𝓝[>] ω (H * b)) (((tendsto_id.mono_left nhdsWithin_le_nhds).const_mul _).div_const _) (eventually_nhdsWithin_of_forall (key b hb))
     _ = H ^ 2 / (c ^ 2 * (t₃ - t₂)) * b * ω (H * b) := by field_simp
-    _ ≤ _ := by gcongr; exacts [le_max_right .., mono (mul_pos hH hb) (mem_Ioi.2 (by positivity)) (by gcongr; simp)]
+    _ ≤ _ := by gcongr; exacts [le_max_right .., mono (mul_pos hH hb) (mem_Ioi.2 (by positivity)) (mul_le_mul_of_nonneg_right (le_max_left ..) hb.le)]
 
 end GaussianFoundations.Boxes

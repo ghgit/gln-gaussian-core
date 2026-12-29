@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Statement.Points
 
 noncomputable section
@@ -38,7 +39,7 @@ theorem binary_mul (hf : f ∈ binary k i) (hg : g ∈ binary k j) (e : i + j = 
 
 theorem binary_le : ∀ j, binary k j ≤ sections k j | 0 | 1 => le_rfl | _ + 2 => le_sup_left
 
-theorem y_mul_mem (h : g ∈ binary k j) : y * g ∈ sections k (j + 2) := mem_sup_right (mul_mem_mul (mem_span_singleton_self _) h)
+theorem y_mul_mem (h : g ∈ binary k j) : y * g ∈ sections k (j + 2) := Submodule.mem_sup_right (mul_mem_mul (mem_span_singleton_self _) h)
 
 theorem mem_sections (h : f ∈ sections k n) : f ∈ binary k n ∨ ∃ j, n = j + 2 ∧ ∃ a ∈ binary k n, ∃ b ∈ binary k j, f = a + y * b := by
   match n with

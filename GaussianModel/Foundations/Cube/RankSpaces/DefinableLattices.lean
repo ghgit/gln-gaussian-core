@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Cube.RankSpaces.Basic
 
 noncomputable section
@@ -76,7 +77,7 @@ theorem pull (h : Def o S X) (h' : Def o S Y) (t : ∀ ω, (o ω).Thick (Y ω)) 
     by simp [this, hp', hs, hs'],
     fun ω => ⟨thick_pull (h ω).1 (h' ω).1 ((h' ω).2 ▸ t ω) f, by rw [← cut_pull, ← (h ω).2, ← (h' ω).2]⟩⟩
 
-theorem one_mem [DecidableEq ι] (i j : ι) : (1 : Matrix ι ι Λ) i j ∈ S := by rw [one_apply]; split <;> simp
+theorem one_mem [DecidableEq ι] (i j : ι) : (1 : Matrix ι ι Λ) i j ∈ S := by rw [Matrix.one_apply]; split <;> simp
 
 theorem map (h : Def o S X) (hf : ∀ i j, f i j ∈ S) : Def o S fun ω => (X ω).map (act f) := by simpa using h.push bot hf
 theorem sup (h : Def o S X) (h' : Def o S X') : Def o S fun ω => X ω ⊔ X' ω := by classical simpa using h.push h' one_mem
@@ -149,7 +150,7 @@ theorem congr {m' : Matrix ι' κ' Λ} (h : o.Open m) (e : ι' ≃ ι) (e' : κ'
       (e : ι' ≃ ι) (e' : κ' ≃ κ) : v.fn (m.submatrix e e') ≤ v.fn m := by
     have h1 := v.perm m e h (h.reindex e (.refl _))
     have h2 := v.right (m.submatrix e id) ((1 : Matrix κ κ Λ).submatrix id e') (fun i j => Def.one_mem i (e' j)) (h.reindex e (.refl _))
-    rw [show m.submatrix e id * (1 : Matrix κ κ Λ).submatrix id e' = m.submatrix e e' by ext; simp [mul_apply, one_apply]] at h2
+    rw [show m.submatrix e id * (1 : Matrix κ κ Λ).submatrix id e' = m.submatrix e e' by ext; simp [Matrix.mul_apply, Matrix.one_apply]] at h2
     exact (h2 (h.reindex e e')).trans h1
   obtain rfl : m' = m.submatrix e e' := Matrix.ext he
   exact ⟨h.reindex e e', (key h e e').antisymm (by simpa using key (h.reindex e e') e.symm e'.symm)⟩
@@ -163,7 +164,7 @@ theorem split {a : Matrix ι κ Λ} {b : Matrix ι' κ' Λ} {x : Matrix ι κ' �
     .of_mul (a := fromBlocks (1 : Matrix κ κ Λ) (-u) 0 1) (by simp [Def.one_mem, hu]) (by simpa [fromBlocks_multiply] using ha.diag hb)
   have h1 := v.right (fromBlocks a 0 0 b) (fromBlocks (1 : Matrix κ κ Λ) u 0 1) (by simp [Def.one_mem, hu]) (ha.diag hb)
   have h2 := v.shear (fromCols a (a * u)) (fromCols 0 b) w
-  rw [show fromCols a (a * u) + w * fromCols 0 b = fromCols a x by ext i (k | k) <;> simp [e, mul_apply]] at h2
+  rw [show fromCols a (a * u) + w * fromCols 0 b = fromCols a x by ext i (k | k) <;> simp [e, Matrix.mul_apply]] at h2
   simp only [fromRows_fromCols_eq_fromBlocks] at h2
   simp [fromBlocks_multiply, v.add a b ha hb] at h1
   exact (h2 o1 h).trans (h1 o1)

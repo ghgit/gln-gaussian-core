@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Cube.Volumes.Basic
 
 noncomputable section
@@ -73,7 +74,7 @@ structure Mono (O O' : Subring Λ) (r : MatFun Λ) : Prop where
     (∀ i j, a i j ∈ O') → r (m * a) ≤ r m
 
 @[simp] theorem one_apply_mem [DecidableEq ι] (O : Subring Λ) (i j : ι) : (1 : Matrix ι ι Λ) i j ∈ O := by
-  rw [one_apply]; split_ifs <;> simp
+  rw [Matrix.one_apply]; split_ifs <;> simp
 
 namespace Mono
 variable {O O' : Subring Λ} {r : MatFun Λ} (h : Mono O O' r)
@@ -89,7 +90,7 @@ theorem le_of_cols {m : Matrix ι κ Λ} {m' : Matrix ι κ' Λ}
 theorem le {m : Matrix ι κ Λ} {m' : Matrix ι' κ' Λ} (e : ι → ι') (f : κ → κ')
     (H : ∀ i k, m i k = m' (e i) (f k)) : r m ≤ r m' := by
   classical
-  exact (h.le_of_cols fun k => ⟨f k, 1, one_mem _, by simp [Matrix.mul_apply, one_apply, H]⟩).trans
+  exact (h.le_of_cols fun k => ⟨f k, 1, one_mem _, by simp [Matrix.mul_apply, Matrix.one_apply, H]⟩).trans
     (h.left ((1 : Matrix ι' ι' Λ).submatrix e id) m' (by simp))
 
 theorem eq {m : Matrix ι κ Λ} {m' : Matrix ι' κ' Λ} (e : ι ≃ ι') (f : κ ≃ κ')

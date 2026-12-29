@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.CostComplexityMeasures.Ladders.Basic
 import GaussianModel.Foundations.CostComplexityMeasures.ApproximateSpans.TensorProduct
 
@@ -72,8 +73,10 @@ protected lemma Near.sel [Fintype J] {F : Finset (Matrix α β ℤ)} {G : Finset
       if_true]
     simp [pair, sel, Fintype.sum_prod_type, Finset.mul_sum]
   rw [← key]
-  refine h ℓ' (fun x y => abs_sum_le_card (fun w => ?_) hH hc) fun S hS => by rw [key, hF _ (hG S hS)]
-  split_ifs <;> first | exact hℓ _ _ | simpa
+  have bd : Bdd (H * c) ℓ' := fun x y => abs_sum_le_card (f := fun w : α' × β' × J =>
+    if (f w.2.2 w.1 w.2.1, g w.2.2 w.1 w.2.1) = (x, y) then if P w.2.2 w.1 w.2.1 then ℓ w.1 w.2.1 else 0 else 0)
+    (fun w => by split_ifs <;> first | exact hℓ _ _ | simpa) hH hc
+  exact h ℓ' bd fun S hS => by rw [key, hF _ (hG S hS)]
 
 def HasBoundedExpansion (v : AbsoluteValue K ℝ) (κ H d : ℝ) (𝒩 : ℝ → Matrix α β ℤ → Prop) (T : Matrix α β (Pol K)) :
     Prop :=

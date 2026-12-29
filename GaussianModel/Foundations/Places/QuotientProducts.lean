@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Places.Basic
 
 noncomputable section
@@ -42,7 +43,7 @@ theorem ae_forall_of_isClosed {α : Sort*} {s : Set L.Place} {P : α → L.Place
     (h : ∀ i, ∀ᵐ v, v ∈ s → P i v) : ∀ᵐ v, v ∈ s → ∀ i, P i v := by
   obtain ⟨U, o, e⟩ := exists_isOpen_ae m
   filter_upwards [e] with v k hv i
-  exact closure_minimal (fun v h => h.2.2 (h.2.1.2 h.1)) (c i) ((Measure.dense_of_ae (e.and (h i))).open_subset_closure_inter o (k.1 hv))
+  exact closure_minimal (s := U ∩ {v | (v ∈ s ↔ v ∈ U) ∧ (v ∈ s → P i v)}) (t := {v | P i v}) (fun v h => h.2.2 (h.2.1.2 h.1)) (c i) ((Measure.dense_of_ae (e.and (h i))).open_subset_closure_inter o (k.1 hv))
 
 theorem measure_inter_iUnion_null {α : Sort*} {s : Set L.Place} {U : α → Set L.Place} (m : MeasurableSet s) (o : ∀ i, IsOpen (U i))
     (h : ∀ i, volume (s ∩ U i) = 0) : volume (s ∩ ⋃ i, U i) = 0 := by

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Hecke.LFunctions.Poisson
 
 noncomputable section
@@ -135,8 +136,10 @@ theorem poisson : ∃ c : ℂ, ∀ {𝔞 𝔟 : Ideal (𝓞 K)} {δ : 𝓞 K}, �
       change radius x (.mk σ) * _ = _
       have := congrArg (fun a : 𝓞 K => coords 1 1 (a : K) σ) (b₀.sum_repr (bI i))
       simp only [map_sum, map_zsmul] at this
-      congr 1
-      simpa [coords_apply, hb, j, J, Matrix.mul_apply, Basis.toMatrix_apply, mul_comm] using this.symm
+      refine congrArg (radius x (.mk σ) * ·) ?_
+      have g := this.symm
+      simp [coords_apply, hb, j, J, Matrix.mul_apply, Basis.toMatrix_apply, mul_comm] at g ⊢
+      exact g
     rw [this, det_mul, det_mul, det_diagonal, prod_places, ← Int.cast_det, ← Basis.det_apply,
       ← Ideal.natAbs_det_basis_change b₀ 𝔞 bI]
     simp [radius, ← exp_nat_mul, mul_div_cancel₀, ← exp_sum, mul_assoc]
@@ -145,7 +148,7 @@ theorem poisson : ∃ c : ℂ, ∀ {𝔞 𝔟 : Ideal (𝓞 K)} {δ : 𝓞 K}, �
     (M := mat (fun σ => radius x (.mk σ)) 1 b) (N := mat (fun σ => radius (-x) (.mk σ)) (-1) b.traceDual) (by
       ext i k
       refine (coords_dot inv _ _).trans ?_
-      simp [one_apply, apply_ite, eq_comm]) fun i => b.equivFun a₀ i
+      simp [Matrix.one_apply, apply_ite, eq_comm]) fun i => b.equivFun a₀ i
   refine ⟨S, bI.equivFun.symm.toEquiv.hasSum_iff.1 (h₁.congr_fun fun n => ?_), ?_⟩
   · have := vec (fun σ => radius x (.mk σ)) 1 b (b.equivFun a₀ + fun i => (n i : ℚ))
     have e : b.equivFun.symm (fun i => (n i : ℚ)) = j (bI.equivFun.symm n) := by simp [hb, Int.cast_smul_eq_zsmul]
@@ -172,7 +175,7 @@ theorem poisson : ∃ c : ℂ, ∀ {𝔞 𝔟 : Ideal (𝓞 K)} {δ : 𝓞 K}, �
     ext i k
     refine (coords_dot (r := 1) (r' := 1) (by simp) _ _).trans ?_
     rw [show (b₀ k : K) = b k by simp [b]]
-    simp [one_apply, apply_ite, eq_comm]
+    simp [Matrix.one_apply, apply_ite, eq_comm]
   convert ((Equiv.ofBijective n bij).hasSum_iff.2 h₂).div_const (|J.det| : ℝ) using 1
   · ext c
     have v := vec (fun σ => radius (-x) (.mk σ)) (-1) b.traceDual fun i => n c i

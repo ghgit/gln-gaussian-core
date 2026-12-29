@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.ArtinReciprocity.RayClassGroups
 
 namespace GaussianFoundations.Artin
@@ -6,10 +7,15 @@ open scoped IsMulCommutative Pointwise
 
 variable {F K : Type} [Field F] [NumberField F] [Field K] [NumberField K] [Algebra F K] {r : ℕ}
 
+private theorem infinite_ringOfIntegers (K : Type) [Field K] [NumberField K] : Infinite (𝓞 K) :=
+  .of_injective _ (Nat.cast_injective (R := 𝓞 K))
+
 theorem isMaximal_of_prime {𝔮 : Ideal (𝓞 F)} (h : 𝔮.absNorm.Prime) : 𝔮.IsMaximal :=
   (isPrime_of_irreducible_absNorm h).isMaximal fun e => h.ne_zero (by simp [e])
 
-theorem frob_iff [IsGalois F K] {g : Gal(K/F)} {P : Ideal (𝓞 K)} : IsArithFrobAt (𝓞 F) g P ↔ ∀ x, g • x - x ^ (P.under (𝓞 F)).absNorm ∈ P := .rfl
+theorem frob_iff [IsGalois F K] {g : Gal(K/F)} {P : Ideal (𝓞 K)} : IsArithFrobAt (𝓞 F) g P ↔ ∀ x, g • x - x ^ (P.under (𝓞 F)).absNorm ∈ P := by
+  have := infinite_ringOfIntegers F
+  rw [Ideal.absNorm_eq_natCard]; exact .rfl
 
 theorem relNorm_eq_under {P : Ideal (𝓞 K)} [P.IsMaximal] (h : ∀ x, x - x ^ (P.under (𝓞 F)).absNorm ∈ P) :
     relNorm (𝓞 F) P = P.under (𝓞 F) := by
@@ -17,7 +23,8 @@ theorem relNorm_eq_under {P : Ideal (𝓞 K)} [P.IsMaximal] (h : ∀ x, x - x ^ 
   let := Fintype.ofFinite (𝓞 K ⧸ P)
   have l : 1 < (P.under (𝓞 F)).absNorm := HeightOneSpectrum.one_lt_absNorm ⟨P.under (𝓞 F), inferInstance, NeZero.ne _⟩
   have d : P.absNorm - 1 ∣ (P.under (𝓞 F)).absNorm - 1 := by
-    rw [show P.absNorm = Fintype.card (𝓞 K ⧸ P) from Nat.card_eq_fintype_card (α := 𝓞 K ⧸ P), ← FiniteField.forall_pow_eq_one_iff]
+    have := infinite_ringOfIntegers K
+    rw [Ideal.absNorm_eq_natCard P, Nat.card_eq_fintype_card (α := 𝓞 K ⧸ P), ← FiniteField.forall_pow_eq_one_iff]
     intro x
     obtain ⟨y, e⟩ := Ideal.Quotient.mk_surjective x.1
     rw [← mul_eq_right (b := x), ← pow_succ, Nat.sub_add_cancel l.le, Units.ext_iff, Units.val_pow_eq_pow_val, ← e]
@@ -76,9 +83,11 @@ theorem IsFrob.exists_field {f : Ideal (𝓞 F) → Gal(K/F)} (hf : IsFrob r f) 
     · rw [← under_under (B := 𝓞 K) P] at a ⊢
       refine (hf _ _ inferInstance a (frob_iff.2 fun x => ?_)).symm
       have : algebraMap _ (𝓞 L) ((ρ γ).1 • x) = γ • algebraMap _ (𝓞 L) x := RingOfIntegers.ext (γ.restrictNormal_commutes K x)
-      rw [under_under, mem_comap, map_sub, map_pow, this]; exact h _
-    have e : γ ζ = ζ ^ (P.under (𝓞 F)).absNorm :=
-      congrArg (algebraMap (𝓞 L) L) (h.apply_of_pow_eq_one hζ.toInteger_isPrimitiveRoot.pow_eq_one (by simpa using b.notMem IsPrime.ne_top') :)
+      rw [under_under, mem_comap, map_sub, map_pow, this]; exact frob_iff.1 h _
+    have e : γ ζ = ζ ^ (P.under (𝓞 F)).absNorm := by
+      have := infinite_ringOfIntegers F
+      rw [Ideal.absNorm_eq_natCard]
+      exact congrArg (algebraMap (𝓞 L) L) (h.apply_of_pow_eq_one hζ.toInteger_isPrimitiveRoot.pow_eq_one (by simpa using b.notMem IsPrime.ne_top') :)
     rw [← hζ.autToPow_spec F γ, (hζ.isOfFinOrder (NeZero.ne M)).pow_eq_pow_iff_modEq, ← hζ.eq_orderOf, ← ZMod.natCast_eq_natCast_iff] at e
     simpa [ρ] using e
   let E := IntermediateField.fixedField (Subgroup.closure (H.comap ρ : Set Gal(L/F)))
@@ -90,13 +99,13 @@ theorem IsFrob.exists_field {f : Ideal (𝓞 F) → Gal(K/F)} (hf : IsFrob r f) 
     rw [← val P e.symm a b h, mem] at m
     refine ⟨P.under _, inferInstance, (relNorm_eq_under fun x => ?_).trans ((under_under P).trans e.symm)⟩
     have : algebraMap _ (𝓞 L) (x : 𝓞 E) = γ • algebraMap _ (𝓞 L) x := RingOfIntegers.ext (m x.1).symm
-    rw [under_under, mem_comap, map_sub, this, map_pow]; exact h _
+    rw [under_under, mem_comap, map_sub, this, map_pow]; exact frob_iff.1 h _
   obtain ⟨P, _, ⟨o⟩⟩ := 𝔭.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 L)
   obtain ⟨γ, h⟩ := exists_frob E P
   have u : P.under (𝓞 F) = p := by
     rw [← under_under (B := 𝓞 E), ← o]; exact (IsMaximal.eq_of_le ‹_› IsPrime.ne_top' (e ▸ relNorm_le_comap _ 𝔭)).symm
   rw [frob_iff, ← o, ← absNorm_relNorm (𝓞 F), e, ← u] at h
-  rw [← val P u a b (γ := γ.restrictScalars F) h, mem]
+  rw [← val P u a b (γ := γ.restrictScalars F) (frob_iff.2 h), mem]
   exact γ.commutes
 
 end GaussianFoundations.Artin

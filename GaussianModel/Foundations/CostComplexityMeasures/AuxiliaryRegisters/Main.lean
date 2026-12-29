@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.CostComplexityMeasures.AuxiliaryRegisters.SingleStep
 
 namespace GaussianFoundations.Cost.Batch
@@ -98,7 +99,7 @@ theorem batches_holds : Batches := by
   · rw [e1]
     classical
     exact ⟨(c ^ k) ^ 5, (c ^ k) ^ 5, 1, by positivity, by positivity, one_pos,
-      ⟨1, 1, fun _ _ => abs_ite_le le_rfl, .one le_rfl, by rw [Matrix.one_mul, Matrix.mul_one]; rfl⟩,
+      ⟨1, 1, fun _ _ => by rw [Matrix.one_apply]; exact abs_ite_le le_rfl, .one le_rfl, by rw [Matrix.one_mul, Matrix.mul_one]; rfl⟩,
       by rw [Nat.cast_one, Real.log_one]; linarith⟩
   · linarith [mul_le_mul_of_nonneg_right η2 k.cast_nonneg]
   · rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)] at few

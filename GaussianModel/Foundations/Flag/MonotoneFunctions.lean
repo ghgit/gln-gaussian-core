@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Flag.JointLaw
 
 noncomputable section
@@ -120,7 +121,7 @@ end
 
 def ind (Y : α) : Flag α := by
   refine ofVar (P := volume.restrict (Ioc 0 (rk (⊤ : α)))) (X := (Iic (rk Y)).indicator fun _ => 1)
-    (fun t => if t ≤ 0 then ⊤ else if t ≤ 1 then Y else ⊥) (fun s t l => ?_) ((memLp_const 1).indicator measurableSet_Iic) (by simp) fun t => ?_
+    (fun t => if t ≤ 0 then ⊤ else if t ≤ 1 then Y else ⊥) (fun s t l => ?_) ((memLp_const 1).indicator nullMeasurableSet_Iic) (by simp) fun t => ?_
   · dsimp only; split_ifs <;> first | (exfalso; linarith) | simp
   · simp only [indicator_apply, mem_Iic]; split_ifs with h h'
     · rw [show {ω : ℝ | t ≤ if ω ≤ rk Y then 1 else 0} = univ by grind]; simp

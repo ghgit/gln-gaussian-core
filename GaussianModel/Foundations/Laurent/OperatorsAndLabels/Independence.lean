@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Sites.Supports
 
 noncomputable section
@@ -46,7 +47,7 @@ theorem inter (hS : Lies S x) (hT : Lies T x) : Lies (S ∩ T) x := by
 theorem exists_copy (l : Lies Tᶜ x) (c : T.Countable) (k : Lies S y) : ∃ g : Sym, g • x = x ∧ Lies Tᶜ (g • y) := by
   obtain ⟨A, hA, cA, oA⟩ := l.exists_countable
   obtain ⟨B, -, cB, oB⟩ := k.exists_countable
-  obtain ⟨g, fix, d⟩ := GaussianFoundations.exists_copy cA (cB.mono fun _ h => h.1) c (disjoint_sdiff_right (t := B))
+  obtain ⟨g, fix, d⟩ := GaussianFoundations.exists_copy cA (cB.mono (show B \ A ⊆ B from fun _ h => h.1)) c (disjoint_sdiff_right (t := B))
   refine ⟨g, oA.fixed fix, (oB.image g).mono ?_⟩
   rintro _ ⟨s, hs, rfl⟩
   by_cases m : s ∈ A

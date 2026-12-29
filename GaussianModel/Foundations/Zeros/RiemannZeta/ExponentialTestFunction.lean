@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.RiemannZeta.Mertens
 import GaussianModel.Foundations.Zeros.EulerProduct.IntegratedFormula
 
@@ -78,6 +79,6 @@ theorem hasSum_integral {F : ℝ → ℝ → ℂ} {f : ℝ → ℂ} {u v : ℝ �
   exact (hasSum_subtype_iff_of_support_subset (s := u.support) fun t => mt fun e => by simp [z t e]).1 <|
     hasSum_integral_of_dominated_convergence (F := fun t : u.support => F t) (fun t y => u t * v y) (m ·) (fun t => .of_forall (le t))
       (.of_forall fun y => (sum.subtype _).mul_right _) (by simpa only [tsum_mul_right] using i.const_mul _)
-      (.of_forall fun y => (hasSum_subtype_iff_of_support_subset (f := (F · y)) fun t => mt (z t · y)).2 (h y))
+      (.of_forall fun y => (hasSum_subtype_iff_of_support_subset (s := u.support) (f := (F · y)) fun t => mt (z t · y)).2 (h y))
 
 end GaussianFoundations.Zeros.Zeta

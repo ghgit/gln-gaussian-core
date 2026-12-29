@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Graphs.Heights.Binomial
 import GaussianModel.Foundations.Places.WordSheaves
 
@@ -111,7 +112,7 @@ theorem lintegral_wordLaw_Ioo (h : k ≤ m) : ∫⁻ a in Set.Ioi 0, wordLaw μ 
         lintegral_mono fun e => by
           by_cases l : wordOrder k e < ∞
           · simp only [Nat.sub_eq_zero_of_le (le_hits l), Nat.cast_zero, tsub_zero, ← wordOrder_eq h]
-            exact (measure_mono fun a ha => ha.1).trans (volume_below _).le
+            exact le_trans (measure_mono fun a ha => ha.1) (volume_below _).le
           · simp [l]
     _ = _ := by
       rw [lintegral_lintegral_swap (by exact ((C.comp measurable_hits_upTo).sub (M.comp measurable_fst)).aemeasurable)]
@@ -136,7 +137,7 @@ theorem lintegral_wordLaw_upTo (h : k ≤ m) {g : ℝ → ℝ} (hg : Measurable 
         obtain l | l := eq_or_ne (wordOrder k e) ∞
         · simp [l]
         rw [Measure.restrict_apply' measurableSet_Ioc]
-        refine (measure_mono (t := Set.Icc (wordOrder k e).toReal J) fun b hb => ⟨ENNReal.toReal_le_of_le_ofReal hb.2.1.le hb.1, hb.2.2⟩).trans ?_
+        refine le_trans (measure_mono (t := Set.Icc (wordOrder k e).toReal J) fun b hb => ⟨ENNReal.toReal_le_of_le_ofReal hb.2.1.le hb.1, hb.2.2⟩) ?_
         simp [ENNReal.ofReal_sub, l]
     _ ≤ _ := by
       rw [wordOrder_eq h]

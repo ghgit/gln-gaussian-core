@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.ExplicitFormula.TrigonometricPolynomials
 
 noncomputable section
@@ -50,10 +51,14 @@ theorem IsClass.conv (h : IsClass κ) (a : IsBdd A) (b : IsBdd B) : ∫ x, conv 
   have := h.finite; have := a.measurable; have := b.measurable
   obtain ⟨r, p⟩ := a.bdd; obtain ⟨s, q⟩ := b.bdd
   simp only [Zeros.conv, shift, ← integral_const_mul, mul_comm (A _)]
-  refine integral_integral_swap ((Measure.integrableOn_of_bounded ((IsCompact.mul a.compact b.compact).prod b.compact).measure_ne_top
-    (by fun_prop) (.of_forall fun _ => norm_mul_le_of_le (q _) (p _))).integrable_of_forall_notMem_eq_zero fun x => Not.imp_symm fun n => ?_)
-  have m := subset_tsupport B (left_ne_zero_of_mul n)
-  exact ⟨⟨_, subset_tsupport A (right_ne_zero_of_mul n), _, m, by simp⟩, m⟩
+  have cs := (IsCompact.mul a.compact b.compact).prod b.compact
+  have on := Measure.integrableOn_of_bounded (μ := κ.prod volume) (f := Function.uncurry fun (x y : Z) => B y * A (x * y⁻¹)) (M := s * r)
+    cs.measure_ne_top (by fun_prop) (.of_forall fun x => norm_mul_le_of_le (q x.2) (p (x.1 * x.2⁻¹)))
+  have hi : Integrable (Function.uncurry fun (x y : Z) => B y * A (x * y⁻¹)) (κ.prod volume) := by
+    refine on.integrable_of_forall_notMem_eq_zero fun x => Not.imp_symm fun n => ?_
+    have m := subset_tsupport B (left_ne_zero_of_mul n)
+    exact ⟨⟨_, subset_tsupport A (right_ne_zero_of_mul n), _, m, by simp⟩, m⟩
+  exact integral_integral_swap hi
 
 def weil (κ : Measure Z) (A : Z → ℝ) : ℝ := ∫ z, A z ∂cut volume + comass A - ∫ z, A z ∂cut κ
 

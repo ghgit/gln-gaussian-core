@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Ideles.Volume
 
 noncomputable section
@@ -49,7 +50,7 @@ private theorem shell (c : mixedSpace K) {ρ : ℝ} (p : 0 < ρ) {s : ℝ → Se
 namespace IsTest
 
 theorem measurableSet (h : IsTest N y) (P : α → Prop) : MeasurableSet {z ∈ cube K 1 | P (y z)} := by
-  convert (h.finite.sep P).measurableSet_biUnion fun t _ => h.measurableSet_eq t
+  convert (h.finite.sep P).measurableSet_biUnion fun t _ => h.measurableSet_eq t using 1
   refine Subset.antisymm (fun z m => mem_iUnion₂.2 ⟨y z, ⟨⟨z, m.1, rfl⟩, m.2⟩, m.1, rfl⟩) (iUnion₂_subset fun t p z m => ⟨m.1, m.2 ▸ p.2⟩)
 
 theorem of_dependsOn (h : IsTest N y) (n : M ≠ 0) (d : N ∣ M) (k : ∀ z ∈ cube K 1, ∀ z' ∈ cube K 1, y z' = y z → y' z' = y' z) :
@@ -75,7 +76,7 @@ theorem pi {ι : Type*} [Finite ι] {α : ι → Type*} {y : ∀ i, Adele K → 
     isBigO_volume_of_eventually_le (.fun_sum (s := .univ) fun i _ => (h i).isBigO) (.of_forall fun δ => le_trans (measureReal_mono ?_
       (measure_ne_top_of_subset (iUnion_subset fun _ => sep_subset _ _) isCompact_cube.measure_ne_top))
       (measureReal_iUnion_fintype_le fun i => jumps N (y i) δ))⟩
-  · convert (measurableSet_cube (r := 1)).inter (.iInter fun i => (h i).measurableSet_eq (t i))
+  · convert (measurableSet_cube (r := 1)).inter (.iInter fun i => (h i).measurableSet_eq (t i)) using 1
     ext z; simp +contextual [funext_iff]
   · rintro z ⟨a, z', b, m, n⟩
     obtain ⟨i, n⟩ := ne_iff.1 n
@@ -90,7 +91,7 @@ theorem of_finite (n : N ≠ 0) (h : ∀ z ∈ cube K 1, ∀ z' ∈ cube K 1, z'
   have c : IsLocallyConstant fun z : cube K 1 => y z := (IsLocallyConstant.iff_exists_open _).2 fun z =>
     ⟨(fun z' : cube K 1 => z'.1 - z) ⁻¹' multiples K N, (isOpen_multiples n).preimage (by fun_prop), by simp, fun z' => h z z.2 z' z'.2⟩
   refine ⟨n, fun z a z' b m => h z a z' b m.2, image_eq_range .. ▸ c.range_finite, fun t => ?_, isBigO_volume_of_eventually_le (isBigO_zero ..) (.of_forall fun δ => ?_)⟩
-  · convert measurableSet_cube.subtype_image (c.isOpen_fiber t).measurableSet
+  · convert measurableSet_cube.subtype_image (c.isOpen_fiber t).measurableSet using 1
     ext z; simp [and_comm]
   · simp [eq_empty_of_forall_notMem (s := jumps N y δ) fun z ⟨a, z', b, m, n⟩ => n (h z a z' b m.2)]
 
@@ -197,7 +198,7 @@ end IsTest
 theorem closure_edge (n : N ≠ 0) (p : 0 < δ) : closure (edge N y δ) ⊆ edge N y (δ + δ) := fun z m => by
   have near := (continuous_sub_right z).tendsto' z 0 (sub_self z) (small_mem_nhds n p)
   obtain ⟨a, l : a - z ∈ small K N δ, -, b, k, ne⟩ := mem_closure_iff_nhds.1 m _ near
-  refine ⟨closure_minimal (fun _ h => h.1) (isCompact_cube (r := 1)).isClosed m, ?_⟩
+  refine ⟨closure_minimal (s := edge N y δ) (fun _ h => h.1) (isCompact_cube (r := 1)).isClosed m, ?_⟩
   by_cases e : y a = y z
   exacts [⟨b, by simpa using add_mem_small k l, e ▸ ne⟩, ⟨a, small_mono dvd_rfl (by linarith) l, fun h => e h.2⟩]
 

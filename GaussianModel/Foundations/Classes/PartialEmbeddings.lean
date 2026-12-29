@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Classes.GeneratedClasses
 import GaussianModel.Foundations.Classes.Metric
 
@@ -143,7 +144,7 @@ def symm : PartialRankEmbedding φ.range L where
 
 theorem closed_range [Complete L] (c : P.Closed) : φ.range.Closed := fun ι _ => by
   have := (c ι).completeSpace_coe
-  convert (Isometry.of_dist_eq (f := fun X : {X : L.Sub ι | P X} => φ X.1) fun X Y => φ.dist_eq X.2 Y.2).isClosedEmbedding.isClosed_range
+  convert (Isometry.of_dist_eq (f := fun X : {X : L.Sub ι | P X} => φ X.1) fun X Y => φ.dist_eq X.2 Y.2).isClosedEmbedding.isClosed_range using 1
   ext; simp [PHom.range_apply]
 
 theorem closed_preimage (c : P.Closed) (c' : P'.Closed) : (φ.preimage P').Closed := fun ι _ =>

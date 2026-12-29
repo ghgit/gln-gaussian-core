@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Galois.CompactGroups.NearlyInnerAutomorphisms
 import GaussianModel.Foundations.Hecke.CompactDual
 
@@ -91,11 +92,14 @@ theorem injective_of_minimal (min : ∀ S : Subgroup Z, IsClosed (S : Set Z) →
   obtain ⟨χ, c, n⟩ := exists_char_of_ker p h s k n
   let B : AddSubgroup ℝ := (p.ker.map χ).toAddSubgroup.comap Circle.expHom
   have closed : IsClosed (B : Set ℝ) := ((h.isCompact_preimage (isCompact_singleton (x := 1))).image c).isClosed.preimage Circle.exp.continuous
-  obtain d | ⟨b, e⟩ := B.dense_or_cyclic
+  obtain d | ⟨⟨b, hb⟩, gen⟩ := B.dense_or_cyclic
   · refine n (min χ.ker (isClosed_eq c continuous_const) (s.forall.2 fun z => ?_) a)
     obtain ⟨g, k : p g = 1, e : χ g = Circle.exp _⟩ := closed.closure_subset (d (χ z : ℂ).arg)
     exact ⟨z / g, by simp [e], by simp [k]⟩
-  have mul {x : ℝ} {g} (k : p g = 1) (m : χ g = .exp x) : ∃ i : ℤ, i • b = x := AddSubgroup.mem_closure_singleton.1 (e.le ⟨g, k, m⟩)
+  have mul {x : ℝ} {g} (k : p g = 1) (m : χ g = .exp x) : ∃ i : ℤ, i • b = x := by
+    have hx : x ∈ B := ⟨g, k, m⟩
+    obtain ⟨i, q⟩ := gen ⟨x, hx⟩
+    exact ⟨i, congrArg Subtype.val q⟩
   obtain ⟨i, e⟩ := mul (x := 2 * Real.pi) p.map_one (by simp)
   have ne : (i : ℝ) ≠ 0 := fun z => by simp [z, Real.pi_ne_zero] at e
   have h : IsProperMap fun z => (p z).toAdd := h
@@ -120,7 +124,7 @@ theorem exists_section {Z : Type} [Group Z] [TopologicalSpace Z] [IsTopologicalG
     have k (S : C) := (h.isCompact_preimage (isCompact_singleton (x := t))).inter_left (sub S.2).1
     obtain ⟨z, e⟩ := IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed _ (fun S T : C =>
       have ⟨U, m, a, b⟩ := chain.directedOn S.1 S.2 T.1 T.2
-      ⟨⟨U, m⟩, inter_subset_inter_left _ a, inter_subset_inter_left _ b⟩) (fun S => (sub S.2).2 t) k fun S => (k S).isClosed
+      ⟨⟨U, m⟩, inter_subset_inter_left _ a, inter_subset_inter_left _ b⟩) (fun S : C => show ((S.1 : Set Z) ∩ p ⁻¹' {t}).Nonempty from (sub S.2).2 t) k fun S => (k S).isClosed
     replace e := mem_iInter.1 e
     exact ⟨z, mem_sInf.2 fun S m => (e ⟨S, m⟩).1, (e ⟨S, m⟩).2⟩
   have : IsMulCommutative H := ⟨⟨fun a b => Subtype.ext (mem_center_iff.1 (le b.2) a)⟩⟩
