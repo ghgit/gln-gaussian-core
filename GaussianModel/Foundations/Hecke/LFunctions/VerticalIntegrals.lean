@@ -160,6 +160,10 @@ theorem Mild.fast_damp_of_mild (h : Mild f) : Fast (verticalIntegrand f) := by
   · exact (k A y).trans (by rw [Real.norm_of_nonpos l, neg_mul_neg]; gcongr; simp)
   · exact (k (-A) y).trans (by rw [Real.norm_of_nonneg l]; gcongr; simp)
 
+-- TEMPORARY profiling
+set_option maxHeartbeats 6000000 in
+set_option trace.profiler true in
+set_option trace.profiler.threshold 4000 in
 theorem Mild.residue (h : Mild f) {ρ : ℂ} (lt : ρ.re < 2) :
     ∃ C, ∀ y ≥ (0 : ℝ), ‖(ρ + 1) * (vert (fun s => cexp (s ^ 2) * f s / (s - ρ)) 2 y - cexp (ρ ^ 2) * f ρ * cexp (ρ * y))‖ ≤ C := by
   obtain ⟨Q, q⟩ : ∃ Q : ℂ → ℂ, ∀ s, Q s = cexp (s ^ 2) * (f s * (s - -1)) := ⟨_, fun _ => rfl⟩

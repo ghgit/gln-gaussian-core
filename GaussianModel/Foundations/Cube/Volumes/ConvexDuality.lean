@@ -84,6 +84,10 @@ end Gauge
 section Minimax
 variable {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
 
+-- TEMPORARY profiling
+set_option maxHeartbeats 6000000 in
+set_option trace.profiler true in
+set_option trace.profiler.threshold 4000 in
 theorem minimax {V : Set E} (hV : IsCompact V) (hc : Convex ℝ V) (hne : V.Nonempty) {I : Type*}
     (f : I → E → ℝ) (hf : ∀ i, Continuous (f i))
     (ha : ∀ i x y (t : ℝ), f i ((1 - t) • x + t • y) = (1 - t) * f i x + t * f i y)
