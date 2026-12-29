@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import Mathlib
 
 noncomputable section
@@ -18,8 +19,8 @@ theorem eq_zero_of_orthogonal {v : H} (h : ∀ W : Submodule ℂ H, FiniteDimens
   borelize G
   obtain ⟨μ, _, _⟩ := exists_haar G
   have i : Integrable (fun g => rankOne ℂ (L g v) (L g v)) μ :=
-    (Continuous.clm_apply (f := fun g => ContinuousLinearMap.smulRightL ℂ H H (innerSL ℂ (L g v)))
-      ((ContinuousLinearMap.smulRightL ℂ H H).continuous.comp ((innerSL ℂ).continuous.comp (c v))) (c v)).integrable_of_hasCompactSupport
+    (Continuous.clm_apply (f := fun g => ContinuousLinearMap.smulRightL ℂ ℂ ℂ H H (innerSL ℂ (L g v)))
+      ((ContinuousLinearMap.smulRightL ℂ ℂ ℂ H H).continuous.comp ((innerSL ℂ).continuous.comp (c v))) (c v)).integrable_of_hasCompactSupport
         (.of_compactSpace _)
   let T : H →L[ℂ] H := ∫ g, rankOne ℂ (L g v) (L g v) ∂μ
   have eq (x y) : ⟪x, T y⟫_ℂ = ∫ g, ⟪x, L g v⟫_ℂ * ⟪L g v, y⟫_ℂ ∂μ := by

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.PlanarCrossing.PlanarityCertificate.Nested
 
 open Classical Finset
@@ -136,7 +137,7 @@ lemma Simple.exists_tree (S : Simple b G) (hl : Linked G) : ∃ μ, Tree b G μ 
     rw [S.vertexOf_eq₂ hv hd', ← S.vertexOf_eq₂ hv hd]; exact key d (mem_ports hv hd) h
   obtain ⟨δ, δ1, δ2⟩ : ∃ δ : List (Port (ℕ ⊕ E)) → ℕ, (∀ d ∈ allPorts G, Joined G (δ (vx G d)) (vx G d)) ∧
       ∀ v k, Joined G k v → δ v ≤ k :=
-    ⟨fun v => sInf {k | Joined G k v}, fun d hd => Nat.sInf_mem (all d hd), fun _ _ h => Nat.sInf_le h⟩
+    ⟨fun v => sInf {k | Joined G k v}, fun d hd => Nat.sInf_mem (s := {k | Joined G k (vx G d)}) (all d hd), fun _ _ h => Nat.sInf_le h⟩
   refine ⟨fun d => ⟨δ (vx G d), (vx G d).find? (fun d => decide (Edged d ∧ δ (vx G (mate d)) < δ (vx G d))) = some d,
     0, 0, 0⟩, S, fun v hv => ⟨fun d hd d' hd' => ?_, fun h => ?_, fun d hd he => ?_, fun d hd => ?_, ?_⟩⟩ <;> dsimp only
   · rw [S.vertexOf_eq₂ hv hd, S.vertexOf_eq₂ hv hd']
@@ -160,7 +161,7 @@ lemma Simple.exists_tree (S : Simple b G) (hl : Linked G) : ∃ μ, Tree b G μ 
 lemma Tree.exists_tour (T : Tree b G μ) : ∃ μ, Tour b G μ := by
   obtain ⟨τ, τ1, τ2⟩ : ∃ τ : Port (ℕ ⊕ E) → ℕ, (∀ d ∈ allPorts G, (after G μ)^[τ d] (leg 0) = d) ∧
       ∀ d k, (after G μ)^[k] (leg 0) = d → τ d ≤ k :=
-    ⟨fun d => sInf {k | (after G μ)^[k] (leg 0) = d}, fun d hd => Nat.sInf_mem (T.reach d hd), fun _ _ h => Nat.sInf_le h⟩
+    ⟨fun d => sInf {k | (after G μ)^[k] (leg 0) = d}, fun d hd => Nat.sInf_mem (s := {k | (after G μ)^[k] (leg 0) = d}) (T.reach d hd), fun _ _ h => Nat.sInf_le h⟩
   have mem (k) : (after G μ)^[k] (leg 0) ∈ allPorts G := by
     induction k with
     | zero => exact T.root_mem

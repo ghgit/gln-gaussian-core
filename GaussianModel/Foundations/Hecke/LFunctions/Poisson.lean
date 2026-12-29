@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Hecke.LFunctions.RapidDecay
 
 noncomputable section
@@ -101,10 +102,10 @@ theorem Fast.poisson_matrix [DecidableEq ι] (h : Fast f) (k : Fast (hat f)) {M 
     have dot (x) : (N *ᵥ y) ⬝ᵥ (M *ᵥ x) = y ⬝ᵥ x := by
       rw [← vecMul_transpose N, ← dotProduct_mulVec, mulVec_mulVec, e, one_mulVec]
     have c := h.1
-    have := integral_map (μ := volume) (toLin' M).continuous_of_finiteDimensional.aemeasurable
+    have := integral_map (μ := volume) M.mulVecLin.continuous_of_finiteDimensional.aemeasurable
       (f := fun x => ec (-((N *ᵥ y) ⬝ᵥ x)) * f x) (Continuous.aestronglyMeasurable (by fun_prop))
     rw [map_matrix_volume_pi_eq_smul_volume_pi uM.ne_zero, integral_smul_measure] at this
-    simp only [toLin'_apply, dot] at this
+    simp only [mulVecLin_apply, dot] at this
     simp only [hat, mul_left_comm (ec _), integral_const_mul, ← this]
     simp [uM.ne_zero]
   refine ⟨_, (g.translate x).summable.hasSum, ?_⟩

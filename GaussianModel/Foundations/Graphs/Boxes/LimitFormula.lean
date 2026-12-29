@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Graphs.Boxes.LimitFunction
 
 noncomputable section
@@ -72,7 +73,7 @@ theorem exists_dense (Z : Flow) : ∃ g : ℕ → Z → ℝ, (∀ n, IsProfile (
   have : Nonempty T := ⟨⟨0, .zero⟩⟩
   obtain ⟨g, d⟩ := TopologicalSpace.exists_dense_seq T
   refine ⟨fun n => g n, fun n => (g n).2, fun f h ε hε => (d.exists_mem_open (isOpen_induced (isOpen_ball (x := h.2.toL1) (ε := ε)))
-    ⟨⟨f, h⟩, mem_ball_self hε⟩).imp fun n => lt_of_eq_of_lt (b := dist (g n).2.2.toL1 h.2.toL1) ?_⟩
+    ⟨⟨f, h⟩, show h.2.toL1 ∈ ball h.2.toL1 ε from mem_ball_self hε⟩).imp fun n => lt_of_eq_of_lt (b := dist (g n).2.2.toL1 h.2.toL1) ?_⟩
   rw [dist_eq_norm', ← Integrable.toL1_sub, L1.norm_of_fun_eq_integral_norm]; rfl
 
 theorem Bounds.eventually {α : Type*} {l : Filter α} [CountableInterFilter l] {Λ : α → (Z → ℝ) → (Z → ℝ) → (Z → ℝ) → ℝ} (B : ∀ᶠ y in l, Bounds (Λ y))

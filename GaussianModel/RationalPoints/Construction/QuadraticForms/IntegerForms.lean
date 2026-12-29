@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.QuadraticForms.Mixture
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.InnerProductSpace.Positive
@@ -132,7 +133,7 @@ theorem posSemidef_moment : P.moment.PosSemidef := by
   | add _ _ a b => simpa using a.add b
   | single t c => rw [moment_smul, moment_dirac]; exact (posSemidef_vecMulVec_self_star fun i => (t i : ℝ)).smul c.2
 
-theorem moment_basis : moment (∑ j : J, dirac (Pi.single j 1)) = 1 := by ext; simp [moment, Pi.single_apply, one_apply]
+theorem moment_basis : moment (∑ j : J, dirac (Pi.single j 1)) = 1 := by ext; simp [moment, Pi.single_apply, Matrix.one_apply]
 
 theorem positive_basis : Positive (intForms (J → ℤ)) (∑ j, dirac (Pi.single j 1)) := .of_le fun t => by
   induction t using Pi.single_induction with

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Places.Ideal.SmithNormalForm
 import GaussianModel.Foundations.Places.Kakutani.Main
 
@@ -64,7 +65,9 @@ theorem ae_le_on_closure {H H' : Spot Λ → ℝ → ℝ → ℝ} (z : ∀ v, H 
   let M := AddSubmonoid.closure C
   have : Countable M := by
     have := c.to_subtype
-    rw [show M = _ from AddSubmonoid.closure_eq_mrange C]; exact (countable_range (ι := List C) _).to_subtype
+    rw [show M = _ from AddSubmonoid.closure_eq_mrange C]; 
+    have : Countable (FreeAddMonoid C) := Function.Injective.countable (f := FreeAddMonoid.toList) fun _ _ h => FreeAddMonoid.ext h
+    exact (AddMonoidHom.mrangeRestrict_surjective _).countable
   filter_upwards [ae_all_iff.2 fun p : (M × M) × M × M => l (d p.1.1 p.1.2) (d p.2.1 p.2.2), ae_all_iff.2 fun J : M => ae_ord_ne_top J.1] with v l f
   have r a (ha : a ∈ AddSubgroup.closure ((depth · v) '' C)) : ∃ J K : M, depth J.1 v = depth K.1 v + a := by
     induction ha using AddSubgroup.closure_induction with
@@ -122,7 +125,8 @@ theorem integrable {J : Spot Λ → ℝ} (i : Integrable J) : Integrable fun v =
     refine (StronglyMeasurable.integral_prod_right (Measurable.stronglyMeasurable ?_)).measurable
     exact Measurable.indicator (s := {x : (Spot Λ × ℝ) × ℝ | 0 < x.2 ∧ x.2 ≤ x.1.2}) (f := fun x => σ x.1.1 x.2)
       (h.measurable.comp (f := fun x : (Spot Λ × ℝ) × ℝ => (x.1.1, x.2)) (by fun_prop))
-      ((measurableSet_lt measurable_const measurable_snd).inter (measurableSet_le measurable_snd (by fun_prop)))
+      (show MeasurableSet ({x : (Spot Λ × ℝ) × ℝ | 0 < x.2} ∩ {x | x.2 ≤ x.1.2}) from
+        (measurableSet_lt measurable_const measurable_snd).inter (measurableSet_le measurable_snd (by fun_prop)))
   refine (i.pos_part.const_mul c).mono' (m.comp_aemeasurable (aemeasurable_id.prodMk i.aemeasurable)).aestronglyMeasurable (.of_forall fun v => ?_)
   simpa [prim] using norm_setIntegral_le_of_norm_le_const (μ := volume) (s := Ioc 0 (J v)) (f := σ v) (by simp) fun a _ => k v a
 
@@ -179,12 +183,15 @@ theorem dense_or_steps {R : Spot Λ → ℝ → ℝ → Prop} (c : ∀ v, IsClos
   filter_upwards [r (n.insert K), ae_ord_ne_top K] with v r f z
   have m J (k : J ∈ insert K C) : depth J v ∈ AddSubgroup.closure ((depth · v) '' insert K C) := AddSubgroup.subset_closure ⟨J, k, rfl⟩
   generalize AddSubgroup.closure ((depth · v) '' insert K C) = G at r m
-  obtain d | ⟨u, rfl⟩ := G.dense_or_cyclic
+  obtain d | ⟨⟨u, hu⟩, t⟩ := G.dense_or_cyclic
   · have k a (p : 0 ≤ a) : a ∈ _root_.closure (Ioi 0 ∩ (G : Set ℝ)) :=
       closure_minimal (d.open_subset_closure_inter isOpen_Ioi) isClosed_closure (by simpa)
     exact .inl fun a p b q => (c v).closure_subset (map_mem_closure₂ (f := Prod.mk) continuous_id (k a p) (k b q)
       fun a p b q => r a p.2 b q.2 p.1.le q.1.le)
-  · rw [← zmultiples_eq_closure, ← zmultiples_abs] at r m
+  · obtain rfl : G = zmultiples u := le_antisymm (fun x hx => by
+      obtain ⟨k, q⟩ := t ⟨x, hx⟩
+      exact mem_zmultiples_iff.2 ⟨k, congrArg Subtype.val q⟩) (zmultiples_le.2 hu)
+    rw [← zmultiples_abs] at r m
     have q : 0 < |u| := abs_pos.2 fun e => by simpa [e, depth, ENNReal.toReal_eq_zero_iff, z, f] using m K (.inl rfl)
     exact .inr ⟨_, q, s v _ q fun J k => m J (.inr k), fun n => r _ ⟨n, by simp⟩ _ (mem_zmultiples _) (by positivity) q.le⟩
 

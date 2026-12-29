@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import Mathlib
 
 noncomputable section
@@ -16,9 +17,9 @@ def act (m : Matrix ι κ Λ) : (κ → V) →+ (ι → V) where
 theorem act_apply (m : Matrix ι κ Λ) (x : κ → V) (i : ι) : act m x i = ∑ k, m i k • x k := rfl
 
 @[simp] theorem act_mul (m : Matrix ι κ Λ) (a : Matrix κ κ' Λ) (x : κ' → V) : act (m * a) x = act m (act a x) := by
-  ext; simp only [act_apply, mul_apply, Finset.sum_smul, Finset.smul_sum, mul_smul]; exact Finset.sum_comm
+  ext; simp only [act_apply, Matrix.mul_apply, Finset.sum_smul, Finset.smul_sum, mul_smul]; exact Finset.sum_comm
 @[simp] theorem act_one [DecidableEq κ] (x : κ → V) : act (1 : Matrix κ κ Λ) x = x := by
-  ext; simp [act_apply, one_apply]
+  ext; simp [act_apply, Matrix.one_apply]
 @[simp] theorem act_zero (x : κ → V) : act (0 : Matrix ι κ Λ) x = 0 := by ext; simp [act_apply]
 @[simp] theorem act_add (m n : Matrix ι κ Λ) (x : κ → V) : act (m + n) x = act m x + act n x := by
   ext; simp [act_apply, add_smul, Finset.sum_add_distrib]
@@ -118,7 +119,7 @@ theorem generic (s : Matrix μ κ Λ) : ∃ x : κ → Univ Λ, (∀ k, x k ∈ 
   refine ⟨.of a, .of b, ha, Matrix.ext fun i k => ?_⟩
   have := congrFun (hb i) k
   simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.sub_apply] at this
-  simp [mul_apply, this]
+  simp [Matrix.mul_apply, this]
 
 def cut (p : Matrix ι κ Λ) (s : Matrix μ κ Λ) : AddSubgroup (ι → Univ Λ) :=
   (AddSubgroup.pi .univ (fun _ => o.unit) ⊓ (act s).ker).map (act p)

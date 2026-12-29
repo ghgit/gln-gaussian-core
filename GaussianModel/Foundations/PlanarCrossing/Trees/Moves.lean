@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.PlanarCrossing.Trees.CrossingHypothesis
 
 open Finset
@@ -86,7 +87,7 @@ def len : Sym2 (Fin p) → ℕ := Sym2.lift ⟨fun a b => a * b + p * Nat.dist a
   simp only [Nat.dist_comm a, Nat.mul_comm a]⟩
 
 lemma len_le (e : Sym2 (Fin p)) : len e ≤ 2 * p ^ 2 := by
-  induction e with | h a b =>
+  induction e with | mk a b =>
   have : Nat.dist a b ≤ p := by unfold Nat.dist; omega
   simp only [len, Sym2.lift_mk]
   nlinarith [Nat.mul_le_mul a.2.le b.2.le]
@@ -126,7 +127,7 @@ theorem all_moves {q s d B : ℕ} (H : CrossingIsThinCycleCombination k q s) (hq
     rw [← Multiset.filter_add_not (fun e => k ≤ W.count e) W] at hT hW
     rw [show μ • T = (μ % q) • T + q • (μ / q) • T by
       rw [← natCast_zsmul, smul_smul, ← add_smul, Int.emod_add_mul_ediv]]
-    refine (IsSumOfAtMost.add (hT.remove.map (zsmulAddGroupHom _) fun N hN => .inl ⟨_, _, N, IsNetworkOnWiring.le hN (by omega),
+    refine (IsSumOfAtMost.add (S := pieces p X B d q (2 ^ (3 * k)) ∪ AddMonoidHom.mrange (nsmulAddMonoidHom (α := (Fin p → X) → ℤ) q)) (hT.remove.map (zsmulAddGroupHom _) fun N hN => .inl ⟨_, _, N, IsNetworkOnWiring.le hN (by omega),
       fun a => le_trans ?_ (hW a), rfl, .inl ⟨hflat, ?_⟩⟩) (.of_mem (.inr ⟨_, rfl⟩))).le ?_
     · nlinarith [Nat.pow_le_pow_right two_pos hc]
     · rw [Multiset.map_add, Multiset.sum_add]; omega
@@ -147,7 +148,7 @@ theorem all_moves {q s d B : ℕ} (H : CrossingIsThinCycleCombination k q s) (hq
   obtain ⟨Λ, rfl, hΛ⟩ := hT.substitute e
   obtain ⟨R, Δ, Z, hR, hΔ, eq⟩ := H μ
   rw [← map_zsmul, eq, map_add, map_add, map_nsmul, show (s + 2) * Y = s * Y + Y + Y by ring]
-  refine .add (.add (hR.bind Λ ?_) ?_) ((IsSumOfAtMost.of_mem (.inr ⟨_, rfl⟩)).le hY1)
+  refine .add (.add (hR.bind Λ ?_) ?_) ((IsSumOfAtMost.of_mem (S := pieces p X B d q (2 ^ (3 * k)) ∪ AddMonoidHom.mrange (nsmulAddMonoidHom (α := (Fin p → X) → ℤ) q)) (.inr ⟨_, rfl⟩)).le hY1)
   · rintro _ ⟨c, F, ⟨u, v, huv, hF⟩, rfl⟩
     rw [map_zsmul]
     refine ih (hΛ _ F hF) (fun a => le_trans ?_ (hW a)) ?_ (by linarith) c

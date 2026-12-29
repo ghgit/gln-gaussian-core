@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.Statement
 
 noncomputable section
@@ -61,7 +62,7 @@ theorem Dom.prim (h : Dom k') (hm : ∀ s, Measurable (k s)) (h1 : ∀ ξ, k 1 �
     refine ⟨fun ξ => b ξ * R, hb.mul_const _, fun s hs hR ξ hξ => ?_⟩
     have hs' : min δ (1 / 2) < s.re := (min_le_left _ _).trans_lt hs
     have := ((convex_halfSpace_re_gt (min δ (1 / 2))).inter (convex_ball 1 R)).norm_image_sub_le_of_norm_hasDerivWithin_le
-      (fun s _ => (hd ξ hξ s).hasDerivWithinAt) (fun s hs => h s hs.1 hs.2 ξ hξ) (x := 1) (y := s)
+      (fun s _ => (hd ξ hξ s).hasDerivWithinAt) (fun s (hs : s ∈ {s : ℂ | min δ (1 / 2) < s.re} ∩ Metric.ball 1 R) => h s hs.1 hs.2 ξ hξ) (x := 1) (y := s)
       ⟨by norm_num, by simpa using dist_nonneg.trans_lt hR⟩ ⟨hs', hR⟩
     rw [h1, sub_zero, ← dist_eq_norm] at this
     exact this.trans (mul_le_mul_of_nonneg_left hR.le ((norm_nonneg _).trans (h s hs' hR ξ hξ)))

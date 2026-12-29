@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.CostComplexityMeasures.Ladders.Basic
 
 namespace GaussianFoundations.Cost.Batch
@@ -89,7 +90,7 @@ def Through (b : ℝ) (s : ℕ) (W : Arr A B A' B' ℤ) (Z : Arr X Y X' Y' ℤ) 
 lemma tens_mul_tens (S : Arr A B A' B' ℤ) (T : Arr C D C' D' ℤ) (S' : Arr X Y A B ℤ)
     (T' : Arr X' Y' C D ℤ) : tens S T * tens S' T' = tens (S * S') (T * T') := by
   ext i j
-  simp only [tens, mul_apply, of_apply, Finset.sum_mul_sum, ← Fintype.sum_prod_type']
+  simp only [tens, Matrix.mul_apply, of_apply, Finset.sum_mul_sum, ← Fintype.sum_prod_type']
   exact Fintype.sum_equiv (Equiv.prodProdProdComm _ _ _ _) _ _ fun _ => mul_mul_mul_comm _ _ _ _
 
 namespace Through
@@ -179,7 +180,7 @@ lemma narrow {O : Matrix J (A × B) ℤ} {U : Arr X Y A B ℤ} (hO : Bdd b O) (h
     .intro (fun (_ : Unit) i j => f i.2 i.1 j) (fun _ i j => if i = j then 1 else 0) rfl
       (fun _ _ _ => hf _ _ _) (fun _ _ _ => abs_ite_le le_rfl) (by simp), ?_⟩
   ext i j
-  simp only [mul_apply, of_apply, Fintype.sum_prod_type, e, mul_ite, mul_one, mul_zero,
+  simp only [Matrix.mul_apply, of_apply, Fintype.sum_prod_type, e, mul_ite, mul_one, mul_zero,
     Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   simp only [Finset.mul_sum, Finset.sum_mul]
   congr! 1 with a

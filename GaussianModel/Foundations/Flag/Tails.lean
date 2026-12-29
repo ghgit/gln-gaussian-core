@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import Mathlib
 
 noncomputable section
@@ -42,7 +43,8 @@ theorem exists_tail {F : ℝ → ℝ} {m : ℝ} (anti : Antitone F) (left : ∀ 
   have := G.isFiniteMeasure h0 (bot.comp tendsto_neg_atTop_atBot)
   refine ⟨G.measure.map fun t => -t, inferInstance, fun t => ?_⟩
   rw [map_measureReal_apply (by fun_prop) measurableSet_Ici, neg_preimage, neg_Ici, Measure.real, G.measure_Iic h0]
-  simpa [G] using anti.le_of_tendsto top t
+  change (ENNReal.ofReal (F (- -t) - 0)).toReal = F t
+  simpa using anti.le_of_tendsto top t
 
 theorem exists_tail_le (μ : Measure ℝ) [IsFiniteMeasure μ] {F : ℝ → ℝ} (anti : Antitone F)
     (h : ∀ s t, s ≤ t → F s - F t ≤ μ.real (Ici s) - μ.real (Ici t)) (h0 : ∀ t, 0 ≤ F t) (h1 : ∀ t, F t ≤ μ.real (Ici t)) :

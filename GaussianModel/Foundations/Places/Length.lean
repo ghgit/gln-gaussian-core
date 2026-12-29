@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Places.Tail
 
 noncomputable section
@@ -82,7 +83,8 @@ variable [Smith L] {v : L.Place} {J K : L.Place → ℝ}
   simp only [Places.lenTo, ← integral_indicator measurableSet_Ioc]
   refine (StronglyMeasurable.integral_prod_right (Measurable.stronglyMeasurable ?_)).measurable
   exact Measurable.indicator (s := {p : α × ℝ | 0 < p.2 ∧ p.2 ≤ a p.1}) (f := fun p => Nat.card ι - tail F (v p.1) p.2) (by fun_prop)
-    ((measurableSet_lt measurable_const measurable_snd).inter (measurableSet_le measurable_snd (by fun_prop)))
+    (show MeasurableSet ({p : α × ℝ | 0 < p.2} ∩ {p | p.2 ≤ a p.1}) from
+      (measurableSet_lt measurable_const measurable_snd).inter (measurableSet_le measurable_snd (by fun_prop)))
 
 theorem lenTo_sub_le_rk (F : L.Sheaf ι) (v) (h : a ≤ b) : lenTo F v b - lenTo F v a ≤ rk (sat F) * (b - a) := by
   rw [← lenTo_max_zero F v a, ← lenTo_max_zero F v b, mul_comm]
@@ -130,7 +132,7 @@ theorem ae_rk_mul_le (F : L.Sheaf ι) : ∀ᵐ v : L.Place, ∀ a, rk (sat F) * 
   obtain ha | ha := le_total a 0
   · exact (mul_nonpos_of_nonneg_of_nonpos (by simp) ha).trans (add_nonneg (by simp) (by simp))
   have : ∫ b in Ioc 0 a, (tail F v b - sheafCorank F) ≤ locLen F v := setIntegral_mono_set h (.of_forall fun a => sub_nonneg.2 (corank_le_tail F v a)) 
-    (Ioc_subset_Ioi_self : Ioc 0 a ⊆ _).eventuallyLE
+    (Ioc_subset_Ioi_self : Ioc 0 a ⊆ _).eventuallySubset
   rw [integral_sub (integrableOn_tail ..) (integrable_const _)] at this
   simp [ha, sheafCorank] at this
   rw [lenTo_eq F v ha]; linarith

@@ -40,3 +40,22 @@ is in the second". The element type is now inferred from the `SetLike` instance.
   [cslib](https://github.com/leanprover/downstream-lean4/pull/86),
   [Mathematics in Lean](https://github.com/leanprover-community/mathematics_in_lean/pull/24),
   [TauCeti](https://github.com/TauCetiProject/TauCeti/pull/8856).
+
+### 2. Proof repairs, round 1 (40 files)
+
+All of these are inside proofs. No definition or theorem statement changes. See the commit
+"Port: proof repairs, round 1" for each edit.
+
+| Upstream change | Fix |
+|---|---|
+| `Set` is now a structure ([#41506](https://github.com/leanprover-community/mathlib4/pull/41506)), so Lean no longer infers a set from a bare predicate | Name the set explicitly, or limit how deep `convert` goes with `using` |
+| `Matrix.one_apply` and `Matrix.mul_apply` are protected | Write the full name |
+| `AddSubgroup.dense_or_cyclic` and `cyclic_of_isolated_zero` return `IsAddCyclic` | Derive the old "multiples of `a`" form |
+| `Ideal.absNorm` is no longer the cardinality by definition | Rewrite with `Ideal.absNorm_eq_natCard` |
+| `FreeAddMonoid` is a structure | Prove countability through `toList` |
+| `ContinuousLinearMap.smulRightL` takes more explicit arguments | Supply them |
+| `Polynomial.coeff_monomial` states equality of functions | Use `coeff_monomial_apply` |
+| `Real.exp_nat_mul` renamed, arguments reordered | Use `exp_natCast_mul` |
+| `AlgHom` has an extra field with a default value | Build it with named fields |
+| `Sym2` induction case renamed from `h` to `mk` | Rename |
+| Changed unification or `simp` results | Give the intermediate goal or implicit argument explicitly |

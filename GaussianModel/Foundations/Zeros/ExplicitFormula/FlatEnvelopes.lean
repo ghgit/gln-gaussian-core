@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.ExplicitFormula.WienerLemma
 
 noncomputable section
@@ -66,7 +67,7 @@ theorem exists_isFlat (L : ℕ) : ∃ w, IsFlat L 1 w := by
   have := b.continuous_normed (μ := volume)
   refine ⟨fun x => c * b.normed volume (c * x), by fun_prop, (b.hasCompactSupport_normed.comp_homeomorph (.mulLeft₀ c q.ne')).mul_left,
     fun x => mul_nonneg q.le (b.nonneg_normed _), (integral_scale _ q).trans b.integral_normed, fun {x} h => ?_, fun {y} h => ?_⟩
-  · rw [b.normed_def, b.zero_of_le_dist (show 2 ≤ |c * x - 3| from le_abs.2 (.inr (by nlinarith)))]; simp
+  · rw [b.normed_def, b.zero_of_le_dist (x := c * x) (show 2 ≤ |c * x - 3| from le_abs.2 (.inr (by nlinarith)))]; simp
   refine le_of_eq_of_le ?_ (@t (c * y) (by simp [abs_of_pos q]; nlinarith)).le
   erw [osc_ofReal_eq_integral_abs_sub, ← integral_scale (fun x => |b.normed volume (x - c * y) - b.normed volume x|) q]
   simp [← mul_sub, abs_of_pos q]

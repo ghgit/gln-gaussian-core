@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.ChargedBits.NearlyNonpositiveDegrees
 import GaussianModel.Foundations.Ultralimits.Completeness
 
@@ -100,6 +101,6 @@ theorem exists_best [Unbounded (𝒰 : Filter I)] (cl : P.Closed 𝒰) (err : �
     exact tendsto_nhds_unique ((t _).congr fun i => degreeAdd D E (b i)) ((t _).add ((Λ.tendsto_rk m).mul_const _))
   · obtain ⟨-, X, m, b, rfl, t⟩ := H _ h
     exact tendsto_nhds_unique (((t _).add (t _)).congr fun i => degree_local F u v z (b i)) ((t _).add (t _))
-  · convert (closed_reaches Λ cl).preimage (Continuous.prodMk_left c); exact Set.ext fun _ => iff
+  · convert (closed_reaches Λ cl).preimage (Continuous.prodMk_left c) using 1; exact Set.ext fun _ => iff
 
 end GaussianFoundations.TestsBoundedBy

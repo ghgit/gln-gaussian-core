@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.CostComplexityMeasures.SupportingFunctionalsPrice.CycleNetworks
 import GaussianModel.Foundations.CostComplexityMeasures.SupportingFunctionalsPrice.Constructions
 
@@ -142,7 +143,7 @@ theorem IsMonotoneAdditiveFunctionalOfPrice.quad_le_log_bound {p : Stock (Fin 4)
   suffices Spans (H ^ k) (M ^ k) (IsNetworkOn (exp (c * k) ^ 27) {R | ∃ g ∈ 𝓖, cyc m m 0 0 * R ≤ g}) (quad r' h').val by
     refine ((this.made (by positivity)).mul (by positivity) (cyc m m 0 0)).mono ?_ ?_
       (by rintro _ ⟨R, h, rfl⟩; exact h)
-    · rw [pow_right_comm, ← exp_nat_mul |c|, mul_comm]; gcongr; exact le_abs_self c
+    · rw [pow_right_comm, ← exp_natCast_mul _ |c|, mul_comm]; gcongr; exact le_abs_self c
     · rw [e', mul_pow, ← mul_assoc, cyc_pow, hm, zero_mul, show cyc (m + l) (m + l) 0 0 = _ from
         (cyc_mul m m 0 0 l l 0 0).symm]
       gcongr

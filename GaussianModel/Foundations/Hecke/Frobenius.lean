@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Hecke.LFunctions.Basic
 
 noncomputable section
@@ -20,6 +21,8 @@ variable [IsGalois F K]
 
 theorem frob_iff (hp : p.Prime) [P.IsMaximal] (m : (p : 𝓞 K) ∈ P) (g : Gal(K/F)) :
     (∀ x, g • x - x ^ p ∈ P) ↔ (P.under (𝓞 F)).absNorm = p ∧ IsArithFrobAt (𝓞 F) g P := by
+  have : Infinite (𝓞 F) := .of_injective _ (Nat.cast_injective (R := 𝓞 F))
+  rw [Ideal.absNorm_eq_natCard]
   refine ⟨fun h => ?_, by rintro ⟨rfl, h⟩; exact h⟩
   suffices e : Nat.card (𝓞 F ⧸ P.under (𝓞 F)) = p by subst e; exact ⟨rfl, h⟩
   have e : ∀ x : 𝓞 F ⧸ P.under (𝓞 F), x = x ^ p := Ideal.Quotient.mk_surjective.forall.2 fun x => by

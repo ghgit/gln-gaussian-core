@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import Mathlib
 
 noncomputable section
@@ -30,7 +31,7 @@ theorem exists_matching [Finite C] [Fintype A] (a b : C → A) :
   refine ⟨π, ?_⟩
   simp only [share, ← sub_div, abs_div, Nat.abs_cast, ← Finset.sum_div]; gcongr
   refine le_trans ?_ (Finset.sum_le_sum fun k _ => h k)
-  norm_cast; convert ncard_iUnion_le_of_fintype fun k => D ∩ b ⁻¹' {k}; ext; simp [D]
+  norm_cast; convert ncard_iUnion_le_of_fintype fun k => D ∩ b ⁻¹' {k} using 2; ext; simp [D]
 
 variable [MeasurableSpace T] (μ : Measure T) [IsProbabilityMeasure μ]
 

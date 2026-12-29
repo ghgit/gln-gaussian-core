@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Cube.Volumes.Defs
 
 noncomputable section
@@ -51,7 +52,7 @@ theorem small_mono {a : A} {b b' : ℝ} (h : Φ.Small v a b) (hb : b ≤ b') : �
 theorem small_one {b : ℝ} (hb : 0 ≤ b) : Φ.Small v 1 b := fun c hc => by
   filter_upwards [Φ.val_one] with n h i j
   refine le_trans ?_ (Real.one_le_exp (mul_nonneg (hb.trans hc.le) (Nat.cast_nonneg _)))
-  rw [h, one_apply]; split_ifs <;> simp
+  rw [h, Matrix.one_apply]; split_ifs <;> simp
 
 theorem small_zero (a : A) {b : ℝ} (hb : 0 ≤ b) : Φ.Small (zero K) a b := fun c hc =>
   .of_forall fun n i j => by
@@ -147,7 +148,7 @@ variable {ι κ ι' κ' : Type} [Fintype ι] [Fintype κ] [Fintype ι'] [Fintype
 theorem full_iff [DecidableEq ι] {m : Matrix ι κ (Lam A s)} :
     Full m ↔ ∃ a : Matrix κ ι (Lam A s), (∀ k i, a k i ∈ locals A s) ∧ m * a = 1 :=
   exists_congr fun a => and_congr_right fun _ => ⟨fun ⟨h, h'⟩ => Matrix.ext fun i j => by
-    by_cases e : i = j <;> simp [e, h, h', one_apply], fun h => by simp +contextual [h]⟩
+    by_cases e : i = j <;> simp [e, h, h', Matrix.one_apply], fun h => by simp +contextual [h]⟩
 
 theorem full_one : Full (1 : Matrix Unit Unit (Lam A s)) := full_iff.2 ⟨1, by simp, by simp⟩
 

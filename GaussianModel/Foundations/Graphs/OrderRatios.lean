@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Places.Tail
 
 noncomputable section
@@ -107,7 +108,7 @@ theorem Concordant.exists_ratio (c : Concordant R v v') (h : Amplifies R) (s : R
     · obtain ⟨a, ha, l⟩ := exists_lt_tail l
       exact (low r (le_trans (by positivity) ha.le) hb l).not_gt ha
     · obtain ⟨e, he, l⟩ := exists_lt_tail l
-      have := (le_div_iff₀ (hb.trans_lt he)).1 (csInf_le ⟨0, fun _ h => h.1⟩ (mem r (by positivity) (hb.trans_lt he) l))
+      have := (le_div_iff₀ (hb.trans_lt he)).1 (csInf_le (s := S) ⟨0, fun _ h => h.1⟩ (mem r (by positivity) (hb.trans_lt he) l))
       nlinarith
   refine ⟨_, pos, fun I I' r b => (le_total 0 b).elim (key I I' r b) fun hb => ?_⟩
   simpa [tail, ENNReal.ofReal_of_nonpos hb, ENNReal.ofReal_of_nonpos (mul_nonpos_of_nonneg_of_nonpos pos.le hb)] using key I I' r 0 le_rfl

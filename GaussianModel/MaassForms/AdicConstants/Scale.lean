@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import Mathlib
 
 namespace Maass
@@ -154,7 +155,7 @@ theorem Bounded.fromRows {b : ∀ i, Matrix (γ i) (β i) W} (h : Bounded a) (h'
 variable [NormedField E] {a : ∀ i, Matrix (α i) (β i) E}
 
 @[simp] theorem Bounded.one [∀ i, DecidableEq (α i)] : Bounded fun i => (1 : Matrix (α i) (α i) E) :=
-  .of_le_one fun _ _ _ => by rw [one_apply]; split <;> simp
+  .of_le_one fun _ _ _ => by rw [Matrix.one_apply]; split <;> simp
 
 theorem Bounded.kronecker {b : ∀ i, Matrix (γ i) (δ i) E} : Bounded a → Bounded b → Bounded fun i => a i ⊗ₖ b i
   | ⟨C, h⟩, ⟨D, h'⟩ => ⟨C + D, by

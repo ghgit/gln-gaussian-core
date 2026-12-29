@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Flow.HaarVolume
 
 noncomputable section
@@ -97,11 +98,11 @@ def supNorm (ν : GroupSeminorm Z) (h : ∀ z, P.pos z = 0 → ν z = 0 → z = 
 
 theorem isNorm_supNorm (ν : GroupSeminorm Z) (h) (comm : ∀ a b, ν (a * b) = ν (b * a)) (c : Continuous ν) : P.IsNorm (P.supNorm ν h) where
   comm a b := by
-    change max _ _ = max _ _
+    change max |P.pos (a * b)| (ν (P.phase (a * b))) = max |P.pos (b * a)| (ν (P.phase (b * a)))
     rw [P.pos_mul, P.pos_mul, add_comm, P.phase.map_mul, P.phase.map_mul, comm]
   continuous := P.continuous_pos.abs.max (c.comp ((P.continuous_real.comp P.continuous_pos.neg).mul continuous_id))
   abs_pos_le _ := le_max_left ..
-  real_le t := max_le (by rw [P.pos_real]) (by simp [phase_apply, P.pos_real, P.real_neg])
+  real_le t := show max |P.pos (P.real t)| (ν (P.phase (P.real t))) ≤ |t| from max_le (by rw [P.pos_real]) (by simp [phase_apply, P.pos_real, P.real_neg])
 
 end Pre
 
@@ -129,7 +130,7 @@ def preProd : Pre (Multiplicative ℝ × G) where
   pos z := z.1.toAdd
   pos_mul _ _ := rfl
   continuous_pos := continuous_toAdd.comp continuous_fst
-  isCompact_ker := by convert (isCompact_singleton (x := (1 : Multiplicative ℝ))).prod (isCompact_univ (X := G)); ext; simp
+  isCompact_ker := by convert (isCompact_singleton (x := (1 : Multiplicative ℝ))).prod (isCompact_univ (X := G)) using 1; ext; simp
   real t := (.ofAdd t, 1)
   real_add := by simp
   pos_real _ := rfl
@@ -169,8 +170,8 @@ def preQuotient : Pre (Z ⧸ S) where
   pos_mul := by simp
   continuous_pos := (QuotientGroup.isQuotientMap_mk S).continuous_iff.2 Z.continuous_pos
   isCompact_ker := by
-    convert Z.isCompact_ker.image (QuotientGroup.continuous_mk (N := S))
-    exact (image_preimage_eq _ QuotientGroup.mk_surjective).symm
+    convert Z.isCompact_ker.image (QuotientGroup.continuous_mk (N := S)) using 1
+    exact (image_preimage_eq _ (QuotientGroup.mk_surjective (s := S))).symm
   real t := Z.real t
   real_add := by simp [Z.real_add]
   pos_real := Z.pos_real

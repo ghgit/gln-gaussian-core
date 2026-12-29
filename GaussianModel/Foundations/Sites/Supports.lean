@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Defs.TensorSubobjectAxioms
 
 noncomputable section
@@ -203,7 +204,7 @@ theorem exists_on_of_separable {F : Set (L.Sub ι)} (hF : TopologicalSpace.IsSep
     ∃ S : Set Site, S.Countable ∧ ∀ X ∈ F, On S X := by
   obtain ⟨D, c, h⟩ := hF
   obtain ⟨S, c, o⟩ := Site.exists_large ((eventually_countable_ball c).2 fun X _ => eventually_on X)
-  exact ⟨S, c, fun X hX => closure_minimal o (On.closed S ι) (h hX)⟩
+  exact ⟨S, c, fun X hX => closure_minimal (t := {X | On S X}) (fun i hi => o i hi) (On.closed S ι) (h hX)⟩
 
 theorem exists_on_of_continuous [TopologicalSpace α] [TopologicalSpace.SeparableSpace α] {X : α → L.Sub ι} (hX : Continuous X) :
     ∃ S : Set Site, S.Countable ∧ ∀ a, On S (X a) := by

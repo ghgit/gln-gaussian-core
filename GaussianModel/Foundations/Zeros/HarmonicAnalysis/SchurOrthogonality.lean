@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.AnalyticHypotheses
 import GaussianModel.Foundations.Zeros.HarmonicAnalysis.Haar
 
@@ -15,10 +16,10 @@ def matrixIntegral₂ (μ : Measure X) (f : X → Matrix ι κ ℂ) : Matrix ι 
 theorem matrixIntegral_apply (i j) : matrixIntegral₂ μ f i j = ∫ x, f x i j ∂μ := rfl
 
 theorem mul_matrixIntegral [Fintype ι] (h : ∀ i j, Integrable (f · i j) μ) (M : Matrix ν ι ℂ) : M * matrixIntegral₂ μ f = matrixIntegral₂ μ (M * f ·) := by
-  ext i j; simp only [mul_apply, matrixIntegral_apply, ← integral_const_mul]; rw [integral_finsetSum _ fun _ _ => (h ..).const_mul _]
+  ext i j; simp only [Matrix.mul_apply, matrixIntegral_apply, ← integral_const_mul]; rw [integral_finsetSum _ fun _ _ => (h ..).const_mul _]
 
 theorem matrixIntegral_mul [Fintype κ] (h : ∀ i j, Integrable (f · i j) μ) (M : Matrix κ ν ℂ) : matrixIntegral₂ μ f * M = matrixIntegral₂ μ (f · * M) := by
-  ext i j; simp only [mul_apply, matrixIntegral_apply, ← integral_mul_const]; rw [integral_finsetSum _ fun _ _ => (h ..).mul_const _]
+  ext i j; simp only [Matrix.mul_apply, matrixIntegral_apply, ← integral_mul_const]; rw [integral_finsetSum _ fun _ _ => (h ..).mul_const _]
 
 theorem trace_matrixIntegral [Fintype ι] {f : X → Matrix ι ι ℂ} (h : ∀ i j, Integrable (f · i j) μ) : (matrixIntegral₂ μ f).trace = ∫ x, (f x).trace ∂μ :=
   (integral_finsetSum _ fun _ _ => h ..).symm
@@ -91,7 +92,7 @@ theorem mul_average (X) : σ.hom z * σ.average ρ X = σ.average ρ X * ρ.hom 
   rw [eq_comm, matrixIntegral_apply, ← integral_mul_left_eq_self _ h]; simp [matrixIntegral_apply, Matrix.mul_assoc]
 
 theorem average_single (i j k l) : σ.average ρ (single j l 1) i k = ∫ g, σ.hom g i j * conj (ρ.hom g k l) ∂haar Z := by
-  simp [average, matrixIntegral_apply, mul_apply, single_apply, ite_and, inv_apply]
+  simp [average, matrixIntegral_apply, Matrix.mul_apply, single_apply, ite_and, inv_apply]
 
 namespace Irreducible
 variable {σ ρ} (h : σ.Irreducible) (k : ρ.Irreducible)
@@ -101,8 +102,8 @@ theorem dim_pos : 0 < σ.dim := Fintype.card_pos_iff.2 h.1
 
 theorem bar : σ.bar.Irreducible := ⟨h.1, fun M c => by
   obtain ⟨a, e⟩ := h.2 (M.map conj) fun z => by
-    ext i j; simpa [mul_apply] using congr(conj ($((c z).eq) i j))
-  exact ⟨conj a, by ext i j; simpa [one_apply, apply_ite] using congr(conj ($e i j))⟩⟩
+    ext i j; simpa [Matrix.mul_apply] using congr(conj ($((c z).eq) i j))
+  exact ⟨conj a, by ext i j; simpa [Matrix.one_apply, apply_ite] using congr(conj ($e i j))⟩⟩
 
 theorem eq_smul_one {M} (c : ∀ z, Commute M (σ.hom z)) : M = (M.trace / σ.dim) • 1 := by
   obtain ⟨a, rfl⟩ := h.2 M c
@@ -114,7 +115,7 @@ theorem average (X) : σ.average σ X = (X.trace / σ.dim) • 1 := by
 
 theorem schur (i j k l) : ∫ g, σ.hom g i j * conj (σ.hom g k l) ∂haar Z = if i = k ∧ j = l then (σ.dim : ℂ)⁻¹ else 0 := by
   rw [← average_single, h.average]
-  by_cases e : j = l <;> simp [e, one_apply]
+  by_cases e : j = l <;> simp [e, Matrix.one_apply]
 
 include k
 

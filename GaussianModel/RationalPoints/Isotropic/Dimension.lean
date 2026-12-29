@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.Matrix.MeasurableSpace
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
@@ -81,7 +82,7 @@ theorem integral_det {e : Fin (n + 1) → I} (i : e.Injective) {E : Set (Matrix 
   have q (A : Matrix I I ℂ) : (A.submatrix e e).det = (D - n * (D / d)) * (r A).det + (r A).det * (A (e 0) (e 0) - D) -
       ∑ p : Fin n × Fin n, (r A).adjugate p.2 p.1 * (A (e p.1.succ) (e 0) * A (e 0) (e p.2.succ) - D / d * r A p.1 p.2) := by
     have : ∑ a, ∑ b, (r A).adjugate b a * (D / d * r A a b) = D / d * (r A * (r A).adjugate).trace := by
-      simp only [trace, diag, mul_apply, Finset.mul_sum]; congr! 2; ring
+      simp only [trace, diag, Matrix.mul_apply, Finset.mul_sum]; congr! 2; ring
     simp only [Fintype.sum_prod_type, mul_sub, Finset.sum_sub_distrib, this, det_border, mul_adjugate]
     simp [r]; ring
   have a := (int (f := det) (by fun_prop)).const_mul (D - n * (D / d) : ℂ)

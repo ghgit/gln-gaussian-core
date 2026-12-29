@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.LinearAlgebra.Homomorphisms
 
 noncomputable section
@@ -128,7 +129,7 @@ theorem Closed.closure_eq (c : P.Closed) : P.closure = P := (c.closure_le.2 le_r
 theorem closed_top : (⊤ : Class L).Closed := fun _ _ => isClosed_univ
 theorem Closed.inf (c : P.Closed) (c' : Q.Closed) : (P ⊓ Q).Closed := fun ι _ => (c ι).inter (c' ι)
 theorem closed_iInf {P : I → Class L} (c : ∀ i, (P i).Closed) : (⨅ i, P i).Closed := fun ι _ => by
-  convert isClosed_iInter fun i => c i ι; ext; simp
+  convert isClosed_iInter fun i => c i ι using 1; ext; simp
 theorem Closed.of_tendsto (c : P.Closed) {T : Type*} {l : Filter T} [l.NeBot] {Y : T → L.Sub ι} (t : Tendsto Y l (𝓝 X))
     (h : ∀ᶠ n in l, P (Y n)) : P X := (c ι).mem_of_tendsto t h
 theorem Closed.of_dist (c : P.Closed) (h : ∀ ε > 0, ∃ Y, P Y ∧ dist X Y < ε) : P X := c.closure_eq ▸ closure_iff.2 h
@@ -138,7 +139,7 @@ theorem Closed.image [Ranked L'] [Complete L] (c : P.Closed) (φ : Emb L L') : (
 theorem closed_equalizer [Ranked L'] (φ ψ : Emb L L') : (equalizer φ.toHom ψ.toHom).Closed := fun _ _ => isClosed_eq φ.continuous ψ.continuous
 
 theorem closure_induction {p : L.Sub ι → Prop} (h : P.closure X) (closed : IsClosed {X | p X}) (mem : ∀ X, P X → p X) : p X :=
-  closure_minimal (t := {X | p X}) mem closed h
+  closure_minimal (t := {X | p X}) (fun X h => mem X h) closed h
 
 def span (C : Class L) (A : ∀ g, L.Sub (σ g)) : Class L := (C.adjoin A).closure
 

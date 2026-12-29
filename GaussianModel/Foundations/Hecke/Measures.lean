@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Hecke.Defs
 import GaussianModel.Foundations.Hecke.LFunctions.PrimePowers
 import GaussianModel.Foundations.Hecke.WienerIkehara
@@ -54,7 +55,7 @@ theorem tame_primes : Tame (primes K) pos := by
     .ofReal (Module.finrank ℚ K * Real.log 4 * Real.exp 1), by simp, fun a => ?_⟩
   have f : {v : DegOne K | primeClass v.1 ∈ pos ⁻¹' Icc a (a + 1)}.Finite := (finite_log_le K (a + 1)).subset fun v m => by simpa using m.2
   have b (v) (m : v ∈ f.toFinset) : Real.log (pnorm v.1) ∈ Icc a (a + 1) := pos_primeClass v.1 ▸ f.mem_toFinset.1 m
-  rw [primes_apply fun _ m => m.2, primeMass, finsum_mem_eq_finite_toFinset_sum _ f]
+  rw [primes_apply (S := pos ⁻¹' Icc a (a + 1)) (y := a + 1) fun _ m => m.2, primeMass, finsum_mem_eq_finite_toFinset_sum _ f]
   refine ENNReal.ofReal_le_ofReal ?_
   calc _ ≤ (∑ v ∈ f.toFinset, Real.log (pnorm v.1)) / Real.exp a := by
         rw [Finset.sum_div]; gcongr with v m; exact (Real.le_log_iff_exp_le (mod_cast v.2.pos)).1 (b v m).1

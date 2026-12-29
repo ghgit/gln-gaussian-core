@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import Mathlib
 
 noncomputable section
@@ -35,8 +36,8 @@ theorem exists_char_of_rep [CompactSpace G] {H : Type} [NormedAddCommGroup H] [I
   have mul (g h x) : L g (L h x) = L (g * h) x := by simp
   have adj (g x y) : ⟪L g⁻¹ x, y⟫_ℂ = ⟪x, L g y⟫_ℂ := by rw [← u g, mul]; simp
   have k : Continuous fun p : G × G => rankOne ℂ (L (p.1 * p.2) v) (L p.2 v) :=
-    Continuous.clm_apply (f := fun p : G × G => (ContinuousLinearMap.smulRightL ℂ H H) (innerSL ℂ (L p.2 v)))
-      ((ContinuousLinearMap.smulRightL ℂ H H).continuous.comp ((innerSL ℂ).continuous.comp (c.comp continuous_snd))) (c.comp continuous_mul)
+    Continuous.clm_apply (f := fun p : G × G => (ContinuousLinearMap.smulRightL ℂ ℂ ℂ H H) (innerSL ℂ (L p.2 v)))
+      ((ContinuousLinearMap.smulRightL ℂ ℂ ℂ H H).continuous.comp ((innerSL ℂ).continuous.comp (c.comp continuous_snd))) (c.comp continuous_mul)
   let T (h : G) : H →L[ℂ] H := ∫ g, rankOne ℂ (L (h * g) v) (L g v) ∂μ
   have eq (h x y) : ⟪x, T h y⟫_ℂ = ∫ g, ⟪x, L (h * g) v⟫_ℂ * ⟪L g v, y⟫_ℂ ∂μ := by
     have i : Integrable (fun g => rankOne ℂ (L (h * g) v) (L g v)) μ :=

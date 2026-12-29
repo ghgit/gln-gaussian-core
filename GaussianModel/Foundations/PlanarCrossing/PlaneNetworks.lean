@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.PlanarCrossing.CompressionStatements
 
 open Classical Finset
@@ -121,7 +122,7 @@ lemma plane_one (hm : 1 ≤ m) (ℓ : ℕ) : Plane m (ℓ + 1) (ℓ + 1) fun _ =
 lemma Below.exists_concat (h : Below m (ℓ + 1) u) : ∃ v a, u = v ++ [a] ∧ Below m ℓ v ∧ a < m := by
   obtain rfl | ⟨v, a, rfl⟩ := u.eq_nil_or_concat'
   · simp [Below] at h
-  · exact ⟨v, a, rfl, by unfold Below at *; grind, h.2 a (by simp)⟩
+  · exact ⟨v, a, rfl, ⟨by simpa using h.1, fun x hx => h.2 x (by simp [hx])⟩, h.2 a (by simp)⟩
 
 lemma Drawn.sum_last (h : Drawn m m' k (ℓ + 2) F) (hm : m ≤ m') :
     Drawn m m' (k + 1) (ℓ + 1) fun ys => ∑ z : Fin m, F (ys ++ [z.1]) := by

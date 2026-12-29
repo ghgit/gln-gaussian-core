@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Defs.TensorSubobjectAxioms
 import GaussianModel.Foundations.Ultralimits.Completeness
 
@@ -218,7 +219,7 @@ variable (Λ) in
     exact ⟨Λ.lim Z, ⟨C, subset_closure ⟨Z, Tame.of_le d h.2, rfl, h.2⟩⟩,
       (le_of_tendsto (Λ.tendsto_dist t (Tame.of_le d h.2)) h.1).trans_lt (half_lt_self e)⟩
   closed {ι} _ c := by
-    convert (isClosed_closure (s := reps Λ (ι := ι))).preimage (Continuous.prodMk_left c)
+    convert (isClosed_closure (s := reps Λ (ι := ι))).preimage (Continuous.prodMk_left c) using 1
     exact Set.ext fun Y => ⟨fun h => (HtLe.least h.1).mono h.2, fun h => ⟨⟨c, h⟩, HtLe.le h⟩⟩
   ht_nonneg h := (HtLe.least h).nonneg
   ht_top := HtLe.top.le.antisymm (HtLe.least ⟨_, .top⟩).nonneg

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Plane.RandomWalk.PolynomialGrowth
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.LinearAlgebra.Matrix.Trace
@@ -88,7 +89,7 @@ theorem integral_frame (s : K → ℝ) (m : Measurable f) : ∫ x, f (frame x *�
   obtain ⟨r, p, q⟩ := exists_rows I K
   have e x : frame x *ᵥ s = of (r s) *ᵥ x := funext (p x s)
   simpa [e, smul_mulVec] using integral_mulVec (A := of (r s)) (B := √(s ⬝ᵥ s) • (1 : Matrix I I ℝ))
-    (ext fun i j => (q s s i j).trans (by simp [one_apply, dot_self_nonneg])) m
+    (ext fun i j => (q s s i j).trans (by simp [Matrix.one_apply, dot_self_nonneg])) m
 
 theorem form_eq (g : Matrix I I ℝ) : u ⬝ᵥ g *ᵥ v = ∑ p : I × I, g p.1 p.2 * (u p.1 * v p.2) := by
   simp [dotProduct, mulVec, Finset.mul_sum, Fintype.sum_prod_type, mul_left_comm]

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Theta.MatrixAction
 
 noncomputable section
@@ -91,7 +92,7 @@ structure TamePoly (n : σ → ℕ) (p : σ → K[X]) : Prop where
 def part (t : Finset ℕ) : K[X] →ₗ[K] K[X] := ∑ i ∈ t, monomial i ∘ₗ lcoeff K i
 
 omit [NumberField K] in
-@[simp] theorem coeff_part (t) (p : K[X]) (i) : (part t p).coeff i = if i ∈ t then p.coeff i else 0 := by simp [part, coeff_monomial]
+@[simp] theorem coeff_part (t) (p : K[X]) (i) : (part t p).coeff i = if i ∈ t then p.coeff i else 0 := by simp [part, coeff_monomial_apply]
 
 namespace TamePoly
 
@@ -108,7 +109,7 @@ theorem of_coeff (hk : Short n k) (hp : ∀ s, (p s).natDegree ≤ k s)
     rw [coeff_eq_zero_of_natDegree_lt (by omega), coeff_eq_zero_of_natDegree_lt (by omega)]
 
 theorem monomial (hk : Short n k) (h : Tame n f) : TamePoly n fun s => monomial (k s) (f s) :=
-  of_coeff hk (fun _ => natDegree_monomial_le _) fun e _ _ => ((h.comp e).ite (.const 0)).congr fun _ => coeff_monomial
+  of_coeff hk (fun _ => natDegree_monomial_le _) fun e _ _ => ((h.comp e).ite (.const 0)).congr fun _ => coeff_monomial_apply
 
 theorem C (h : Tame n f) : TamePoly n fun s => C (f s) := monomial (.const 0) h
 

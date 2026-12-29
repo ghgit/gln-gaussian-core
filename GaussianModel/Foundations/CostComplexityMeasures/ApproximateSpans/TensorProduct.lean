@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.CostComplexityMeasures.Ladders.Defs
 import GaussianModel.Foundations.CostComplexityMeasures.ApproximateSpans.BohrTransference
 
@@ -39,6 +40,7 @@ theorem near_kronecker : ∃ C : ℕ, ∀ {α β α' β' K : Type} [Fintype α] 
   have h3 : (m ^ 8)⁻¹ ≤ m * m := (inv_le_one_of_one_le₀ (m1.trans m8)).trans (by nlinarith)
   rw [Fintype.card_prod, Nat.cast_mul]
   calc _ ≤ m * m * (m * ((m ^ 8)⁻¹ * (m * m) + (m ^ 8)⁻¹ * (m * m) + 3 * (m ^ 8)⁻¹ * (m * m))) := by
+        set_option maxRecDepth 4000 in
         gcongr <;> exact (Nat.cast_le.2 Finset.card_image_le).trans ‹_›
     _ = 5 / m ^ 3 := by field_simp; ring
     _ ≤ 5 / 2 ^ 3 := by gcongr

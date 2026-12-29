@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import Mathlib
 
 namespace GaussianFoundations.Artin
@@ -73,7 +74,7 @@ theorem Pos.norm {a : E} (h : Pos a) (h0 : a ≠ 0) : Pos (Algebra.norm F a) := 
   let := (ofRealHom.comp φ).toAlgebra
   have e : (φ (Algebra.norm F a) : ℂ) = exp (∑ τ : E →ₐ[F] ℂ, cx v τ) :=
     (Algebra.norm_eq_prod_embeddings F ℂ a).trans (by simp [exp_sum, hv])
-  let c (τ : E →ₐ[F] ℂ) : E →ₐ[F] ℂ := ⟨conjugate τ, fun x => (congrArg conj (τ.commutes x)).trans (conj_ofReal _)⟩
+  let c (τ : E →ₐ[F] ℂ) : E →ₐ[F] ℂ := { toRingHom := conjugate τ, commutes' := fun x => (congrArg conj (τ.commutes x)).trans (conj_ofReal _) }
   have i : Function.Involutive c := fun τ => AlgHom.ext fun x => conj_conj _
   have z : (∑ τ : E →ₐ[F] ℂ, cx v τ).im = 0 := by
     simp only [im_sum, cx, Finset.sum_sub_distrib]

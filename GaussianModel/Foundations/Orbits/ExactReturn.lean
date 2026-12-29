@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Flow.HaarVolume
 
 noncomputable section
@@ -30,10 +31,13 @@ theorem no_short (small : Small Z r) (le : 2 * r ≤ L) (h : ∀ u ∈ H, |Z.pos
 theorem exists_period (L₀ : 0 < L) (h : ∀ u ∈ H, |Z.pos u| ≤ L → u = 1) (ne : H ≠ ⊥) : ∃ τ, L < Z.pos τ ∧ H = zpowers τ := by
   let A : AddSubgroup ℝ := (H.map Z.posHom).toAddSubgroup'
   have mem t : t ∈ A ↔ ∃ u ∈ H, Z.pos u = t := .rfl
-  obtain ⟨a, e⟩ := AddSubgroup.cyclic_of_isolated_zero (H := A) L₀ <| Set.disjoint_left.2 fun t m ⟨p, q⟩ => by
+  obtain ⟨⟨a, ha⟩, s⟩ := AddSubgroup.cyclic_of_isolated_zero (H := A) L₀ <| Set.disjoint_left.2 fun t m ⟨p, q⟩ => by
     obtain ⟨u, n, rfl⟩ := (mem t).1 m
     simp [h u n (by rw [abs_of_pos p]; exact q.le)] at p
-  rw [← AddSubgroup.zmultiples_eq_closure, ← zmultiples_abs] at e
+  have e : A = AddSubgroup.zmultiples a := le_antisymm (fun t m => by
+    obtain ⟨k, q⟩ := s ⟨t, m⟩
+    exact AddSubgroup.mem_zmultiples_iff.2 ⟨k, congrArg Subtype.val q⟩) (AddSubgroup.zmultiples_le.2 ha)
+  rw [← zmultiples_abs] at e
   obtain ⟨τ, m, p⟩ := (mem |a|).1 (by simp [e])
   have : H = zpowers τ := le_antisymm (fun u n => by
     obtain ⟨k, q⟩ := AddSubgroup.mem_zmultiples_iff.1 (e ▸ (mem _).2 ⟨u, n, rfl⟩)

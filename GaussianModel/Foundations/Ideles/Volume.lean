@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Ideles.Adeles
 
 noncomputable section
@@ -123,6 +124,8 @@ private theorem char_prime (v : Place K) : distribHaarChar (Adele K) (primeIdele
     fun q => measure_ne_top_of_subset (union ▸ subset_iUnion S q) isCompact_cube.measure_ne_top
   have each (q) : volume.real (S q) = volume.real (primeIdele v • cube K 1) := congrArg ENNReal.toReal (measure_preimage_add_right ..)
   simp only [union, each, char_mul, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← mul_assoc, ← Nat.card_eq_fintype_card] at sum
+  have : Infinite (𝓞 K) := .of_injective _ (Nat.cast_injective (R := 𝓞 K))
+  rw [show Nat.card (𝓞 K ⧸ v.asIdeal) = pnorm v from (Ideal.absNorm_eq_natCard v.asIdeal).symm] at sum
   exact eq_inv_of_mul_eq_one_right ((mul_eq_right₀ (volume_cube_pos K one_pos).ne').1 sum.symm)
 
 theorem volume_smul (x : Idele K) (s : Set (Adele K)) : volume (x • s) = .ofReal (inorm x) * volume s := by

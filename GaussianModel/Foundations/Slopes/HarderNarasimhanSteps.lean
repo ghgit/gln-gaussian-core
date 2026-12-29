@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Slopes.RankDegreeLattice
 import GaussianModel.Foundations.LinearAlgebra.Lattice
 
@@ -208,7 +209,8 @@ theorem law_Ici (t : ℝ) : (S.law a b).real (Ici t) = r (S.step a b t) - r a :=
   have := F.isFiniteMeasure t ((S.tendsto_step_atBot h).comp tendsto_neg_atTop_atBot)
   refine ⟨F.measure.map (-·), inferInstance, fun s => ?_⟩
   rw [map_measureReal_apply measurable_neg measurableSet_Ici, show Neg.neg ⁻¹' Ici s = Iic (-s) by simp, measureReal_def, F.measure_Iic t]
-  simpa [F] using S.rank_nonneg (S.pair_step h s)
+  change (ENNReal.ofReal (r (S.step a b (- -s)) - r a)).toReal = r (S.step a b s) - r a
+  simpa using S.rank_nonneg (S.pair_step h s)
 
 theorem law_univ : (S.law a b).real univ = r b - r a := by
   refine tendsto_nhds_unique ?_ ((S.tendsto_step_atBot h).sub_const _)

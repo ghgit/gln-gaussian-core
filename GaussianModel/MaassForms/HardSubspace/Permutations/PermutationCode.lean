@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import Mathlib
 
 namespace Maass.HardSubspace₂.Permutations
@@ -29,8 +30,8 @@ theorem card_ball_le (v : κ → Bool) : (#{w | 16 * hammingDist v w < Fintype.c
         · exact (one_le_div (by positivity)).2 (pow_le_pow_right₀ (by norm_num) h.le)
         · positivity
     _ ≤ _ := by
-      rw [← Fintype.prod_sum, ← card_univ, ← prod_const]; gcongr with k
-      simp only [g]; cases v k <;> norm_num
+      rw [← Fintype.prod_sum, ← card_univ, ← prod_const]
+      refine prod_le_prod₀ (fun k _ => ?_) fun k _ => ?_ <;> simp only [g] <;> cases v k <;> norm_num
 
 theorem pow_le_factorial (q : ℕ) : (q / 3 : ℝ) ^ q ≤ q.factorial := by
   rw [div_pow, div_le_comm₀ (by positivity) (by positivity)]

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.ChargedBits.LargeMatrices
 import GaussianModel.Foundations.CostComplexityMeasures.Defs
 
@@ -25,7 +26,7 @@ theorem moveIndex_mulVec (σ : s → s) (f i) : (moveIndex K β σ *ᵥ f) i = f
 private theorem ext' {a b : Matrix β β K} (h : ∀ f i, (a *ᵥ f) i = (b *ᵥ f) i) : a = b :=
   ext_iff_mulVec.2 fun f => funext (h f)
 
-theorem onSite_one (x : s) : onSite x (1 : Matrix β β K) = 1 := ext' (by simp [onSite_mulVec, one_apply])
+theorem onSite_one (x : s) : onSite x (1 : Matrix β β K) = 1 := ext' (by simp [onSite_mulVec, Matrix.one_apply])
 theorem onSite_add (x : s) (a b : Matrix β β K) : onSite x (a + b) = onSite x a + onSite x b :=
   ext' (by simp [onSite_mulVec, add_mulVec, add_mul, Finset.sum_add_distrib])
 theorem onSite_mul (x : s) (a b : Matrix β β K) : onSite x (a * b) = onSite x a * onSite x b := ext' fun f i => by
@@ -58,8 +59,8 @@ variable (s) in
 def Adm : Subring (∀ n, Matrix (s → Fin n !) (s → Fin n !) K) where
   carrier := {a | Admissible a ∧ ∀ n i j, a n i j ∈ outside S}
   zero_mem' := ⟨.of_zero_one (by simp), by simp⟩
-  one_mem' := ⟨.of_zero_one fun n i j => by rw [Pi.one_apply, one_apply]; split <;> simp,
-    fun n i j => by rw [Pi.one_apply, one_apply]; split <;> simp⟩
+  one_mem' := ⟨.of_zero_one fun n i j => by rw [Pi.one_apply, Matrix.one_apply]; split <;> simp,
+    fun n i j => by rw [Pi.one_apply, Matrix.one_apply]; split <;> simp⟩
   neg_mem' h := ⟨h.1.neg, fun n i j => neg_mem (h.2 n i j)⟩
   add_mem' h h' := ⟨h.1.add h'.1, fun n i j => add_mem (h.2 n i j) (h'.2 n i j)⟩
   mul_mem' h h' := ⟨h.1.mul h'.1 (Fintype.card s) fun n => by

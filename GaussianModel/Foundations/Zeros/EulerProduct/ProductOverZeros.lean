@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import Mathlib
 
 noncomputable section
@@ -21,7 +22,7 @@ theorem Sparse.split (hn : Sparse n) (hF : Small F) {R : ℝ} (hR : 1 ≤ R) :
   obtain ⟨C, hC⟩ := hF R hR
   set s := (hn.finite (2 * R)).toFinset
   have hs : ∀ γ ∉ s, n γ = 0 ∨ 2 * R < |γ| := by intro γ h; contrapose! h; simp [s, h]
-  have hu := (hn.summable.mul_right (2 * |C|)).subtype {γ | γ ∉ s}
+  have hu := (hn.summable.mul_right (2 * |C|)).subtype (· ∉ s)
   have hd (γ : {γ // γ ∉ s}) : DifferentiableOn ℂ (fun u => n γ * F γ u) (ball 0 R) := by
     rcases hs γ γ.2 with h | h
     · simp [h]

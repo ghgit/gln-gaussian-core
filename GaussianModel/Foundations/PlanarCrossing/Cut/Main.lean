@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.PlanarCrossing.Cut.Count
 
 open Classical
@@ -34,7 +35,7 @@ theorem PlaneGluingFamily.total_eq (A : PlaneGluingFamily b M g Q) {Z : Finset C
     rintro ⟨D, hD, rfl, hK⟩
     exact exists_over hD hK
   rw [← finsum_mem_eq_of_bijOn _ (bijOn_tiles (A := A) h2 hm hZ h3 good) fun _ _ => rfl, e,
-    finsum_mem_biUnion (fun D _ D' _ ne => Set.disjoint_left.2 fun K h h' => ne (h.1.symm.trans h'.1))
+    finsum_mem_biUnion (t := fun D => lifts D F) (fun D _ D' _ ne => Set.disjoint_left.2 fun K h h' => ne (h.1.symm.trans h'.1))
       ((Set.finite_range Finset.val).subset fun D hD => ⟨⟨D, nd D hD⟩, rfl⟩) fun D hD => (card_lifts (nd D hD) fin).1]
   refine finsum_mem_congr rfl fun D hD => ?_
   obtain ⟨f, c⟩ := card_lifts (nd D hD) fin
