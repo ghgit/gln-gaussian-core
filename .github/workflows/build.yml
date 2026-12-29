@@ -64,7 +64,10 @@ jobs:
           ( while sleep 5; do free -m | awk '/Mem:/{print $3}'; done > mem.log ) & sampler=$!
           start=$(date +%s); status=0
           # Stop before the job limit so finished modules can still be saved.
-          timeout 310m lake build $targets 2>&1 | tee build.log || status=$?
+          # Newer Mathlib repeats one harmless warning so often that GitHub truncates the
+          # live log. Hide it here; build.log (uploaded below) keeps everything.
+          timeout 310m lake build $targets 2>&1 | tee build.log \
+            | grep --line-buffered -v 'designed for use with the module system' || status=$?
           kill $sampler
           echo "rebuilt=$(grep -cE 'Built (GaussianModel|Results)\.' build.log || true)" >> "$GITHUB_OUTPUT"
           {
