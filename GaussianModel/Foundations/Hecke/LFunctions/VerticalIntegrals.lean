@@ -160,10 +160,6 @@ theorem Mild.fast_damp_of_mild (h : Mild f) : Fast (verticalIntegrand f) := by
   · exact (k A y).trans (by rw [Real.norm_of_nonpos l, neg_mul_neg]; gcongr; simp)
   · exact (k (-A) y).trans (by rw [Real.norm_of_nonneg l]; gcongr; simp)
 
--- TEMPORARY profiling
-set_option maxHeartbeats 6000000 in
-set_option trace.profiler true in
-set_option trace.profiler.threshold 4000 in
 theorem Mild.residue (h : Mild f) {ρ : ℂ} (lt : ρ.re < 2) :
     ∃ C, ∀ y ≥ (0 : ℝ), ‖(ρ + 1) * (vert (fun s => cexp (s ^ 2) * f s / (s - ρ)) 2 y - cexp (ρ ^ 2) * f ρ * cexp (ρ * y))‖ ≤ C := by
   obtain ⟨Q, q⟩ : ∃ Q : ℂ → ℂ, ∀ s, Q s = cexp (s ^ 2) * (f s * (s - -1)) := ⟨_, fun _ => rfl⟩
@@ -182,11 +178,15 @@ theorem Mild.residue (h : Mild f) {ρ : ℂ} (lt : ρ.re < 2) :
         ((le_abs_self (B + _)).trans (le_mul_of_one_le_right (abs_nonneg _) (by simp)))
   obtain ⟨C, l⟩ := norm_vert_le (fun s => _root_.dslope Q ρ s / (s - -1)) 0
   have m : (-1 : ℂ).re < 2 := by norm_num
+  have i₁ : Integrable fun t : ℝ => (fun s => _root_.dslope Q ρ s / (s - -1)) (((2 : ℝ) : ℂ) + t * I) :=
+    Thin.integrable (f := fun s => _root_.dslope Q ρ s / (s - -1)) (σ := 2) T (by simp)
+  have i₂ : Integrable fun t : ℝ => (fun s : ℂ => ((s - ρ) * (s - -1))⁻¹) (((2 : ℝ) : ℂ) + t * I) :=
+    Thin.integrable (f := fun s : ℂ => ((s - ρ) * (s - -1))⁻¹) (σ := 2) (thin_poles lt m) (by simp)
   refine ⟨‖ρ + 1‖ * C + ‖Q ρ‖ * 1, fun y hy => ?_⟩
   have p := vert_poles lt m y
   rw [max_eq_left hy] at p
   rw [vert_congr (g := fun s => _root_.dslope Q ρ s / (s - -1) + Q ρ * ((s - ρ) * (s - -1))⁻¹) fun s e => ?_,
-    vert_add (T.integrable (by simp)) (((thin_poles lt m).integrable (by simp)).const_mul _), vert_mul, ← T.shift zero_le_two]
+    vert_add (f := fun s => _root_.dslope Q ρ s / (s - -1)) (g := fun s => Q ρ * ((s - ρ) * (s - -1))⁻¹) (σ := 2) i₁ (i₂.const_mul _), vert_mul, ← T.shift zero_le_two]
   · refine .trans (le_of_eq (congrArg _ ?_)) (norm_sub_le_of_le (norm_mul_le_of_le le_rfl ((l y).trans_eq (by simp)))
       (norm_mul_le_of_le le_rfl (by simpa [norm_exp] : ‖cexp (-1 * y)‖ ≤ 1)))
     rw [q ρ]; linear_combination cexp (ρ ^ 2) * (f ρ * (ρ - -1)) * p

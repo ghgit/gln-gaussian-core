@@ -169,6 +169,20 @@ private theorem limUnder_mono {X Y : Lim α} (h : ∀ n, X.1 n ≤ Y.1 n) :
     limUnder 𝒩 (fun n => vl (X.1 n)) ≤ limUnder 𝒩 (fun n => vl (Y.1 n)) :=
   le_of_tendsto_of_tendsto' (tendsto_aux X) (tendsto_aux Y) fun n => volume_mono₂ (h n)
 
+private theorem limUnder_modular (X Y : Lim α) :
+    limUnder 𝒩 (fun n => vl ((X ⊔ Y).1 n)) + limUnder 𝒩 (fun n => vl ((X ⊓ Y).1 n)) =
+      limUnder 𝒩 (fun n => vl (X.1 n)) + limUnder 𝒩 (fun n => vl (Y.1 n)) := by
+  have l := (tendsto_aux (X ⊔ Y)).add (tendsto_aux (X ⊓ Y))
+  have r := (tendsto_aux X).add (tendsto_aux Y)
+  have e : (fun n => vl ((X ⊔ Y).1 n) + vl ((X ⊓ Y).1 n)) = fun n => vl (X.1 n) + vl (Y.1 n) :=
+    funext fun n => volume_modular (X.1 n) (Y.1 n)
+  rw [e] at l
+  exact tendsto_nhds_unique l r
+
+private theorem limUnder_twist (a : ℝ) (X : Lim α) :
+    limUnder 𝒩 (fun n => vl (tw a (X.1 n))) = limUnder 𝒩 (fun n => vl (X.1 n)) - a := by
+  simpa using ((tendsto_aux X).sub_const a).limUnder_eq
+
 instance : Building (Lim α) where
   vl X := limUnder 𝒩 fun n => vl (X.1 n)
   tw a X := ⟨fun n => tw a (X.1 n), IsCau.mk (by
@@ -176,9 +190,8 @@ instance : Building (Lim α) where
       funext n m; simp only [gap, ex_tw]
     exact e ▸ Lim.cauchy X)⟩
   volume_mono₂ h := limUnder_mono h
-  volume_modular X Y := tendsto_nhds_unique (((tendsto_aux (X ⊔ Y)).add (tendsto_aux (X ⊓ Y))).congr fun _ => volume_modular ..)
-    ((tendsto_aux X).add (tendsto_aux Y))
-  volume_twist₂ a X := by simpa using ((tendsto_aux X).sub_const a).limUnder_eq
+  volume_modular := limUnder_modular
+  volume_twist₂ := limUnder_twist
   tw_zero _ := by simp
   tw_tw _ _ _ := by simp
   tw_mono h l n := tw_mono h (l n)

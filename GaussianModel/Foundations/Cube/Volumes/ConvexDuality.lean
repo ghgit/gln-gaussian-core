@@ -84,10 +84,6 @@ end Gauge
 section Minimax
 variable {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
 
--- TEMPORARY profiling
-set_option maxHeartbeats 6000000 in
-set_option trace.profiler true in
-set_option trace.profiler.threshold 4000 in
 theorem minimax {V : Set E} (hV : IsCompact V) (hc : Convex ℝ V) (hne : V.Nonempty) {I : Type*}
     (f : I → E → ℝ) (hf : ∀ i, Continuous (f i))
     (ha : ∀ i x y (t : ℝ), f i ((1 - t) • x + t • y) = (1 - t) * f i x + t * f i y)
@@ -119,8 +115,10 @@ theorem minimax {V : Set E} (hV : IsCompact V) (hc : Convex ℝ V) (hne : V.None
     simpa [Finset.sum_div, div_mul_eq_mul_div] using div_nonneg (h0 t) ht
   suffices (V ∩ ⋂ i, {x | 0 ≤ f i x}).Nonempty by simpa [Set.Nonempty] using this
   refine hV.inter_iInter_nonempty _ (fun i => isClosed_le continuous_const (hf i)) fun S => ?_
-  obtain ⟨x, hx, hm⟩ := hV.exists_isMinOn hne (f := fun x => ∑ i ∈ S, max (-f i x) 0 ^ 2)
-    (continuous_finsetSum _ fun i _ => ((hf i).neg.max continuous_const).pow 2).continuousOn
+  have ci (i : I) : Continuous fun x => max (-f i x) 0 := (hf i).neg.max continuous_const
+  have cs : Continuous fun x => ∑ i ∈ S, max (-f i x) 0 ^ 2 := continuous_finsetSum _ fun i _ => (ci i).pow 2
+  have mn : ∃ x ∈ V, IsMinOn (fun x => ∑ i ∈ S, max (-f i x) 0 ^ 2) V x := hV.exists_isMinOn hne cs.continuousOn
+  obtain ⟨x, hx, hm⟩ := mn
   obtain ⟨y, hy, h0⟩ := real S (fun i => max (-f i x) 0) fun i => le_max_right (-f i x) 0
   set Q := ∑ i ∈ S, max (-f i x) 0 ^ 2 with hQ
   have key (t : ℝ) (ht : t ∈ Ioo 0 1) : (2 - t) * Q ≤ t * ∑ i ∈ S, f i y ^ 2 := by
