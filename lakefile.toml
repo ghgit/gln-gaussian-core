@@ -5,7 +5,7 @@ weakLeanArgs = ["-j4"]
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
-rev = "d13f23b723b8a846827a245b89c10fc7d3f11612"
+rev = "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf"
 
 [[lean_lib]]
 name = "GaussianCore"

@@ -7,10 +7,10 @@ anonymous Lean 4 library [`constantterm/gln`](https://github.com/constantterm/gl
 The aim is a package small enough to build, axiom-check and read without the rest
 of the original library, which is about 18 million lines.
 
-> **Status: builds; independent checks pending.** All 2,016 modules, identical to the
-> original, build on Lean 4.34.1, and the key theorems use only Lean's three standard
-> axioms. Re-checking with `leanchecker` and `nanoda` is in progress, and the definitions
-> have not been reviewed. Details are in [EXTRACTION_LOG.md](EXTRACTION_LOG.md).
+> **This is the Lean 4.37.1 port, and it is in progress.** It has not been shown to build.
+> The unmodified original, on Lean 4.34.1, is on the
+> [`main`](https://github.com/ghgit/gln-gaussian-core/tree/main) branch. Changes are listed
+> in [PORTING.md](PORTING.md).
 
 ## Provenance
 
