@@ -132,8 +132,9 @@ theorem random : Random p (rand x) := by
       (.of_forall fun _ => .of_forall fun _ => g.norm_coe_le_norm _) (integrable_const ‖g‖) ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioc, (antitone_levelAt x v).countable_not_continuousAt.ae_notMem _] with t q c
     refine (g.continuous.tendsto _).comp (tendsto_order.2 ⟨fun a h => ?_, fun a h => ?_⟩)
-    · obtain ⟨s, k, h⟩ := lt_biSup_iff.1 (show a < ⨆ s : ℚ, ⨆ _ : t < s, ord (level x s) v from h)
-      exact ((l s).eventually_const_lt h).mono fun w h => show a < ⨆ s : ℚ, ⨆ _ : t < s, ord (level x s) w from lt_biSup_iff.2 ⟨s, k, h⟩
+    · obtain ⟨s, h⟩ := lt_iSup_iff.1 (show a < ⨆ s : ℚ, ⨆ _ : t < s, ord (level x s) v from h)
+      obtain ⟨k, h⟩ := lt_iSup_iff.1 h
+      exact ((l s).eventually_const_lt h).mono fun w h => show a < ⨆ s : ℚ, ⨆ _ : t < s, ord (level x s) w from lt_iSup_iff.2 ⟨s, lt_iSup_iff.2 ⟨k, h⟩⟩
     · obtain ⟨r, k, h, q⟩ := (((not_not.1 c).eventually_lt_const h).and (eventually_gt_nhds q.1)).exists_lt
       obtain ⟨s, k, k'⟩ := exists_rat_btwn k
       exact ((l s).eventually_lt_const ((le_levelAt x v q.le k).trans_lt h)).mono fun w =>

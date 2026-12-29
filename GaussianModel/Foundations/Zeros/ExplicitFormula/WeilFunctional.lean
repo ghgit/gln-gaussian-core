@@ -52,10 +52,10 @@ theorem IsClass.conv (h : IsClass κ) (a : IsBdd A) (b : IsBdd B) : ∫ x, conv 
   obtain ⟨r, p⟩ := a.bdd; obtain ⟨s, q⟩ := b.bdd
   simp only [Zeros.conv, shift, ← integral_const_mul, mul_comm (A _)]
   have cs := (IsCompact.mul a.compact b.compact).prod b.compact
-  have on := Measure.integrableOn_of_bounded (μ := κ.prod volume) (f := Function.uncurry fun (x y : Z) => B y * A (x * y⁻¹)) (M := s * r)
+  have bd := Measure.integrableOn_of_bounded (μ := κ.prod volume) (f := Function.uncurry fun (x y : Z) => B y * A (x * y⁻¹)) (M := s * r)
     cs.measure_ne_top (by fun_prop) (.of_forall fun x => norm_mul_le_of_le (q x.2) (p (x.1 * x.2⁻¹)))
   have hi : Integrable (Function.uncurry fun (x y : Z) => B y * A (x * y⁻¹)) (κ.prod volume) := by
-    refine on.integrable_of_forall_notMem_eq_zero fun x => Not.imp_symm fun n => ?_
+    refine bd.integrable_of_forall_notMem_eq_zero fun x => Not.imp_symm fun n => ?_
     have m := subset_tsupport B (left_ne_zero_of_mul n)
     exact ⟨⟨_, subset_tsupport A (right_ne_zero_of_mul n), _, m, by simp⟩, m⟩
   exact integral_integral_swap hi

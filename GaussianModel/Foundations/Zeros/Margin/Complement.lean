@@ -87,6 +87,7 @@ theorem abs_smooth_le (ha : Integrable a) {k : ℝ} (h : ∀ x, |b x * k| ≤ a 
   refine norm_integral_le_of_norm_le (integrable_smooth n T ha x) (.of_forall fun t => ?_)
   rw [smul_eq_mul, mul_assoc, norm_mul, Real.norm_of_nonneg ((bump n).nonneg_normed t)]
   refine mul_le_mul_of_nonneg_left ?_ ((bump n).nonneg_normed t)
+  change ‖(Icc (-T : ℝ) T).indicator b (x - t) * k‖ ≤ (Icc (-T : ℝ) T).indicator a (x - t)
   by_cases m : x - t ∈ Icc (-T : ℝ) T
   · rw [indicator_of_mem m, indicator_of_mem m]; exact (Real.norm_eq_abs _).trans_le (h _)
   · rw [indicator_of_notMem m, indicator_of_notMem m]; simp

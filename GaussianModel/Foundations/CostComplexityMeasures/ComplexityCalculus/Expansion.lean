@@ -56,6 +56,10 @@ variable [Fintype α] [Fintype β] [Fintype α'] [Fintype β']
 lemma Near.mono {F : Finset (Matrix α β ℤ)} {T : Matrix α β R} (h : Near H F T) (hH : H' ≤ H) :
     Near H' F T := fun ℓ hℓ => h ℓ (hℓ.mono hH)
 
+-- TEMPORARY profiling
+set_option maxHeartbeats 3000000 in
+set_option trace.profiler true in
+set_option trace.profiler.threshold 3000 in
 protected lemma Near.sel [Fintype J] {F : Finset (Matrix α β ℤ)} {G : Finset (Matrix α' β' ℤ)}
     {T : Matrix α β R} (h : Near (H * c) F T) (hH : 0 ≤ H) (hc : card (α' × β' × J) ≤ c)
     (P : J → α' → β' → Prop) (f : J → α' → β' → α) (g : J → α' → β' → β)
