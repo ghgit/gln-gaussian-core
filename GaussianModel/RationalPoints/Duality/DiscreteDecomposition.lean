@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.SlidingFunctions.Purity.Exponential
 import GaussianModel.RationalPoints.Duality.BesselInequality
 
@@ -86,7 +87,8 @@ theorem exists_central {δ : ℝ} (pos : 0 < δ) : ∃ T : H →L[ℂ] H, IsComp
   let β (z : Z) := max (δ - dist z 1) 0
   have sq (z) : √(Z.exp z) ≠ 0 := (Real.sqrt_pos.2 (Z.exp_pos z)).ne'
   have k : HasCompactSupport β := .intro (isCompact_closedBall 1 δ) fun z n => by simpa [β] using (not_le.1 n).le
-  have c : Continuous fun z => β z / √(Z.exp z) := .div (by fun_prop) (by fun_prop) sq
+  have c : Continuous fun z => β z / √(Z.exp z) :=
+    .div ((continuous_const.sub (continuous_id.dist continuous_const)).max continuous_const) Z.continuous_exp.sqrt sq
   have b := IsBdd.of_continuous c k.mul_right
   have eq (u v) : ⟪u, R.opL b v⟫_ℂ = ∫ z, β z • ⟪u, R.U z v⟫_ℂ := by simp only [opL_apply, R.inner_op b, mul_div_cancel₀ _ (sq _)]
   refine ⟨R.opL b, B.isCompact c b fun z => by positivity, fun u v => ?_, fun z v => ext_inner_left ℂ fun u => ?_, fun v p zero => ?_⟩

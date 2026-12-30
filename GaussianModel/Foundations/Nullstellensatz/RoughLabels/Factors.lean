@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Nullstellensatz.RoughLabels.Basic
 
 namespace GaussianFoundations.Nullstellensatz.Rough
@@ -41,9 +42,10 @@ theorem exists_universal (c : S.Countable) (d : Disjoint S (g '' S)) : ∃ (S₁
   obtain ⟨f, hf⟩ := Site.exists_extend c' (f := fun s => if s ∈ S then s else A (n s)) fun a x b y => by
     have := i x y; have := @da (n a) (n b); have := room (n a); have := room (n b); clear q d₁ d d' e e' out; grind
   have into s (m : s ∈ S') : f s ∈ S ∪ range A := by rw [hf s m]; split <;> simp [*]
+  have into' : S' ⊆ f ⁻¹' (S ∪ range A) := fun s m => into s m
   have im : (g₁ * f * g'⁻¹) '' (g' '' S') = g₁ '' (f '' S') := by simp [image_image]
   obtain ⟨π, x, y⟩ := Site.exists_glue₂ c' (c'.image g') f (g₁ * f * g'⁻¹) d'
-    (im ▸ d₁.mono (image_subset_iff.2 into) (image_mono (image_subset_iff.2 into)))
+    (im ▸ d₁.mono (image_subset_iff.2 into') (image_mono (image_subset_iff.2 into')))
   have maps : Maps π S' g' (S ∪ range A) g₁ := fun s m => ⟨x s m ▸ into s m, by simp [x s m, y _ ⟨s, m, rfl⟩]⟩
   have fix s (m : s ∈ S) : π s = s := by simp [x s (l s m).1, hf s (l s m).1, m]
   refine ⟨π, ?_, maps⟩

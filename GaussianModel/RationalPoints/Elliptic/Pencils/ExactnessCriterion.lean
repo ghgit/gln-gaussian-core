@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Elliptic.Pencils.ExactnessDefect
 import GaussianModel.RationalPoints.Elliptic.Pencils.TensorExactness
 import GaussianModel.RationalPoints.Elliptic.LineBundles.Units
@@ -39,7 +40,9 @@ theorem ge_of_gives (g : (restrict R).Gives P) (s : (restrict R).Extends) (b : S
   have hB : Steady (fun p => of fun (_ : Unit) i => c i p) m := ⟨fun _ => h.form, fun p q => by
     have h p := (of fun (_ : Unit) i => c i p).mulVecLin.finrank_range_add_finrank_ker
     have := (h p).trans (h q).symm
-    rwa [← e, ← e, b.rank_eq p q, add_left_inj] at this⟩
+    rw [← e, ← e, b.rank_eq p q, add_left_inj] at this
+    show (of fun (_ : Unit) i => c i p).rank = (of fun (_ : Unit) i => c i q).rank
+    rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin]; exact this⟩
   rw [show v = ∑ l, (u l · (bas m l)) by ext i; simpa [sub_eq_zero] using mem_null_zero.1 (Mod.mem_sub_Z_iff.1 z i), ← funext r, g hA]
   refine sum_mem fun l _ => ?_
   have hu := Mod.mem_sub_N_iff.1 (hu l)

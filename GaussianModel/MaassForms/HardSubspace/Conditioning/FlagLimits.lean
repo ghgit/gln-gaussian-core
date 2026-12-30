@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.MaassForms.HardSubspace.Conditioning.BiasFlagCovariance
 import GaussianModel.Foundations.ChargedBits.Conditioning
 import GaussianModel.Foundations.Nullstellensatz.Spins.Limit
@@ -103,7 +104,7 @@ theorem exists_limit {I : Type} {𝒰 : Ultrafilter I} {L : I → Lin} [∀ i, S
     fun s => ⟨tendsto_nhds_unique (h s).mean (by simp [((F _).semistable s).mean]), fun Z => ?_⟩, fun Z => ?_⟩, h⟩
   · exact congr($(((h s).perm g).unique (h (g s)) (.of_forall fun i => GaussianFoundations.Flag.ext ((F i).perm_y g s))) u)
   · refine ge_of_tendsto (((continuous_comap (letter p.1)).tendsto _).comp ((y s).tendsto_lt _)) (eventually_nhdsWithin_of_forall fun v (l : v < _) => ?_)
-    refine ((h s).near (lt_sub_iff_add_lt.1 l)).1.trans (le_trans ?_ (Lin.Sub.comap_mono _ ((h s).near.le v)))
+    refine ((h s).near (show v + (p.2 : ℝ) < u from lt_sub_iff_add_lt.1 l)).1.trans (le_trans ?_ (Lin.Sub.comap_mono _ ((h s).near.le v)))
     rw [← Λ.lim_comap _ ((h s).mem v)]
     exact Λ.lim_mono ((h s).mem _) (Families.comap _ ((h s).mem v)) (.of_forall fun i => by simpa using obeys_iff.1 ((F i).obeys s) p m (v + p.2))
   · obtain ⟨Z, m, rfl⟩ := Λ.surjective Z

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.MaassForms.AdicConstants.OneNumberField.FiniteStage
 import GaussianModel.MaassForms.HardSubspace.NeutralFlag.NearestCopiesFibre
 
@@ -40,7 +41,7 @@ variable {s S T D B}
 
 theorem Fibre.stage [DecidableEq ι] (F : Fibre (coeffs s S) T (places S) D B) (hD : 0 ≤ D) : Nonempty (Stage s S T D B) := by
   obtain ⟨p, deg, const, graph⟩ := F.lengths.exists_pre F.top_mem (𝒟 := finsuppDivisors K) (fun q => (part S q).comp (finsuppDivisors K).group.subtype) (by
-    rintro (_ | _) E E'; exacts [mul_min_of_nonneg _ _ (by positivity), rfl])
+    rintro (_ | _) E E'; exacts [mul_min_of_nonneg _ _ (inv_nonneg.2 (Nat.cast_nonneg (Module.finrank ℚ K))), rfl])
   refine ⟨{ L := F.L, pre := p, y := F.y.map (turning (Cube.Adm s S) ι), top := by simp [F.top], bot := by simp [F.bot]
             far := by linarith [F.far]
             degree E h := (deg _).trans ((sum_part S h).trans (degree_divisor E).symm)

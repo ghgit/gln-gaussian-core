@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Height.LinearSystemDegrees
 
 noncomputable section
@@ -103,7 +104,7 @@ theorem IsImage.naive_le (h : IsImage φ P Q) (f : HasForms φ n) : Q.naive ≤ 
   have m : span k (Set.range ![S * S, S * T, T * T, g * y]) ≤ U := span_le.2 <| Set.range_subset_iff.2 fun i => by
     fin_cases i
     exacts [l (binary_mul hS hS), l (binary_mul hS hT), l (binary_mul hT hT),
-      mem_sup_right (mul_mem_mul (mem_span_singleton_self _) (by simpa using y_mul_mem (k := k) one_mem))]
+      Submodule.mem_sup_right (mul_mem_mul (mem_span_singleton_self _) (by simpa using y_mul_mem (k := k) one_mem))]
   have fr := free_of_pair (m.trans l') (subset_span ⟨0, rfl⟩) (subset_span ⟨2, rfl⟩) fun p => by simpa [e₁, e₂, hc] using s_or_t (φ p)
   have a := (plain k L).system_pencil hP (free_of_le l l') (free_binary _) (free_sections 2) (free_binary 2) rfl (fun _ h => binary_mul hg h)
     fun _ h => by simpa using binary_le _ h

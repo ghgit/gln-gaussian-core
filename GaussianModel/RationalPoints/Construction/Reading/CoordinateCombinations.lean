@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Reading.LabelledDegrees
 
 noncomputable section
@@ -48,7 +49,7 @@ protected theorem Labelled.rows (A : Matrix τ σ GaussianInt) :
     refine (p.dotProduct_mulVec_nonneg fun j => (A.vecMul a j : GaussianInt)).trans_eq ?_
     simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]; congr! 2; simp; ring
   · rw [rows_point, g.map_apply (measurableSet_le (measurable_rowHeight a) measurable_const)]
-    convert h.step H i (A.vecMul a) s; ext m; exact iff_of_eq (congr($(e a m).re ≤ _))
+    convert h.step H i (A.vecMul a) s; rename_i m; exact iff_of_eq (congr($(e a m).re ≤ _))
 
 end FlatSheafReading
 end GaussianFoundations.Points.Construction

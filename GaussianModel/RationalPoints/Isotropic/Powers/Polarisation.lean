@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Isotropic.Dimension
 import GaussianModel.RationalPoints.Construction.Reading.HermitianPolarization
 
@@ -16,7 +17,7 @@ theorem Spread.of_rows {I : Type} {μ : Measure (Matrix I I ℂ)} {D : ℝ} {d :
     refine ⟨p, p', psd, mean, fun {a b o} x y => ?_, fun e _ i n a b _ m => (key e i n a b m).2⟩
     obtain rfl | n := eq_or_ne a b
     · exact integrableOn_univ.1 (key ![a] (o := o) (Function.injective_of_subsingleton (α := Fin 1) _) (by simp [x.symm]) 0 0 .univ).1
-    · exact integrableOn_univ.1 (key ![a, b] (o := o) (injective_pair_iff_ne.2 n) (by simp [x.symm, y.symm]) 0 1 .univ).1
+    · exact integrableOn_univ.1 (key ![a, b] (o := o) (_root_.injective_pair_iff_ne.2 n) (by simp [x.symm, y.symm]) 0 1 .univ).1
   rintro (_ | n) e o i new j l E m
   · exact j.elim0
   set B := {A : Matrix I I ℂ | A.submatrix e e ∈ E}

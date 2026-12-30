@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.CodesAndCurves.Symmetry.Weights
 import GaussianModel.Foundations.Galois.CompactGroups.SplitExtension
 import GaussianModel.Foundations.Flow.Constructions
@@ -100,6 +101,7 @@ theorem exists_moved (i : Z' →ₜ* Z) (pos : ∀ u, Z.pos (i u) = Z'.pos u) (r
       (fun r h => tendsto_const_nhds.congr fun x => (range.le ⟨_, rfl⟩ r h).symm)
       (Z.isCompact_ker.inter_right (isClosed_iInter fun n => (Metric.isOpen_ball (x := i (k n)) (ε := ε / 2)).isClosed_compl))
       (n.mono fun x h => ⟨by simp [pos, θ.pos_cls], Set.mem_iInter.2 fun n => not_lt.2 <| (h n).trans_eq <| by
+        show d n x = dist ((θ.cls x)⁻¹ * (i (Z'.real (Real.log x.1))⁻¹)⁻¹) (i (k n))
         rw [← dist_mul_left (θ.cls x), ← dist_mul_right _ _ (i (k n))⁻¹]; simp [d, f, -dist_mul_right]⟩)
     obtain ⟨u, rfl⟩ := range.ge m
     obtain ⟨n, l⟩ := dense.exists_mem_open (s := {g : Z'.ker | dist (i u) (i g) < ε / 2}) (isOpen_lt (by fun_prop) continuous_const)

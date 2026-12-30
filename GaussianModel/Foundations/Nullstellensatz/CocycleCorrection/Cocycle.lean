@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Nullstellensatz.CocycleCorrection.Conjugates
 import GaussianModel.Foundations.Nullstellensatz.CocycleCorrection.ImitationSpace
 import GaussianModel.Foundations.Nullstellensatz.Spectral.Defs
@@ -122,7 +123,7 @@ theorem Rigid.exists_cocycle [Complete Ω] [DiscreteMeasurableSpace A] (h : Rigi
   have e₂ : ((v.image (e 0)).map x).image (perm g') = ((v.map x).image (perm g)).image (e 1) := by ext1 V m; simp [m, pe]
   have cW (w : Label Ω G) n : W.Commute (w.image (e n)) := fun _ => inv _ _
   have cv n : (v.image (e n)).Commute W := .symm fun _ => inv _ _
-  refine ⟨e 1, _, _, g', fun X k => const 1 X (On.mono k fix), fun s m => ⟨.inr m, (f₁ s m).symm⟩,
+  refine ⟨e 1, _, _, g', fun X k => const 1 X (On.mono k fix), fun s m => ⟨mem_union_right (P.sites {0}) m, (f₁ s m).symm⟩,
     isCocycle_twist (a := (v.image (e 0)).map x) (arr'.isCocycle ((ae_map_iff m.aemeasurable (measurableSet_eq_fun (by fun_prop) (by fun_prop))).2
       (k.mono fun _ k => k.1 0 1 2)) ((P.countable_sites _).union (n.mono (subset_union_left.trans l))) dj (by simp) f₂)
       (Label.In.map fun V => On.mono (oe 0 S _ (o V)) (union_subset_union_right _ (image_subset_iff.2 fun s m => by simpa [fix s (l (.inl m))])))
@@ -142,7 +143,7 @@ theorem Rigid.exists_cocycle [Complete Ω] [DiscreteMeasurableSpace A] (h : Rigi
     subst y₁
     rw [y.map_apply m, event_congr mD (mD.inter (measurable_fst m)) ((ae_of_ae_map measurable_fst.aemeasurable k).mono fun p k => ?_)]
     · exact y.mono (measurable_fst m) inter_subset_right
-    refine propext (iff_self_and.2 fun i => lt_of_not_ge fun (le : ‖M _ - M _‖ ≤ 4 * η) => z p i (hη _ _ ?_))
+    refine iff_self_and.2 fun i => lt_of_not_ge fun (le : ‖M (x s * p.1 0 1) - M (x t)‖ ≤ 4 * η) => z p i (hη _ _ ?_)
     grw [← mul_assoc, M.norm_sub_right, norm_sub_le_norm_sub_add_norm_sub _ (M (x s * p.1 0 1)), le, M.norm_sub_left, norm_sub_rev, k.2]; linarith
   have mF : Measurable fun p : (ℕ → ℕ → G) × G => Φ p.1 0 1 * p.2⁻¹ := by fun_prop
   have mF' : Measurable fun p : (ℕ → ℕ → G) × G => p.2⁻¹ := by fun_prop

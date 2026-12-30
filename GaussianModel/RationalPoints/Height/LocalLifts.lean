@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Height.LinearSystemDegrees
 
 noncomputable section
@@ -81,7 +82,7 @@ theorem ht_le_of_lifts (f : (ι → k) →ₗ[k] κ → k) (hE : Subbundle E) (h
   obtain ⟨ν₁, _, Z₁, ε, π₁, b₁, m₁, x₁, d₁⟩ := exists_fibre hP .id (S' ∘ₗ α + T' ∘ₗ β) hF b₀ (.const ⊤) fun p => eq_top_iff'.2 fun w => by
     obtain ⟨u, v, e⟩ := unit p
     obtain ⟨z, m, ea, eb⟩ := x₀ p _ ⟨u • w, rfl⟩ _ ⟨v • w, rfl⟩ rfl
-    exact mem_sup_right ⟨z, m, by simp only [LinearMap.add_apply, LinearMap.comp_apply, ea, eb, hS, hT, smul_smul, ← add_smul, e, one_smul]⟩
+    exact Submodule.mem_sup_right ⟨z, m, by simp only [LinearMap.add_apply, LinearMap.comp_apply, ea, eb, hS, hT, smul_smul, ← add_smul, e, one_smul]⟩
   have pair {p z} (m : z ∈ Z₁ p) : ∃ a b, α (π₁ z) = emb κ σ p a ∧ β (π₁ z) = emb κ σ p b ∧ S p • a + T p • b ∈ F p := by
     obtain ⟨h, m, q⟩ := m₁ p z m
     obtain ⟨⟨a, ea⟩, ⟨b, eb⟩, -⟩ := m₀ p _ m

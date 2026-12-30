@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.ArtinReciprocity.Defs
 import GaussianModel.Foundations.ArtinReciprocity.ProductOfPrimes
 import GaussianModel.Foundations.ArtinReciprocity.FirstInequality
@@ -36,7 +37,7 @@ theorem exists_ray_isFrob : ∃ (r : ℕ) (art : Ideal (𝓞 F) → Gal(K/F)), R
     obtain ⟨Q, _, ⟨rfl⟩⟩ := q.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 K)
     obtain ⟨g, k⟩ := exists_frob F Q
     rw [← hf Q g ‹_› a k, b.trans e] at k
-    rw [← relNorm_eq_under k] at a c
+    rw [← relNorm_eq_under fun x => by simpa using frob_iff.1 k x] at a c
     rw [P w, ← c, norm _ (away_relNorm.1 a)]
   let T := (fun 𝔞 => (art 𝔞, ψ 𝔞)) '' {𝔞 | Away r 𝔞}
   have inj : T.InjOn Prod.fst := by

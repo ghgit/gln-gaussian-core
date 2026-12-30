@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Fourier.SerreDuality
 
 noncomputable section
@@ -71,7 +72,7 @@ theorem exists_coefficients {n : ℕ} {p : X} {θ : Fin n → G → stalk p} (i 
   classical
   let ev (q : X) : stalk p →+* k := (Pi.evalRingHom _ q).comp (stalk p).val.toRingHom
   obtain ⟨B, e⟩ := Matrix.mulVec_surjective_iff_exists_right_inverse.1 (LinearMap.range_eq_top.1
-    (Submodule.eq_top_of_finrank_eq ((LinearIndependent.rank_matrix (M := (Matrix.of θ).map (ev p)) i).trans (by simp))))
+    (Submodule.eq_top_of_finrank_eq (((Matrix.finrank_range_mulVecLin _).trans (LinearIndependent.rank_matrix (M := (Matrix.of θ).map (ev p)) i)).trans (by simp))))
   let B' := B.map (algebraMap k (stalk p))
   have b (q : X) : B'.map (ev q) = B := rfl
   refine ⟨(Matrix.of θ * B').det, Matrix.vecMul f (B' * (Matrix.of θ * B').adjugate), ?_, fun q a h j => ?_⟩

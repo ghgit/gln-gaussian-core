@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.ProfileCalculus.SymmetryLeadingTerms
 import GaussianModel.RationalPoints.TestFunctions.Main
 
@@ -24,7 +25,7 @@ theorem exists_mass_le {U : Set (Z → ℝ)} (inf : InfClosed U) (h : ∀ u ∈ 
   · by_cases i : |Z.pos z| < n
     · have j := abs_le.1 i.le
       simpa [cut, i, j] using .inl (le_of_lt (l j))
-    · exact inf_le_right.trans (le_add_of_nonneg_of_le (r.1 z) (by simp [cut, i]))
+    · exact inf_le_right.trans (le_add_of_nonneg_of_le (r.1 z) (show v z ≤ v z - cut n v z by simp [cut, i]))
   · rw [r.mass_add s, q.mass_sub (q.cut n).profile, mass, integral_indicator_const _ k.measurableSet, smul_eq_mul]; linarith
 
 theorem Axis.h0_K_T (F : Axis c) (h : IsOpenProfile ψ) (l : w ≤ F.width) (t : ℝ) : F.width * h0 ⊥ (F.K ψ ⊓ F.T w) t = c.square.V ψ w t :=

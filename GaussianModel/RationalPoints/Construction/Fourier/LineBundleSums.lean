@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Fourier.Splitting
 import GaussianModel.RationalPoints.Construction.Poincare.BellInequalityBundles
 
@@ -54,9 +55,9 @@ theorem Splits.quot_eq (h : Splits (fun p => perp (E p)) r (Pic.L k N)) (e : Eff
   suffices Vect.L k (-N) * (QuotientVectorBundle.quot b).cls = Vect.of (ι := Fin r) fun _ => ⊤ by
     simpa [← mul_assoc, ← Vect.L_add, mul_comm (r : Vect (σ → M k))] using congrArg (Vect.L k N * ·) this
   rw [← q, Vect.of_eq f.bundle, Vect.of_eq (.const _), Vect.cls_mul]
-  refine QuotientVectorBundle.cls_eq_of_onto (scalarMatrixOf k fun x a => ∑ i, x (s a i, i)) (fun p => top_unique fun y _ => mem_sup_left ?_) (fun p => ?_) ?_
+  refine QuotientVectorBundle.cls_eq_of_onto (scalarMatrixOf k fun x a => ∑ i, x (s a i, i)) (fun p => top_unique fun y _ => Submodule.mem_sup_left ?_) (fun p => ?_) ?_
   · obtain ⟨w, rfl⟩ : y ∈ LinearMap.range (Matrix.of fun a i => v p (s a i)).mulVecLin :=
-      (eq_top_of_finrank_eq ((LinearIndependent.rank_matrix (M := .of fun a i => v p (s a i)) (i p)).trans (by simp))).ge mem_top
+      (eq_top_of_finrank_eq (((Matrix.finrank_range_mulVecLin _).trans (LinearIndependent.rank_matrix (M := .of fun a i => v p (s a i)) (i p))).trans (by simp))).ge mem_top
     exact ⟨_, mul_mem_tensor (w := w) (mem_span_singleton_self _) mem_top, by simp; rfl⟩
   · simp only [QuotientVectorBundle.bot_tensor, bot_sup_eq, map_le_iff_le_comap, tensor_le, mem_span_singleton]
     rintro _ ⟨t, rfl⟩ w m

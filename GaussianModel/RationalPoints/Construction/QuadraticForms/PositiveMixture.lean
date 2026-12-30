@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.QuadraticForms.InvariantForms
 import GaussianModel.RationalPoints.Construction.QuadraticForms.Mixture
 
@@ -40,8 +41,9 @@ theorem exists_positive : ∃ P, Positive (forms E) P :=
   ⟨_, positive_sum (top_unique ((Module.finBasis ℝ E).span_eq.ge.trans (Submodule.span_le.2 subset_span)))⟩
 
 theorem _root_.GaussianFoundations.Points.Construction.Form.PosDef.exists_sq_le (p : n.PosDef) (ℓ : E →ₗ[ℝ] ℝ) : ∃ C : ℝ≥0, ∀ x, ℓ x ^ 2 ≤ C * n x := by
-  obtain ⟨v, rfl⟩ := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (f := n.bil) Subspace.dual_finrank_eq.symm).1
-    ((injective_iff_map_eq_zero _).2 fun x h => by_contra fun k => (p x k).ne' (by rw [← n.bil_self, h]; rfl)) ℓ
+  have inj : Function.Injective n.bil := (injective_iff_map_eq_zero n.bil).2 fun x h => by_contra fun k => (p x k).ne' (by rw [← n.bil_self, h]; rfl)
+  have dim : Module.finrank ℝ E = Module.finrank ℝ (Module.Dual ℝ E) := Subspace.dual_finrank_eq.symm
+  obtain ⟨v, rfl⟩ := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (f := n.bil) dim).1 inj ℓ
   exact ⟨⟨_, p.nonneg v⟩, fun x => n.bil_sq_le v x p.nonneg⟩
 
 theorem Positive.uniform_le (h : Positive (forms E) P) (p : n.PosDef) : ∃ C : ℝ≥0, ∀ x, n x ≤ 1 → IsSummandOf (forms E) (dirac x) (C • P) := by

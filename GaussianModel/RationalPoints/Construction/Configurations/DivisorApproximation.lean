@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Configurations.Defs
 import GaussianModel.RationalPoints.TestFunctions.BumpFunctions
 import GaussianModel.RationalPoints.TestFunctions.ClassesAndDivisors
@@ -84,8 +85,10 @@ theorem fits_of_margin {A : Zeros.ThetaDivisorTraces.Test Z} (h : S.Margin A a b
   · rw [(tail.add bump).comass_add pR, tail.comass_add bump, Rules.comass_smul]; linarith
   by_cases q : |Z.pos z| < n
   · refine (cover z q.le).imp fun j l => (bound j z).trans (add_le_add (le_add_of_nonneg_of_le (tail.1 z) ?_) le_rfl)
+    change u j z ≤ δ * cutoff n z
     simp [cutoff_eq_one (q.le.trans (lt_add_one _).le), l.le]
   · refine (cover 1 (by simp)).imp fun j _ => (bound j z).trans (add_le_add (le_add_of_le_of_nonneg ?_ (bump.1 z)) le_rfl)
+    change u j z ≤ m z - cut n m z
     simpa [cut, q] using le j z
 
 theorem testTrace_pair (A B : Zeros.ThetaDivisorTraces.Test Z) : (testTrace S).lin (star A * B) = S.pair A B := by

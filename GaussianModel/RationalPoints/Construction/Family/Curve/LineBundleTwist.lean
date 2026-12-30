@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Family.Curve.Sections
 import GaussianModel.RationalPoints.Construction.Family.Curve.Ordinary
 
@@ -87,7 +88,7 @@ theorem le_rk_sections_twisted (l : scaled m (Sec D') ≤ images c E D) (n : ∀
       rw [← smul_eq_zero_iff_right n, ← act_evalAt_mul, ← show act (evalAt ι c u) (act (evalAt _ (secBasis D) u) (act f x)) = 0 from (l h).2, ev]
       simp only [LinearMap.mulLeft_apply] at sum
       ext; simp [act_evalAt, ← sum, Finset.smul_sum, Finset.sum_smul, smul_smul]; exact Finset.sum_comm
-    obtain ⟨S, l, c⟩ := (infinite_of_general this).exists_subset_card_eq (D'.degree.toNat + 1)
+    obtain ⟨S, l, c⟩ := (infinite_of_general (G := {u | act (evalAt ι (secBasis D') u) x = 0}) this).exists_subset_card_eq (D'.degree.toNat + 1)
     exact eq_zero_of_evalAt (isBasis_sec _).indep (((isSystem_sec D').determined (S := S) (by omega)).evalAt (secBasis_mem D') fun _ m => l m)
   have e := excess_scalarMap_eq_excess_scalarComap f ⊤ N
   have l : scalarMap₂ f ⊤ ⊔ N ≤ sections (secBasis D) (twisted c E ⊤) := sup_le

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Reading.LabelledDegrees
 import GaussianModel.RationalPoints.Construction.Reading.PencilEmbedding
 import GaussianModel.RationalPoints.Construction.Poincare.PullbackSlopes
@@ -159,6 +160,8 @@ theorem Predicts.add (h : P.Predicts i H N) {i'} (ne : i' ≠ i) (a) (d : ℤ) :
     refine (W.h0_sub_h1 ((P.exact ..).subquotient_pullback_vectorBundle V) _).trans ?_
     rw [P.deg_axis b (n := 1) (by rw [Nat.cast_one, one_mul]; exact e.symm), P.rk_on b, ← e]; simp [z]
 
+set_option trace.profiler true in
+set_option trace.profiler.threshold 5000 in
 theorem predicts_diag (i H d) : P.Predicts i H (diag d) := by
   have h : P.Predicts i H (∑ j, d (i, j) • square (onAxis i (Pi.single j 1))) := fun m c l => by
     simp only [Fin.sum_univ_two, map_add, map_zsmul, slope_square, if_true, rowHeight_single, zsmul_eq_mul, add_div, mul_div_assoc] at l
@@ -166,7 +169,9 @@ theorem predicts_diag (i H d) : P.Predicts i H (diag d) := by
     choose V o mem b using fun j => P.exists_below i H (Pi.single j 1) (d := d (i, j)) (r := (m j j).re) (c := ![t, c - t] j) (by fin_cases j <;> simp <;> linarith)
     simp only [rowHeight_single, onAxis_single] at b ⊢
     refine ⟨{m | (m 0 0).re ∈ V 0} ∩ {m | (m 1 1).re ∈ V 1}, ((o 0).preimage (by fun_prop)).inter ((o 1).preimage (by fun_prop)), ⟨mem 0, mem 1⟩, ?_⟩
-    exact add_sub_cancel t c ▸ P.below_add (fun j => (o j).measurableSet) b
+    have k := P.below_add (c := ![t, c - t]) (fun j => (o j).measurableSet) b
+    rw [show (![t, c - t] : Fin 2 → ℝ) 0 + (![t, c - t] : Fin 2 → ℝ) 1 = c from add_sub_cancel t c] at k
+    exact k
   rw [diag_four, Fin.sum_univ_two]
   fin_cases i
   · simpa [add_assoc] using (h.add one_ne_zero (Pi.single 0 1) (d (1, 0))).add one_ne_zero (Pi.single 1 1) (d (1, 1))

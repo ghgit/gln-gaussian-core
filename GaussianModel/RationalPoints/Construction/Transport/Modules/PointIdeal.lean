@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Transport.Modules.Sections
 
 noncomputable section
@@ -78,7 +79,7 @@ theorem eq_of_atScalar {P Q : A[X]} (h : ∀ z : Tors k, coord z.1 3 ≠ 0 → a
   have c R : (f R).coeff n = g (R.coeff n) := by
     induction R using Polynomial.induction_on' with
     | add _ _ a b => simp [a, b]
-    | monomial => simp [f, coeff_monomial, apply_ite g]
+    | monomial => simp [f, Finsupp.single_apply, apply_ite g]
   have e x R : (f R).eval x = g (atScalar x R) := by
     induction R using Polynomial.induction_on' with
     | add _ _ a b => simp [a, b]

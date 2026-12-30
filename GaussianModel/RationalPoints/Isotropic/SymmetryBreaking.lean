@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Isotropic.Labels
 import GaussianModel.RationalPoints.Isotropic.Frames
 import GaussianModel.RationalPoints.Curves.Defs
@@ -78,7 +79,7 @@ theorem exists_moves {j j' l l'} (e : j = j' ↔ l = l') : ∃ p, G.Moves p j l 
     exact (G.exists_takes (inj i) (inj k) (Sum.rec (fun _ => rfl) fun _ => rfl)).imp fun p h a => ⟨fun x => h (.inl (a, x)), h (.inr a)⟩
   by_cases h : j = j'
   · simpa [h, e.1 h] using key (u := fun _ : Unit => j) (v := fun _ => l) (injective_of_subsingleton _) (injective_of_subsingleton _)
-  · simpa using key (u := ![j, j']) (v := ![l, l']) (injective_pair_iff_ne.2 h) (injective_pair_iff_ne.2 (e.not.1 h))
+  · simpa using key (u := ![j, j']) (v := ![l, l']) (_root_.injective_pair_iff_ne.2 h) (_root_.injective_pair_iff_ne.2 (e.not.1 h))
 
 theorem cocycle_eq (j l) : G.cocycle j l = (G.list (Sum.elim (frame d j) (frame d l))).map (rotation · .inl .inr) := by
   rw [list, Label.map_map]; rfl
@@ -165,6 +166,8 @@ theorem exists_coordinates : ∃ (T : Type) (_ : MeasurableSpace T) (J : Label L
     rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc _ (t.2 0)⁻¹.1, ← star_eq_conjTranspose, (t.2 0)⁻¹.2.1, Matrix.one_mul, a.coords_sq (s 0)]
   rw [same, same]; exact congr($this.symm (true, j) (true, l))
 
+set_option trace.profiler true in
+set_option trace.profiler.threshold 5000 in
 theorem exists_windows : ∃ (B B' : Set Slot) (p : Perm Site) (u : Fin d → Label L Prop), Disjoint B B' ∧ G.Takes p (true, 0) (true, 1) ∧
     (∀ i, G.Window C 0 B (u i) ∧ G.Window C 1 B' ((u i).image (perm p))) ∧
     (of fun i j => ∫ x, x ∂(entry G.g (true, 0) (true, 1)).lawOn (u i {x | x} ⊓ perm p (u j {x | x}))).det ≠ 0 := by

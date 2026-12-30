@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Elliptic.Point
 import GaussianModel.RationalPoints.Elliptic.Pencils.ExtensionToPoint
 import GaussianModel.RationalPoints.Elliptic.Pencils.PositiveExponents
@@ -44,7 +45,9 @@ theorem Graded.exists_point [Subsingleton (Idx X)] (F : Graded X V) : ∃ P, F.G
   refine ⟨P, fun ι α _ _ E d u b hu e x => ?_⟩
   have := Fintype.ofFinite ι
   obtain rfl : E = fun p => (Matrix.of fun i b => u b p i).mulVecLin.range := funext fun p => (e p).trans (Matrix.range_mulVecLin _).symm
-  rw [h (A := fun p => .of fun i b => u b p i) ⟨fun i b => hu b i, b.rank_eq⟩, Mod.mem_image']
+  rw [h (A := fun p => .of fun i b => u b p i) ⟨fun i b => hu b i, fun p q => by
+    show (Matrix.of fun i b => u b p i).rank = (Matrix.of fun i b => u b q i).rank
+    rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin]; exact b.rank_eq p q⟩, Mod.mem_image']
   exact exists_congr fun φ => .and .rfl (eq_comm.trans funext_iff)
 
 end GaussianFoundations.Points

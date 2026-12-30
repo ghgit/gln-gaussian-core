@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.CodesAndCurves.Symmetry.CodeOperations
 import GaussianModel.Foundations.CodesAndCurves.Symmetry.Defs
 
@@ -31,7 +32,7 @@ theorem of_near (H : MeanLe D ℓ S f' m) (s : MeasurableSet S) (one : f ≤ 1) 
   intro ε e
   filter_upwards [H ε e, small] with P ⟨g, i, a, b⟩ small
   obtain ⟨T, sub, t, eq⟩ := exists_measurable_superset ((window D ℓ P).restrict S) {x | f' x + δ < f x}
-  rw [Measure.restrict_apply' s (t := {x | _}), Set.inter_comm] at eq
+  rw [Measure.restrict_apply' s (t := {x | f' x + δ < f x}), Set.inter_comm] at eq
   have h₁ : ((window D ℓ P).restrict S).real T ≤ δ := ENNReal.toReal_le_of_le_ofReal d.le (eq.trans_le small)
   have h₂ : (window D ℓ P).real S ≤ Real.log 4 * Real.exp ℓ :=
     ENNReal.toReal_le_of_le_ofReal (by positivity) ((window_le fun _ _ => prob_le_one).trans (mul_one _).le)

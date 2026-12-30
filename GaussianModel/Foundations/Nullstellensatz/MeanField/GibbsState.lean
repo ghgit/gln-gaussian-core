@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Nullstellensatz.Constants.Specialisation
 import GaussianModel.Foundations.Statement.Nullstellensatz.DeFinetti
 
@@ -59,12 +60,17 @@ theorem Φ_le_freeEnergy (h : P.IsTest d C) (j : SitedFieldEmbedding K L) {ρ : 
   have : (m : ℝ) ≠ 0 := by norm_cast; omega
   rw [P.Φs_of_symmetric (P.shuffle_statePower s), P.entropy_statePower s, P.pair_statePower s (h.img j) l.le, Φ]; field_simp
 
+set_option trace.profiler true in
+set_option trace.profiler.threshold 5000 in
 theorem exchangeable_gibbs (h : P.IsTest d C) (k : C.LawSupportedIn (Icc a (a + β))) (l : d < m) :
     P.Exchangeable (Real.exp (-(d * β))) (Real.exp (d * β)) m (P.gibbsState C m) := by
   have T := P.terms k m
   refine ⟨T.isState _, ⟨_, Real.exp_pos _, (T.lawSupportedIn_gibbs _ le_rfl).mono Icc_subset_Ici_self⟩, fun π => T.gibbs_perm ?_ fun ρ => ?_, ?_⟩
   · rw [image_move]; exact P.sites_mono (image_subset_iff.2 fun n => (ofFin_lt π).2)
-  · exact congrArg _ (Fintype.sum_equiv (.mulLeft π) _ _ fun π' => by congr 2; ext1; exact P.shuffle_shuffle ..)
+  · unfold gain
+    refine congrArg (entropy ρ + ·) (Fintype.sum_equiv (.mulLeft π) _ _ fun π' => ?_)
+    refine congrArg (fun y => (m / m.factorial : ℝ) * pair ρ y) ?_
+    ext u : 1; exact P.shuffle_shuffle π π' (C u)
   let v : Fin m := ⟨d, l⟩
   let F : Finset (Perm (Fin m)) := {π | ¬(π⁻¹ v : ℕ) < d}
   refine ⟨d, l, _, (T.subset F.subset_univ).isState_of_on (T := P.sites (Iio m)) (U := (P.sites {d})ᶜ) (fun π f t => P.off_move (h.on t) fun n e => ?_)

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Statement.FieldOfIntegers
 import GaussianModel.Foundations.Integers.FaithfulCodes
 import GaussianModel.Foundations.Integers.Curves
@@ -78,7 +79,7 @@ theorem exists_lie_cover {F : SubField L} {G : Type} [Group G] [TopologicalSpace
     obtain ⟨N, e, act⟩ := exists_cover Θ.cover.toAbove E
     let f : G ≃ₜ* (Flow.prod G).ker := ⟨⟨⟨fun g => ⟨Flow.inr G g, rfl⟩, fun g => Flow.snd G g, fun _ => rfl, fun g => Subtype.ext (Flow.prod_ext (Eq.symm g.2) rfl)⟩,
       fun _ _ => Subtype.ext (map_mul ..)⟩, (map_continuous _).subtype_mk _, (map_continuous (Flow.snd G)).comp continuous_subtype_val⟩
-    exact ⟨_, N, f, lie_iff.2 (noSmallSubgroups_of_injective (f.symm : _ →ₜ* G) f.symm.injective lie), e, fun _ _ g _ => act g⟩
+    exact ⟨_, N, f, lie_iff.2 (noSmallSubgroups_of_injective f.symm.toContinuousMonoidHom f.symm.injective lie), e, fun _ _ g _ => act g⟩
 
 theorem theorem2 [ThetaIsCurve] [CurveTheory] [SameBoxes] [CoversAreCurves] : Statement.FieldOfIntegersStructure Θ where
   embeds := LowTwists.closure Θ Θ.cover.toAbove

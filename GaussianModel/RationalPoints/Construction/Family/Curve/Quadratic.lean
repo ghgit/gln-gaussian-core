@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Family.Curve.DegreeRules
 import GaussianModel.RationalPoints.Construction.Family.Curve.Surface
 import GaussianModel.RationalPoints.Construction.QuadraticForms.IntegerForms
@@ -72,7 +73,7 @@ theorem exists_character (c : ℕ → M k) : ∃ (χ : M k →+ ℚ) (δ : M k),
   obtain ⟨δ, h⟩ := (eventually_countable_forall.2 fun n : {n : ℤ // n ≠ 0} =>
     (Morphism.general (by fun_prop) (zsmul_surjective n.2)).eventually (general_notMem (S := (A : Set (M k))) (Set.countable_coe_iff.1
       (inferInstanceAs (Countable A))))).exists
-  obtain ⟨χ, e⟩ := (Module.Baer.of_divisible ℚ).extension_property_addMonoidHom (A.mkQ.toAddMonoidHom.comp (zmultiplesHom _ δ))
+  obtain ⟨χ, e⟩ := (Module.Baer.of_isDivisibleBy ℚ).extension_property_addMonoidHom (A.mkQ.toAddMonoidHom.comp (zmultiplesHom _ δ))
     ((injective_iff_map_eq_zero _).2 fun n z => by_contra fun o => h ⟨n, o⟩ ((Submodule.Quotient.mk_eq_zero A).1 z)) (Int.castAddHom ℚ)
   exact ⟨χ.comp A.mkQ.toAddMonoidHom, δ, by simpa using DFunLike.congr_fun e 1, fun i => by
     simp [(Submodule.Quotient.mk_eq_zero A).2 (Submodule.subset_span ⟨i, rfl⟩)]⟩
