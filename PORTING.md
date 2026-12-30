@@ -121,3 +121,28 @@ Mostly the causes listed above (sets, matrix lemma names, terms Lean has to gues
 **One of these touches a definition; meaning unchanged.** In `Statement/Codes.lean`, the
 structure `Classes` has a field named `given`. Two later fields use it as an argument, and
 now write `(given)`. The parentheses only affect parsing.
+
+### 7. Repairs, round 6 (41 files)
+
+Mostly the causes listed above: sets and predicates to name, `eventuallySubset`, matrix lemma
+names, `(given ...)`, and statements to give in full so that Lean doesn't unfold real
+arithmetic. New ones:
+
+| Upstream change | Fix |
+|---|---|
+| `SeminormedAddGroup.toContinuousENorm` was merged into `toESeminormedAddMonoid` | Use the new path (see below) |
+| `Polynomial.coeff` is no longer a constant, and its values are finitely supported functions | Write `q.coeff n`; simplify with `Finsupp.single_apply` |
+| `Nat.case_strong_induction_on` cases are named `zero` and `succ` | Rename |
+| `Finsupp.mapDomain_congr` also takes an equality of the two functions being mapped | Supply `rfl` |
+| `Lin.Map.mul_apply` is ambiguous with Mathlib's `mul_apply` | Write the full name |
+| `continuous_add_left` renamed | `continuous_const_add` |
+
+**Two of these touch definitions; meaning unchanged.**
+
+- `RationalPoints/TestFunctions/ClassesAndDivisors.lean` defines the extended norm on complex
+  matrices. It was `SeminormedAddGroup.toContinuousENorm` and is now
+  `SeminormedAddGroup.toESeminormedAddMonoid.toContinuousENorm`. Mathlib removed the first
+  instance and builds the second from the same norm with the same continuity proof. The
+  extra fields of the larger structure are proofs and the existing addition on matrices.
+- `Foundations/CodesAndCurves/Divisors/Defs.lean`: two fields of the structure `Spread` now
+  write `(given P a)`. The parentheses only affect parsing.
