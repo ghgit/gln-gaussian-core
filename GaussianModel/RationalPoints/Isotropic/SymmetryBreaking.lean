@@ -166,8 +166,6 @@ theorem exists_coordinates : ∃ (T : Type) (_ : MeasurableSpace T) (J : Label L
     rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc _ (t.2 0)⁻¹.1, ← star_eq_conjTranspose, (t.2 0)⁻¹.2.1, Matrix.one_mul, a.coords_sq (s 0)]
   rw [same, same]; exact congr($this.symm (true, j) (true, l))
 
-set_option trace.profiler true in
-set_option trace.profiler.threshold 5000 in
 theorem exists_windows : ∃ (B B' : Set Slot) (p : Perm Site) (u : Fin d → Label L Prop), Disjoint B B' ∧ G.Takes p (true, 0) (true, 1) ∧
     (∀ i, G.Window C 0 B (u i) ∧ G.Window C 1 B' ((u i).image (perm p))) ∧
     (of fun i j => ∫ x, x ∂(entry G.g (true, 0) (true, 1)).lawOn (u i {x | x} ⊓ perm p (u j {x | x}))).det ≠ 0 := by
@@ -207,9 +205,18 @@ theorem exists_windows : ∃ (B B' : Set Slot) (p : Perm Site) (u : Fin d → La
   rw [of_apply, this, ← hg, entry, Label.map_map, J.lawOn_map mV, integral_map (φ := fun t => A t (true, 0) (true, 1))
     ((measurable_entry ..).comp m).aemeasurable (by fun_prop),
     integral_congr_ae (ae_restrict_of_ae (e.mono fun _ e => e 0 1))]
-  refine (setIntegral_map (f := fun x => star x.1 ⬝ᵥ x.2) ((v i).prod (v j)) (by fun_prop) ((k 0).prodMk (k 1)).aemeasurable).symm.trans ?_
+  have push : ∫ a in X 0 ⁻¹' V i ∩ X 1 ⁻¹' V j, star (X 0 a) ⬝ᵥ X 1 a ∂J.law =
+      ∫ x in V i ×ˢ V j, star x.1 ⬝ᵥ x.2 ∂J.law.map fun a => (X 0 a, X 1 a) := by
+    have h := setIntegral_map (μ := J.law) (g := fun a => (X 0 a, X 1 a)) (f := fun x : (Fin d → ℂ) × (Fin d → ℂ) => star x.1 ⬝ᵥ x.2)
+      ((v i).prod (v j)) (by fun_prop) ((k 0).prodMk (k 1)).aemeasurable
+    exact h.symm
+  refine push.trans ?_
   rw [ind.map_prod_eq_prod_map_map (k 0).aemeasurable (k 1).aemeasurable, ← law 1]
-  refine (integral_finsetSum _ fun a _ => ((Complex.conjCLE.toContinuousLinearMap.integrable_comp (int a)).mul_prod (int a)).integrableOn).trans ?_
+  have split : ∫ x in V i ×ˢ V j, star x.1 ⬝ᵥ x.2 ∂(J.law.map (X 0)).prod (J.law.map (X 0)) =
+      ∑ a, ∫ x in V i ×ˢ V j, star (x.1 a) * x.2 a ∂(J.law.map (X 0)).prod (J.law.map (X 0)) := by
+    simp only [dotProduct, Pi.star_apply]
+    exact integral_finsetSum _ fun a _ => ((Complex.conjCLE.toContinuousLinearMap.integrable_comp (int a)).mul_prod (int a)).integrableOn
+  refine split.trans ?_
   exact Finset.sum_congr rfl fun a _ => (setIntegral_prod_mul (fun x : Fin d → ℂ => star (x a)) (fun x : Fin d → ℂ => x a) _ _).trans
     congr($integral_conj * _)
 

@@ -160,8 +160,6 @@ theorem Predicts.add (h : P.Predicts i H N) {i'} (ne : i' ≠ i) (a) (d : ℤ) :
     refine (W.h0_sub_h1 ((P.exact ..).subquotient_pullback_vectorBundle V) _).trans ?_
     rw [P.deg_axis b (n := 1) (by rw [Nat.cast_one, one_mul]; exact e.symm), P.rk_on b, ← e]; simp [z]
 
-set_option trace.profiler true in
-set_option trace.profiler.threshold 5000 in
 theorem predicts_diag (i H d) : P.Predicts i H (diag d) := by
   have h : P.Predicts i H (∑ j, d (i, j) • square (onAxis i (Pi.single j 1))) := fun m c l => by
     simp only [Fin.sum_univ_two, map_add, map_zsmul, slope_square, if_true, rowHeight_single, zsmul_eq_mul, add_div, mul_div_assoc] at l

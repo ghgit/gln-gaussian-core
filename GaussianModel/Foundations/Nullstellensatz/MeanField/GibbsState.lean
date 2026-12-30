@@ -60,8 +60,6 @@ theorem Φ_le_freeEnergy (h : P.IsTest d C) (j : SitedFieldEmbedding K L) {ρ : 
   have : (m : ℝ) ≠ 0 := by norm_cast; omega
   rw [P.Φs_of_symmetric (P.shuffle_statePower s), P.entropy_statePower s, P.pair_statePower s (h.img j) l.le, Φ]; field_simp
 
-set_option trace.profiler true in
-set_option trace.profiler.threshold 5000 in
 theorem exchangeable_gibbs (h : P.IsTest d C) (k : C.LawSupportedIn (Icc a (a + β))) (l : d < m) :
     P.Exchangeable (Real.exp (-(d * β))) (Real.exp (d * β)) m (P.gibbsState C m) := by
   have T := P.terms k m

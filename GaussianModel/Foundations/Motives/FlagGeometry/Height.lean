@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Motives.FlagGeometry.Completeness
 
 noncomputable section
@@ -64,7 +65,7 @@ theorem le_eheight {Y : L'.Sub κ} (h : Bdl Y → Bdl X ∧ ht X ≤ ht Y) : ext
 theorem lowerSemicontinuous_eheight : LowerSemicontinuous (extendedHeight : L.Sub ι → _) := lowerSemicontinuous_iff_isClosed_preimage.2 fun c => by
   cases c with
   | top => simp
-  | coe c => convert Degrees.closed (L := L) (ι := ι) c; ext X; simpa using eheight_le_iff (X := X) c.coe_nonneg
+  | coe c => convert Degrees.closed (L := L) (ι := ι) c using 1; ext X; simpa using eheight_le_iff (X := X) c.coe_nonneg
 
 theorem eheight_inf_add_sup (X Y : L.Sub ι) : extendedHeight (X ⊓ Y) + extendedHeight (X ⊔ Y) ≤ extendedHeight X + extendedHeight Y := by
   by_cases a : Bdl X; by_cases b : Bdl Y
