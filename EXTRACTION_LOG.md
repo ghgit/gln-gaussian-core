@@ -214,6 +214,16 @@ and 1,242 are blocked.
 
 So far 116 of the 774 files Lean could try have needed edits (15%).
 
+**Port progress reporting (2026-12-30).** Replayed the error lines and build summaries
+from three runs against their source revisions, without rebuilding Lean. For the
+[aborted build](https://github.com/ghgit/gln-gaussian-core/actions/runs/52605258956)
+the port script inferred 459 modules while the workflow counted 454 compiled files.
+Both that run and the [cancelled run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52601468150)
+now report unknown progress and retain the failure ranking. The
+[ordinary compile failure](https://github.com/ghgit/gln-gaussian-core/actions/runs/52670338009)
+still reports 1,249 modules. `python3 -I tools/port/test_status.py` passes all three tests
+after the change (11 subtest failures before it).
+
 ## 2026-12-29: Plan update
 
 Applied a set of edits to the plan, after checking them against the pinned source:
