@@ -237,3 +237,10 @@ layer before.
 ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52670338009), build step 492 s):
 1,249 of 2,016 modules build (64% of the lines), 36 new files fail, 731 are blocked. Of the 320
 files tried for the first time, 36 failed (11%), down from 21%.
+
+**Round 7 (45 files): fixed**
+([first 16 of the last 17](https://github.com/ghgit/gln-gaussian-core/actions/runs/52748654232),
+[last file](https://github.com/ghgit/gln-gaussian-core/actions/runs/52750399154)). The full build
+just before the last file was fixed
+([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52748654411)): 1,520 of 2,016
+modules build (77% of the lines), 26 new files fail besides that one, 469 are blocked.

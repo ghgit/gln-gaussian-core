@@ -3,15 +3,13 @@
 Written 2026-12-29. Read `CLAUDE.md` first, then this. History is in `EXTRACTION_LOG.md`;
 each port edit is explained in `PORTING.md` on the port branch.
 
-## Latest (2026-12-30, morning)
+## Latest (2026-12-30)
 
-- The full build with all of round 6
-  ([run 52670338009](https://github.com/ghgit/gln-gaussian-core/actions/runs/52670338009)):
-  1,249 of 2,016 modules build (64% of lines), 36 files fail, 731 are blocked.
-- Round 7 is pushed. In its first test
-  ([run 52670869640](https://github.com/ghgit/gln-gaussian-core/actions/runs/52670869640))
-  12 files failed: 4 of its own and 8 newly reached. Fixes for those, and for 5 more from the
-  full build, were pushed next. Look for later runs before relying on them.
+- Rounds 6 and 7 are done. The last full build
+  ([run 52748654411](https://github.com/ghgit/gln-gaussian-core/actions/runs/52748654411)) had
+  1,520 of 2,016 modules building (77% of lines).
+- Round 8 (26 files) is pushed as `05fb277` and being tested. Three theorems in it have
+  temporary `trace.profiler` lines, which must be removed: `git grep trace.profiler`.
 - For you to look over: the two definition edits in section 7 of `PORTING.md` on the port branch,
   mainly the matrix norm in `ClassesAndDivisors.lean`.
 - No open questions.
