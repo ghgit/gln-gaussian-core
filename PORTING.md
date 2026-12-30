@@ -146,3 +146,20 @@ arithmetic. New ones:
   extra fields of the larger structure are proofs and the existing addition on matrices.
 - `Foundations/CodesAndCurves/Divisors/Defs.lean`: two fields of the structure `Spread` now
   write `(given P a)`. The parentheses only affect parsing.
+
+### 8. Repairs, round 7 (45 files)
+
+All inside proofs. Mostly the causes listed above. New ones:
+
+| Upstream change | Fix |
+|---|---|
+| `Matrix.rank` is defined through the column rank | Convert with `Matrix.finrank_range_mulVecLin` instead of unfolding |
+| Equality "almost everywhere" of sets is stated with `↔` | Give an `Iff`; drop `propext` |
+| `Nat.pow_pred_clog_lt_self` no longer asks for `1 < b` and takes `b` explicitly | Pass the base |
+| Continuity on `NNReal` is no longer that of a subtype by definition | `Measurable.real_toNNReal` |
+| `rw` leaves a local definition as `have` | `dsimp only` before rewriting further |
+
+Three timeouts came from Lean matching a term before it knew the function, with the time
+spent unfolding integrals: a `▸` in `Graphs/Boxes/Main.lean`, a composition with `Prod.swap`
+in `Motives/FlagGeometry/Moments.lean`, and a congruence in `Zeros/RiemannZeta/XiFunction.lean`.
+Each is now stated in full first.
