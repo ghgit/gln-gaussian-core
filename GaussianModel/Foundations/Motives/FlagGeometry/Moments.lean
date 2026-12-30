@@ -101,8 +101,6 @@ theorem cost_diffMean_self (y : Flag α) : cost φ y y = 0 := by
 theorem cost_diffMean_map_le (s : f.IsSpec) (y z : Flag α) : cost φ (y.map f) (z.map f) ≤ cost φ y z :=
   h.cost_differenceMean_mono (fun _ _ => s.excess_le ..) fun _ _ => s.excess_le ..
 
-set_option trace.profiler true in
-set_option trace.profiler.threshold 5000 in
 theorem lowerSemicontinuous : LowerSemicontinuous fun p : Flag α × Flag α => cost φ p.1 p.2 := by
   have lim (p : Flag α × Flag α) (c : ℝ) : Tendsto (fun q : Flag α × Flag α => ENNReal.ofReal (excess q.1 q.2 c)) (𝓝 p) (𝓝 (ENNReal.ofReal (excess p.1 p.2 c))) :=
     (continuous_ofReal.comp (continuous_excess c)).tendsto p
@@ -114,7 +112,9 @@ theorem lowerSemicontinuous : LowerSemicontinuous fun p : Flag α × Flag α => 
     have b : ∫⁻ c, liminf (fun q : Flag α × Flag α => ENNReal.ofReal (excess q.1 q.2 c)) (𝓝 p) ∂m ≤
         liminf (fun q : Flag α × Flag α => ∫⁻ c, ENNReal.ofReal (excess q.1 q.2 c) ∂m) (𝓝 p) := lintegral_liminf_le meas
     exact a.trans b
-  have swap (m : Measure ℝ) : LowerSemicontinuous fun p : Flag α × Flag α => ∫⁻ c, .ofReal (excess p.2 p.1 c) ∂m := (key m).comp continuous_swap
+  have swap (m : Measure ℝ) : LowerSemicontinuous fun p : Flag α × Flag α => ∫⁻ c, .ofReal (excess p.2 p.1 c) ∂m := by
+    have s := (key m).comp (continuous_swap : Continuous (Prod.swap : Flag α × Flag α → Flag α × Flag α))
+    exact s
   simp only [h.cost_meanDeviation_eq_lintegral_excess]; exact (key _).add (swap _)
 
 theorem cost_diffMean_le_of_tendsto {ι : Type*} {l : Filter ι} [l.NeBot] {y z : ι → Flag α} {a b : Flag α} {C} (hy : Tendsto y l (𝓝 a))
