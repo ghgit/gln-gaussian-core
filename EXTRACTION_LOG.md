@@ -235,5 +235,5 @@ layer before.
 **Round 6 of the 4.37.1 port (41 files): fixed**
 ([last file](https://github.com/ghgit/gln-gaussian-core/actions/runs/52669836770)). Full rebuild
 ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52670338009), build step 492 s):
-1,249 of 2,016 modules build (64% of the lines), 36 new files fail, 731 are blocked. Of the 361
-files tried for the first time since the last full build, 36 failed (10%), down from 21%.
+1,249 of 2,016 modules build (64% of the lines), 36 new files fail, 731 are blocked. Of the 320
+files tried for the first time, 36 failed (11%), down from 21%.
