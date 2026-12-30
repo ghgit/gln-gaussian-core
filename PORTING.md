@@ -163,3 +163,16 @@ Three timeouts came from Lean matching a term before it knew the function, with 
 spent unfolding integrals: a `▸` in `Graphs/Boxes/Main.lean`, a composition with `Prod.swap`
 in `Motives/FlagGeometry/Moments.lean`, and a congruence in `Zeros/RiemannZeta/XiFunction.lean`.
 Each is now stated in full first.
+
+### 9. Repairs, round 8 (26 files, in progress)
+
+25 of the 26 files build; `RationalPoints/Isotropic/SymmetryBreaking.lean` still times out. All
+edits are inside proofs. Three theorems carry temporary profiling options, to be removed. New
+causes so far:
+
+| Upstream change | Fix |
+|---|---|
+| `Module.Baer.of_divisible` deprecated; `ℚ` no longer has the instance it needs | `Module.Baer.of_isDivisibleBy` |
+| `injective_pair_iff_ne` exists both at the root and in `Matrix` | Write `_root_.injective_pair_iff_ne` |
+| `LinearIndependent.rank_matrix` no longer matches the rank of `mulVecLin` | Go through `Matrix.finrank_range_mulVecLin` |
+| An equivalence is not converted to `→ₜ*` automatically | `.toContinuousMonoidHom` |
