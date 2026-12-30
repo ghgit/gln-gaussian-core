@@ -126,4 +126,3 @@ these. That is an estimate from the failure rates so far.
 
 - Phase 6 of the plan: the trimmed `Challenge.lean` and the comparator for the other five
   theorems. This is also what makes the definitions practical to review.
-- The user will add an explanation PDF to `docs/`; the README should then link to it.

@@ -70,6 +70,7 @@ Two things that are easy to misread:
 
 ## Documentation
 
+- [A motivated explanation of the definitions](docs/A%20motivated%20explanation%20of%20the%20definitions%20at%20the%20core%20of%20the%20gln%20formalization.pdf) (PDF, unsigned draft)
 - [Extraction plan](docs/gln_core_extraction_instructions.md)
 - [Extraction log](EXTRACTION_LOG.md)
 
