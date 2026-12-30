@@ -231,3 +231,9 @@ rebuild ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/526374874
 579 s): 924 of 2,016 modules build (49% of the lines), 41 new files fail, 1,051 are blocked.
 Of the 191 files tried for the first time, 41 failed (21%), against 36 of 278 (13%) in the
 layer before.
+
+**Round 6 of the 4.37.1 port (41 files): fixed**
+([last file](https://github.com/ghgit/gln-gaussian-core/actions/runs/52669836770)). Full rebuild
+([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52670338009), build step 492 s):
+1,249 of 2,016 modules build (64% of the lines), 36 new files fail, 731 are blocked. Of the 361
+files tried for the first time since the last full build, 36 failed (10%), down from 21%.

@@ -3,23 +3,18 @@
 Written 2026-12-29. Read `CLAUDE.md` first, then this. History is in `EXTRACTION_LOG.md`;
 each port edit is explained in `PORTING.md` on the port branch.
 
-## Check first (morning of 2026-12-30)
+## Latest (2026-12-30, morning)
 
-Written the night before. Commits and log entries made after this note take precedence.
-
-1. **Did the full build finish?** `gh run list --limit 5`. The one to read is the full build of
-   `deff210`, the first with all of round 6 in it. It will be red, because later files still
-   fail; the module count is what matters. The build before it reached 1,157 of 2,016 modules
-   (60% of lines), with some of round 6 still missing
-   ([run 52668390956](https://github.com/ghgit/gln-gaussian-core/actions/runs/52668390956)).
-2. **Did round 7 land?** `git log origin/lean-v4.37.1`. That build listed 28 newly failing files.
-   If the last commit is still "Document round 6", round 7 has not been pushed.
-3. **Look over two definition edits**, both in section 7 of `PORTING.md` on the port branch:
-   - `RationalPoints/TestFunctions/ClassesAndDivisors.lean`: the matrix norm now uses Mathlib's
-     renamed path to the same norm. This is the one worth reading.
-   - `Foundations/CodesAndCurves/Divisors/Defs.lean`: parentheses around `given P a`.
-4. **Was anything left as a question?** Work stops if a definition or theorem would change
-   meaning, or a proof needs new mathematics. Nothing had when this was written.
+- The full build with all of round 6
+  ([run 52670338009](https://github.com/ghgit/gln-gaussian-core/actions/runs/52670338009)):
+  1,249 of 2,016 modules build (64% of lines), 36 files fail, 731 are blocked.
+- Round 7 is pushed. In its first test
+  ([run 52670869640](https://github.com/ghgit/gln-gaussian-core/actions/runs/52670869640))
+  12 files failed: 4 of its own and 8 newly reached. Fixes for those, and for 5 more from the
+  full build, were pushed next. Look for later runs before relying on them.
+- For you to look over: the two definition edits in section 7 of `PORTING.md` on the port branch,
+  mainly the matrix norm in `ClassesAndDivisors.lean`.
+- No open questions.
 
 The "State" and "41 failing files" sections below are from before round 6. All 41 now build.
 
