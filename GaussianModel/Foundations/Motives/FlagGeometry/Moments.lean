@@ -101,13 +101,19 @@ theorem cost_diffMean_self (y : Flag α) : cost φ y y = 0 := by
 theorem cost_diffMean_map_le (s : f.IsSpec) (y z : Flag α) : cost φ (y.map f) (z.map f) ≤ cost φ y z :=
   h.cost_differenceMean_mono (fun _ _ => s.excess_le ..) fun _ _ => s.excess_le ..
 
+set_option trace.profiler true in
+set_option trace.profiler.threshold 5000 in
 theorem lowerSemicontinuous : LowerSemicontinuous fun p : Flag α × Flag α => cost φ p.1 p.2 := by
   have lim (p : Flag α × Flag α) (c : ℝ) : Tendsto (fun q : Flag α × Flag α => ENNReal.ofReal (excess q.1 q.2 c)) (𝓝 p) (𝓝 (ENNReal.ofReal (excess p.1 p.2 c))) :=
     (continuous_ofReal.comp (continuous_excess c)).tendsto p
-  have key (m : Measure ℝ) : LowerSemicontinuous fun p : Flag α × Flag α => ∫⁻ c, .ofReal (excess p.1 p.2 c) ∂m :=
-    lowerSemicontinuous_iff_le_liminf.2 fun p => le_trans
-      (lintegral_mono fun c => (lim p c).liminf_eq.ge)
-      (lintegral_liminf_le fun _ => (antitone_excess _ _).measurable.ennreal_ofReal)
+  have meas (q : Flag α × Flag α) : Measurable fun c => ENNReal.ofReal (excess q.1 q.2 c) := (antitone_excess _ _).measurable.ennreal_ofReal
+  have key (m : Measure ℝ) : LowerSemicontinuous fun p : Flag α × Flag α => ∫⁻ c, .ofReal (excess p.1 p.2 c) ∂m := by
+    refine lowerSemicontinuous_iff_le_liminf.2 fun p => ?_
+    have a : ∫⁻ c, ENNReal.ofReal (excess p.1 p.2 c) ∂m ≤ ∫⁻ c, liminf (fun q : Flag α × Flag α => ENNReal.ofReal (excess q.1 q.2 c)) (𝓝 p) ∂m :=
+      lintegral_mono fun c => (lim p c).liminf_eq.ge
+    have b : ∫⁻ c, liminf (fun q : Flag α × Flag α => ENNReal.ofReal (excess q.1 q.2 c)) (𝓝 p) ∂m ≤
+        liminf (fun q : Flag α × Flag α => ∫⁻ c, ENNReal.ofReal (excess q.1 q.2 c) ∂m) (𝓝 p) := lintegral_liminf_le meas
+    exact a.trans b
   have swap (m : Measure ℝ) : LowerSemicontinuous fun p : Flag α × Flag α => ∫⁻ c, .ofReal (excess p.2 p.1 c) ∂m := (key m).comp continuous_swap
   simp only [h.cost_meanDeviation_eq_lintegral_excess]; exact (key _).add (swap _)
 
