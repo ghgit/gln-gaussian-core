@@ -192,7 +192,9 @@ theorem unique [l.NeBot] (h' : Converges y l b) : a = b := tendsto_nhds_unique h
 include k
 
 protected theorem d2 : Tendsto (fun i => d2 (y i) (z i)) l (𝓝 (d2 a b)) := h.sq.dist k.sq
-protected theorem pair : Tendsto (fun i => pair (y i) (z i)) l (𝓝 (pair a b)) := (Sq.continuous_pair.tendsto ((⟨a⟩ : Sq α), (⟨b⟩ : Sq α))).comp (h.sq.prodMk_nhds k.sq)
+protected theorem pair : Tendsto (fun i => pair (y i) (z i)) l (𝓝 (pair a b)) := by
+  have t := (Sq.continuous_pair.tendsto ((⟨a⟩ : Sq α), (⟨b⟩ : Sq α))).comp (h.sq.prodMk_nhds k.sq)
+  exact t
 
 variable [CompleteSpace α]
 

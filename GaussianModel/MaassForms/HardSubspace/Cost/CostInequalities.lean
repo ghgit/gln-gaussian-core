@@ -190,8 +190,6 @@ theorem right (h : LinearExpansionBound v T q Q x M) {f : ∀ n, Arr (C n) ι (A
   · simp
   · exact fun _ u _ _ e => ⟨_, _, fun t => hw (u t), (congrArg Prod.snd e).le, rfl⟩
 
-set_option trace.profiler true in
-set_option trace.profiler.threshold 5000 in
 theorem add {a b : ℝ} (h : LinearExpansionBound v T q Q (fun n => x n + a) M) (h' : LinearExpansionBound v T q Q (fun n => x n + b) M₁) :
     LinearExpansionBound v T q Q (fun n => x n + log (exp a + exp b)) fun n => M n + M₁ n := by
   intro Ω S j hj
@@ -200,8 +198,8 @@ theorem add {a b : ℝ} (h : LinearExpansionBound v T q Q (fun n => x n + a) M) 
   have l0 := hj.over s
   have l1 : Linear (S.over s) fun p => p.2 := l0.of_le 1 (by simpa using hs)
   have l2 : Linear (S.over s) fun p => j p.1 - p.2 := l0.of_le 1 (by simp)
-  refine .sum s (Expands.shuffle (j := fun p => j p.1) (z := fun p => (x (S.n p.1) + log (exp a + exp b)) * j p.1)
-    (M := fun p => .of fun i k => ∑ P : {P : Finset (Fin (j p.1)) // P.card = p.2},
+  refine .sum s (Expands.shuffle (S := S.over s) (A := A) (A' := A') (j := fun p : Ω × ℕ => j p.1) (z := fun p : Ω × ℕ => (x (S.n p.1) + log (exp a + exp b)) * j p.1)
+    (M := fun p : Ω × ℕ => .of fun i k => ∑ P : {P : Finset (Fin (j p.1)) // P.card = p.2},
       (∏ t ∈ P.1, M (S.n p.1) (i.1 t, i.2 t) (k.1 t, k.2 t)) * ∏ t ∈ P.1ᶜ, M₁ (S.n p.1) (i.1 t, i.2 t) (k.1 t, k.2 t))
     (h _ _ l1) (h' _ _ l2) (hs.mono fun p hp => ?_)) (.of_le hj 1 (by simp [s])) fun ω _ _ => ?_
   · have c0 := Nat.choose_pos hp

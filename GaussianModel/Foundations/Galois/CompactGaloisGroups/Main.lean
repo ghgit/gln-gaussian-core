@@ -129,6 +129,6 @@ theorem every_group_occurs [CompactSpace G] [T2Space G] :
   have z := d _ _ m ((mp g).measurable m)
   rw [← shift _ _ m, ← y, ← e, h, dist_self, eq_comm, measureReal_eq_zero_iff] at z
   exact (o.inter (o'.preimage (continuous_mul_const g⁻¹))).measure_ne_zero μ ⟨g, a, by simpa⟩
-    (measure_mono_null (fun x i => Set.mem_symmDiff.2 (.inl ⟨i.1, Set.disjoint_right.1 dis i.2⟩)) z)
+    (measure_mono_null (fun x i => Set.mem_symmDiff.2 (.inl ⟨i.1, show x * g⁻¹ ∉ V from Set.disjoint_right.1 dis i.2⟩)) z)
 
 end GaussianFoundations.Galois

@@ -27,14 +27,14 @@ private theorem zero_of_roots {p : A[X]} (h : ∀ᶠ a : k in cofinite, p.eval (
     simp [mul_comm]
   by_cases z : p.coeff n = 0
   · simp [z]
-  · simpa [Polynomial.sum, coeff_monomial_apply, z] using congr(Polynomial.coeff $this n)
+  · simpa [Polynomial.sum, coeff_monomial_apply, z] using congrArg (fun q : k[X] => q.coeff n) this
 
 private theorem zero_of_roots₂ {P : A[X][X]} (h : ∀ s t : k, s * t ^ 3 - s ^ 3 * t ≠ 0 → P.evalEval (algebraMap k A s) (algebraMap k A t) = 0) : P = 0 := by
   refine Polynomial.ext fun n => zero_of_roots (k := k) ((eventually_cofinite_ne 0).mono fun s z => ?_)
   have : P.map (evalRingHom (algebraMap k A s)) = 0 := zero_of_roots (k := k) <| by
     filter_upwards [eventually_cofinite_ne 0, eventually_cofinite_ne s, eventually_cofinite_ne (-s)] with t a b c
     rw [map_evalRingHom_eval, h]; grind
-  simpa using congr(Polynomial.coeff $this n)
+  simpa using congrArg (fun q : A[X] => q.coeff n) this
 
 private theorem zero_on_cone (F : MvPolynomial (Fin 3) A) (h : ∀ z : Fin 3 → k, Cone z → z 0 ≠ 0 → F.eval (algebraMap k A ∘ z) = 0)
     {z : Fin 3 → A} (c : Cone z) : F.eval z = 0 := by

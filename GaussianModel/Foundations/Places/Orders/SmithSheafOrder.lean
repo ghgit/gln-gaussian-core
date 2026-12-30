@@ -119,7 +119,7 @@ scoped instance smith : Smith L where
     have i (μ : Measure ℝ≥0∞) [IsFiniteMeasure μ] : Integrable g μ := c.integrable_of_hasCompactSupport (.of_compactSpace _)
     simp only [law_eq, integral_add_measure (i _) (i _), integral_smul_nnreal_measure]
     have h : Continuous fun v => (rk (sat F)).toNNReal • ∫ e, g e ∂rand (Lim.of (tor F)) v := ((random _).continuous_integral c).const_smul _
-    have add (a : ℝ) := (continuous_add_left a).comp h
+    have add (a : ℝ) := (continuous_const_add a).comp h
     exact add _
   measurable_tail F := (dens_tail F).elim fun _ h => h.1.measurable
   corank_le_tail F v a := by simp [tail_eq, tails, mul_nonneg]

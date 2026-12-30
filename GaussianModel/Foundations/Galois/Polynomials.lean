@@ -110,8 +110,6 @@ variable [Complete Ω]
 theorem SubField.IsRoots.image {R : Set (Ω.Sub ι)} (σ : SitedFieldEmbedding Ω Ω') : K.IsRoots R → (K.image σ).IsRoots ((σ ·) '' R) :=
   fun ⟨p, A, c, r, h, e⟩ => ⟨⟨p.label.image σ.toEmb, p.full⟩, fun t => σ (A t), σ.continuous.comp c, by simpa, h.image σ, e ▸ range_comp _ A⟩
 
-set_option trace.profiler true in
-set_option trace.profiler.threshold 5000 in
 theorem root_of_root (pack : (⊤ : SubField L).HasPackings) (σ : SitedFieldEmbedding L Ω) (τ : SitedFieldEmbedding L Ω') {P B : L.Sub ι} {p : FullSupportLabelSampler Ω} {q : FullSupportLabelSampler Ω'} {A A'}
     (h : p.label.HasIntegral A (σ P)) (h' : q.label.HasIntegral A' (τ P)) (n : S.Countable) (o : p.label.In (On S)) (o' : q.label.In (On S))
     (a : ∀ t, On Sᶜ (A t)) (a' : ∀ t, On Sᶜ (A' t)) (c : Continuous A) (c' : Continuous A') (r : ∀ t, rk (A' t) = rk B) :

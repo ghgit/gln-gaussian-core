@@ -109,7 +109,7 @@ theorem descent (h : Away L.r 𝔞) (inv : ∀ g : Gal(K/F), g • frac 𝔞 = f
   refine add_mem (mul_mem_left _ _ (mem_map_of_mem _ (by simpa using 𝔞.absNorm_mem)))
     (mul_mem_left _ _ (_root_.sum_mem fun g _ => mul_mem_left _ _ ?_))
   have fixed (j : Gal(K/F)) : j • ∑ k : Gal(K/F), k • (θ * g • x) = ∑ k : Gal(K/F), k • (θ * g • x) :=
-    Finset.smul_sum.trans (Fintype.sum_equiv (.mulLeft j) _ _ fun _ => smul_smul ..)
+    (map_sum (MulSemiringAction.toRingHom Gal(K/F) (𝓞 K) j) _ _).trans (Fintype.sum_equiv (.mulLeft j) _ _ fun _ => smul_smul ..)
   obtain ⟨t, e⟩ := Algebra.IsInvariant.isInvariant (A := 𝓞 F) (∑ k : Gal(K/F), k • (θ * g • x)) fixed
   exact e ▸ mem_map_of_mem _ (mem_comap.2 (e ▸ _root_.sum_mem fun k _ => mem k (mul_mem_left _ _ (mem g m))))
 
