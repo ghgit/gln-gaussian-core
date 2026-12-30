@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.ThetaDivisor.LargeWidths
 import GaussianModel.Foundations.Zeros.ThetaDivisor.LeadingTerm
 
@@ -115,7 +116,8 @@ theorem det_nonneg {f : Test Z} {k : ℕ} (p : 0 ≤ f) (one : k * μ f = 1) : 0
   · have n : i ∉ S := by clear * - a hS hJ; grind
     have e : (range k ∪ J).erase i ∩ S = S := by clear * - n hS; grind
     have e' : j ∈ S ∧ k ≤ j ↔ j ∈ S := and_iff_left_of_imp fun h => hJ j (hS h)
-    simp [a, n, apply_ite ν, e, e', apply_ite Unitization.inr, apply_ite (star : U Z → U Z)]
+    have e₂ : (range k ∪ J) ∩ S = S := by clear * - hS; grind
+    simp [a, n, apply_ite ν, apply_ite μ, e, e₂, e', apply_ite Unitization.inr, apply_ite (star : U Z → U Z)]
   · have e : {j ∈ (range k ∪ J).erase i | j < k} = range k := by clear * - a; grind
     by_cases n : i ∈ S <;> simp [a, n, apply_ite μ, ← sum_filter, e, one, apply_ite Unitization.inr]
 

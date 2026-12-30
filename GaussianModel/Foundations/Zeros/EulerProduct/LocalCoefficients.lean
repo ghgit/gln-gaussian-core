@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.EulerProduct.ExplicitFormula
 import GaussianModel.Foundations.Zeros.RiemannZeta.PrimeCounting
 
@@ -88,7 +89,7 @@ theorem exists_obeys [Riemann] (h : 𝓔.Crosses κ) (G : S.Gives 𝓔) (int : S
   rw [← full, Measure.restrict_eq_self _ right, Measure.map_apply Z.measurable_pos (.singleton _)] at slice
   have ms : MeasurableSet {z | Z.pos z = j * Real.log p ∧ σ.char z = σ.char (θ p ^ j)} :=
     ((isClosed_eq Z.continuous_pos continuous_const).and (isClosed_eq σ.continuous_char continuous_const)).measurableSet
-  have ae := ae_eq_of_subset_of_measure_ge (μ := κ) (t := Z.pos ⁻¹' {j * Real.log p}) (fun _ m => m.1)
+  have ae := ae_eq_of_subset_of_measure_ge (μ := κ) (s := {z | Z.pos z = j * Real.log p ∧ σ.char z = σ.char (θ p ^ j)}) (t := Z.pos ⁻¹' {j * Real.log p}) (fun _ m => m.1)
     (slice.le.trans ((big j j₀).trans (measure_mono fun z m => by
       obtain ⟨g, rfl⟩ := isConj_iff.1 m
       exact ⟨by simp [pos], by rw [σ.char_comm]; simp⟩))) ms.nullMeasurableSet (by simp [slice])

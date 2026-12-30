@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Galois.Main
 
 noncomputable section
@@ -52,11 +53,12 @@ theorem measurable_limit (h : ∀ n, Measurable[events W S] (F n)) (k : Measurab
   classical
   let A := {ω | Tendsto (F · ω) atTop (𝓝 (f ω))}
   have a : MeasurableSet[events W S] A :=
-    events_congr .univ (measurableSet_tendsto_fun (fun n => (h n).mono events_le le_rfl) k) (t.mono fun _ x => (eq_true x).symm)
+    events_congr .univ (measurableSet_tendsto_fun (fun n => (h n).mono events_le le_rfl) k) (t.mono fun _ x => iff_of_true trivial x)
   have g : Measurable[events W S] (A.piecewise f (F 0)) :=
     @measurable_of_tendsto_metrizable T U (events W S) _ _ _ _ (fun n => A.piecewise (F n) (F 0)) _ (fun n => .piecewise a (h n) (h 0))
       (tendsto_pi_nhds.2 fun ω => by by_cases x : ω ∈ A <;> simp [x]; exact x)
-  exact fun V v => events_congr (g v) (k v) (t.mono fun ω (x : ω ∈ A) => congrArg (· ∈ V) (piecewise_eq_of_mem _ _ _ x))
+  exact fun V v => events_congr (g v) (k v) (t.mono fun ω (x : ω ∈ A) => by
+    simp only [mem_preimage, piecewise_eq_of_mem _ _ _ x])
 
 theorem measurable_limit_disjoint {R : ℕ → Set Site} (d : Pairwise fun a b => Disjoint (R a) (R b)) (h : ∀ n, Measurable[events W (S ∪ R n)] (F n))
     (k : Measurable f) (t : ∀ᵐ ω ∂W.law, Tendsto (F · ω) atTop (𝓝 (f ω))) : Measurable[events W S] f := by

@@ -190,7 +190,7 @@ theorem exists_finTest_near (lie : Z.Lie) (c : Continuous f) (k : HasCompactSupp
   have := decay_pos z
   by_cases n : z ∈ Z.pos ⁻¹' Metric.ball 0 (r + 1)
   · grw [abs_of_nonneg (sub_nonneg.2 (l z).1), (l z).2, add_sub_cancel_left, div_le_iff₀' (by positivity), mul_left_comm,
-      ← Slowly.decay.near (y := 1) (by simpa using (mem_ball_zero_iff.1 n).le)]
+      ← Slowly.decay.near (y := 1) (by simpa using (mem_ball_zero_iff.1 (show Z.pos z ∈ Metric.ball (0 : ℝ) (r + 1) from n)).le)]
     simp
   · rw [image_eq_zero_of_notMem_tsupport (mt (@s z) n), image_eq_zero_of_notMem_tsupport (mt (@sub z) n), sub_self, abs_zero]; positivity
 

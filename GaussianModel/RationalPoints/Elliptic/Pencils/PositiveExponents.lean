@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Elliptic.Pencils.DualForms
 import GaussianModel.RationalPoints.Elliptic.Pencils.ExactComplexes
 
@@ -46,7 +47,9 @@ theorem Exact.onto {F : Mod X D} (x : F.Exact) {c : ι → X → k} (h : ∀ i, 
   classical
   have e p : (of fun (_ : Unit) i => c i p).mulVecLin.range = ⊤ := let ⟨i, n⟩ := ne p
     top_unique fun v _ => ⟨Pi.single i (v () / c i p), by ext; simp; field_simp⟩
-  obtain ⟨u, hu, z⟩ := x.lift (A := fun p => of fun (_ : Unit) i => c i p) ⟨fun _ => h, fun p q => by unfold Matrix.rank; rw [e, e]⟩
+  obtain ⟨u, hu, z⟩ := x.lift (A := fun p => of fun (_ : Unit) i => c i p) ⟨fun _ => h, fun p q => by
+      show (of fun (_ : Unit) i => c i p).rank = (of fun (_ : Unit) i => c i q).rank
+      rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin, e, e]⟩
     (Deg.scalar (g := 1) (.const 1)) (by simp [e]) (d := d) (v := fun _ => v) (by simpa)
   rw [matrixAction_scalar] at z
   exact ⟨u, F.mem_pi_N_iff.1 hu, by simpa [matrixAction_apply] using z⟩

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Galois.Main
 
 noncomputable section
@@ -39,7 +40,7 @@ theorem ae_mem (p : K.HasPackings) (cl : IsClosure K K) {u : Label Ω T} {A : T 
     refine ((Measure.mem_support_iff_forall _).1 Y.2.2 U (op.mem_nhds y)).ne' ?_
     rw [Label.law_map, Measure.map_apply mf (measurable_subtype_coe op.measurableSet)] at z
     rw [Measure.map_apply mA op.measurableSet, ← z]
-    exact measure_congr (mR.mono fun t m => show (A t ∈ U) = ((f t).1 ∈ U) by simp [f, m])⟩
+    exact measure_congr (mR.mono fun t m => show A t ∈ U ↔ (f t).1 ∈ U by simp [f, m])⟩
   have i := Label.hasIntegral_of_continuous (u := u.map f mf) (A := fun Y : R => Y.1) continuous_subtype_val o.map fun Y => (a _ Y.2.1).1
   have e := h.dist_eq (i.of_map fun Y V => (On.indep_compl (o V) (a _ Y.2.1).1).symm)
   rw [integral_eq_zero_of_ae (mR.mono fun t m => by simp [f, m]), dist_eq_zero] at e

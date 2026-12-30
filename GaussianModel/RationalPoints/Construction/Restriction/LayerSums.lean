@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.TestFunctions.BumpFunctions
 import GaussianModel.RationalPoints.TestFunctions.Energy
 import Mathlib.MeasureTheory.Integral.Bochner.VitaliCaratheodory
@@ -31,7 +32,9 @@ theorem exists_partition_compact (lie : Z.Lie) (h : Smooth ψ) (k : HasCompactSu
     (n : ∀ z, U z ∈ 𝓝 z) (p : 0 < ε) : ∃ (s : Finset Z) (F : Z → Z → ℝ), ∑ z ∈ s, F z = ψ ∧
       (∀ z, Smooth (F z) ∧ HasCompactSupport (F z) ∧ tsupport (F z) ⊆ U z) ∧ ∑ z ∈ s, mass (F z) * g z ≤ (∫ z, ψ z * g z) + ε := by
   let f (z) : NNReal := .mk (ψ z) (h.nonneg z)
-  have mf : Measurable f := (h.continuous.subtype_mk _).measurable
+  have mf : Measurable f := by
+    have ef : f = fun z => (ψ z).toNNReal := funext fun z => (Real.toNNReal_of_nonneg (h.nonneg z)).symm
+    rw [ef]; exact h.continuous.measurable.real_toNNReal
   let μ : Measure Z := volume.withDensity fun z => f z
   have e (u : Z → ℝ) : Integrable u μ ↔ Integrable fun z => ψ z * u z := integrable_withDensity_iff_integrable_smul mf
   have e' (u : Z → ℝ) : ∫ z, u z ∂μ = ∫ z, ψ z * u z := integral_withDensity_eq_integral_smul mf u

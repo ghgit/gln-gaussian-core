@@ -172,7 +172,7 @@ theorem ht_tr_le (e : c.Expr Y) (u : Z) : ht (c.tr u Y) ≤ Z.exp u * ht Y := by
   · refine mul_le_mul_of_nonneg_left (sub_le_sub_left ?_ _) hρ.le
     refine measureReal_mono fun y (m : _ ≤ y) => (le_abs' (a := d) (b := y / (j + 1) + h')).2 (.inr ?_)
     rw [← sub_le_iff_le_add, le_div_iff₀ n0]; linarith
-  · refine measureReal_mono fun y (m : y < _) => (le_abs' (a := d) (b := y / (j + 1) + h)).2 (.inl ?_)
+  · refine measureReal_mono fun y (m : y < 1 - (k : ℝ)) => (le_abs' (a := d) (b := y / (j + 1) + h)).2 (.inl ?_)
     rw [← le_sub_iff_add_le, div_le_iff₀ n0]; linarith
 
 theorem ht_tr (e : c.Expr Y) (u : Z) : ht (c.tr u Y) = Z.exp u * ht Y := (ht_tr_le c e u).antisymm <| by

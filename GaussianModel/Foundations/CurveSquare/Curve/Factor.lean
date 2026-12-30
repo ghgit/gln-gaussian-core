@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.CurveSquare.Curve.Values
 import GaussianModel.Foundations.CurveSquare.Factor
 import GaussianModel.Foundations.Graphs.Boxes.BoxSymmetries
@@ -165,7 +166,7 @@ instance : c.square.Sharp := by
   have e : (∫ σ, Z.exp σ * ∫ ϑ, c.square.box (ψ σ) (α₁ (σ * ϑ)) ((Z.exp σ)⁻¹ * α₂ ϑ)) = boxIntegral (GraphBoxes.ℓ c) ψ α₂ α₁ := by
     have mp := measurePreserving_mul_prod (volume : Measure Z) volume
     have m₁ : AEStronglyMeasurable fun p : Z × Z => α₁ (p.1 * p.2) := q₁.2.1.comp_fst.comp_measurePreserving mp
-    have m₂ : AEStronglyMeasurable fun p : Z × Z => (Z.exp p.1)⁻¹ * α₂ p.2 := (Measurable.aestronglyMeasurable (by fun_prop)).mul q₂.2.1.comp_snd
+    have m₂ : AEStronglyMeasurable fun p : Z × Z => (Z.exp p.1)⁻¹ * α₂ p.2 := ((Z.continuous_exp.measurable.comp measurable_fst).inv).aestronglyMeasurable.mul q₂.2.1.comp_snd
     refine .trans ?_ (integral_prod _ ((mp.integrable_comp_of_integrable (q₁.2.mul_prod q₂.2)).mono' ?_ (.of_forall fun p => ?_))).symm
     · simp only [integral_const_mul, c.square.isEven.symm _ (α₁ _)]; rfl
     · exact (Continuous.aestronglyMeasurable (by fun_prop)).mul

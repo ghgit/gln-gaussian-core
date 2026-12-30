@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Places.Orders.GridRule
 import GaussianModel.Foundations.Places.Orders.WordsAndQuantiles
 
@@ -177,7 +178,7 @@ theorem tail_le (v : L.Place) (a) : tail F v a ≤ ((Measure.pi fun k => law (I 
   have := c.to_subtype
   let E (B : Finset D) := {e | ∃ r, (∀ k, r k ∈ B.image (·.1)) ∧ e ≤ r ∧ φ r ≤ .ofReal b}
   have w : Monotone E := fun _ _ l _ => Exists.imp fun _ => And.imp_left fun m k => Finset.image_subset_image l (m k)
-  refine (measure_mono fun e (p : ¬ENNReal.ofReal a < φ e) => ?_).trans (w.measure_iUnion.trans_le (iSup_le fun B =>
+  refine le_trans (measure_mono fun e (p : ¬ENNReal.ofReal a < φ e) => ?_) (w.measure_iUnion.trans_le (iSup_le fun B =>
     (ENNReal.le_ofReal_iff_toReal_le (by simp) (by simp)).2 (h.grid_le l d _ v b)))
   have z : e ∈ closure (univ.pi fun k => Ici (e k) ∩ D) := mem_closure_pi.2 fun k _ => (eq_top_or_lt_top (e k)).elim
     (fun h => subset_closure ⟨self_mem_Ici, y _ (h ▸ isTop_top)⟩) fun h => closure_mono (inter_subset_inter_left _ Ioi_subset_Ici_self)

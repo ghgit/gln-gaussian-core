@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.MaassForms.HardSubspace.Scales.Defs
 import GaussianModel.MaassForms.HardSubspace.Scales.BlockSwaps
 import GaussianModel.MaassForms.HardSubspace.Scales.SeparatingSubspace
@@ -17,7 +18,7 @@ theorem Long.tail_le {g} {y : SubspaceFlag₂ L (Bits (2 ^ J))} (h : Long c g y)
   have a : 2 ^ Nat.clog 2 k ≤ 2 * k + 1 := by
     rcases le_or_gt k 1 with e | e
     · simp [Nat.clog_of_right_le_one e]
-    have := Nat.pow_pred_clog_lt_self one_lt_two e
+    have := Nat.pow_pred_clog_lt_self 2 e
     rw [← Nat.succ_pred_eq_of_pos (Nat.clog_pos one_lt_two e), Nat.pow_succ]; omega
   have b : √2 ^ Nat.clog 2 k ≤ 2 * (1 + √k) := le_of_sq_le_sq (by rify at a; rw [sq_root]; nlinarith [Real.sq_sqrt k.cast_nonneg, Real.sqrt_nonneg k]) (by positivity)
   refine tail_zero_le (by positivity) ((disp_le_two_mul_of_subset y (T := block 0 (2 ^ Nat.clog 2 k)) ?_).trans (by linarith [h.upper (Nat.clog_le_of_le_pow o)]))

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Elliptic.Pencils.DualForms
 import GaussianModel.RationalPoints.Elliptic.Pencils.ExactComplexes
 
@@ -64,7 +65,7 @@ theorem exists_point (x : F.Exact) (s : F.Extends) (z : F.Z = null V) : ∃ P, F
     by_cases b : Subbundle E
     · obtain ⟨N, n, U, hU, e⟩ := b.exists_steady.exists
       exact ⟨F.image _ U, by simp [b], fun _ hA e' => le_antisymm
-        (image_le x z ⟨hA, fun p q => by unfold Matrix.rank; rw [e', e', b.rank_eq]⟩ hU.deg (by simp [e, e'])) (image_le x z hU hA (by simp [e, e']))⟩
+        (image_le x z ⟨hA, fun p q => by rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin, e', e', b.rank_eq]⟩ hU.deg (by simp [e, e'])) (image_le x z hU hA (by simp [e, e']))⟩
     · exact ⟨⊥, by simp [b]⟩
   choose S junk h using h
   have top (ι : Type) [Finite ι] (x : ι → V) : x ∈ S ι (fun _ => ⊤) ↔ ∀ i, ∃ φ ∈ F.N 0, φ 1 = x i := by
@@ -84,7 +85,7 @@ theorem exists_point (x : F.Exact) (s : F.Extends) (z : F.Z = null V) : ∃ P, F
     obtain ⟨φ, hφ, rfl⟩ := m
     obtain ⟨ψ, hψ, q⟩ := m'
     have r p : ((f * A p).fromCols (A' p)).rank + finrank k (G p) = finrank k (E p) + finrank k (E' p) := by
-      rw [← finrank_map_sup (actₗ k f), show G p = E p ⊓ (E' p).comap (actₗ k f) from SetLike.ext (l p)]; unfold Matrix.rank
+      rw [← finrank_map_sup (actₗ k f), show G p = E p ⊓ (E' p).comap (actₗ k f) from SetLike.ext (l p), ← Matrix.finrank_range_mulVecLin]
       rw [show ((f * A p).fromCols (A' p)).mulVecLin.range = (E p).map (actₗ k f) ⊔ E' p by
         rw [← e, ← e', ← range_mul]; simp only [range_mulVecLin, Sum.range_eq, Submodule.span_union]; rfl]
     have hB : Steady (fun p => (f * A p).fromCols (A' p)) (uniform X N) :=

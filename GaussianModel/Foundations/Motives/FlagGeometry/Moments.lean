@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Motives.FlagGeometry.Basic
 import GaussianModel.Foundations.Motives.FlagGeometry.YoungConvexFunctions
 
@@ -101,15 +102,20 @@ theorem cost_diffMean_map_le (s : f.IsSpec) (y z : Flag α) : cost φ (y.map f) 
   h.cost_differenceMean_mono (fun _ _ => s.excess_le ..) fun _ _ => s.excess_le ..
 
 theorem lowerSemicontinuous : LowerSemicontinuous fun p : Flag α × Flag α => cost φ p.1 p.2 := by
+  have lim (p : Flag α × Flag α) (c : ℝ) : Tendsto (fun q : Flag α × Flag α => ENNReal.ofReal (excess q.1 q.2 c)) (𝓝 p) (𝓝 (ENNReal.ofReal (excess p.1 p.2 c))) :=
+    (continuous_ofReal.comp (continuous_excess c)).tendsto p
   have key (m : Measure ℝ) : LowerSemicontinuous fun p : Flag α × Flag α => ∫⁻ c, .ofReal (excess p.1 p.2 c) ∂m :=
     lowerSemicontinuous_iff_le_liminf.2 fun p => le_trans
-      (lintegral_mono fun c => ((continuous_ofReal.comp (continuous_excess c)).tendsto p).liminf_eq.ge)
+      (lintegral_mono fun c => (lim p c).liminf_eq.ge)
       (lintegral_liminf_le fun _ => (antitone_excess _ _).measurable.ennreal_ofReal)
-  simp only [h.cost_meanDeviation_eq_lintegral_excess]; exact (key _).add ((key _).comp continuous_swap)
+  have swap (m : Measure ℝ) : LowerSemicontinuous fun p : Flag α × Flag α => ∫⁻ c, .ofReal (excess p.2 p.1 c) ∂m := (key m).comp continuous_swap
+  simp only [h.cost_meanDeviation_eq_lintegral_excess]; exact (key _).add (swap _)
 
 theorem cost_diffMean_le_of_tendsto {ι : Type*} {l : Filter ι} [l.NeBot] {y z : ι → Flag α} {a b : Flag α} {C} (hy : Tendsto y l (𝓝 a))
-    (hz : Tendsto z l (𝓝 b)) (e : ∀ᶠ i in l, cost φ (y i) (z i) ≤ C) : cost φ a b ≤ C :=
-  (h.lowerSemicontinuous.isClosed_preimage C).mem_of_tendsto (hy.prodMk_nhds hz) e
+    (hz : Tendsto z l (𝓝 b)) (e : ∀ᶠ i in l, cost φ (y i) (z i) ≤ C) : cost φ a b ≤ C := by
+  have t : Tendsto (fun i => (y i, z i)) l (𝓝 (a, b)) := hy.prodMk_nhds hz
+  have m : (a, b) ∈ (fun p : Flag α × Flag α => cost φ p.1 p.2) ⁻¹' Iic C := (h.lowerSemicontinuous.isClosed_preimage C).mem_of_tendsto t e
+  exact m
 
 variable [CompleteSpace α]
 

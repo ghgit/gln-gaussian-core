@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Nullstellensatz.RoughLabels.AdditiveFamilies
 
 noncomputable section
@@ -102,7 +103,9 @@ theorem within_map {A : Type*} [MeasurableSpace A] (w : Label L A) {f f' : A →
     have a := c.measurableSet; have b := (isClosed_cthickening (δ := ε) (E := V)).measurableSet
     rw [w.map_apply a, w.map_apply b, excess_eq_rank_sub_rank_inf₂, ← w.inter (m a) (m' b), w.rk_eq (m a), w.rk_eq ((m a).inter (m' b)),
       ← measureReal_inter_add_diff (m' b), add_sub_cancel_left]
-    exact (measureReal_mono fun x k => lt_of_not_ge fun l => k.2 (mem_cthickening_of_dist_le _ _ _ _ k.1 (dist_comm (f x) _ ▸ l))).trans h
+    have sub : (f ⁻¹' V) \ (f' ⁻¹' cthickening ε V) ⊆ {x | ε < dist (f x) (f' x)} := fun x k =>
+      lt_of_not_ge fun l => k.2 (mem_cthickening_of_dist_le _ _ _ _ k.1 (dist_comm (f x) _ ▸ l))
+    exact (measureReal_mono sub).trans h
   ⟨k m m' h, k m' m (by simpa only [dist_comm] using h)⟩
 
 theorem within_round (u : Label L T) {f : T → T} (m : Measurable f) (h : ∀ t, dist (f t) t ≤ ε) : Within ε (u.map f m) u := by

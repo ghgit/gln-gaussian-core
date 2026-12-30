@@ -48,8 +48,6 @@ theorem Settled.adj (s : Settled y) (h : IsProfile ψ) (p' : IsProfile φ') (p :
 
 variable (c)
 
-set_option trace.profiler true in
-set_option trace.profiler.threshold 5000 in
 theorem exists_boxes : Nonempty (GraphBoxes c) := by
   obtain ⟨y, s, C, hC, T⟩ := ((eventually_generic_settled c).and (thin c)).exists
   have R := s.rules
@@ -58,7 +56,7 @@ theorem exists_boxes : Nonempty (GraphBoxes c) := by
   have z (x : ℝ) := le_max_right x 0
   exact ⟨{
     ℓ := ell y.Λ, isEven := F, continuous := F.continuous, symm := F.symm, zero := F.zero
-    nonneg m a b := F.clamp m a b ▸ F.nonneg (z _) (z _) (z _)
+    nonneg m a b := (F.nonneg (z m) (z a) (z b)).trans_eq (F.clamp m a b).symm
     mono {m a b m' a' b'} l l' l'' := by
       rw [F.clamp, F.clamp m' a']
       exact (F.anti (z m') (z _) (z _) (by gcongr)).trans (F.mono (z _) (z _) (z _) (by gcongr) (by gcongr))

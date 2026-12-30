@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.CostComplexityMeasures.ComplexityCalculus.ProductFormula
 import GaussianModel.MaassForms.HardSubspace.Cost.CostInequalities
 
@@ -30,7 +31,7 @@ theorem ex_product {A R : Type} [Fintype A] [Fintype R] {k : ℕ} {M : Matrix R 
       simp only [pair, Matrix.map_apply, hS p, AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply,
         Finset.mul_sum, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
       simp only [Finset.sum_comm (t := (.univ : Finset (I p)))]
-      simp
+      simp [eq_comm (a := e)]
     rw [this]
     refine (HasLogSizeLe.sum (r := κ * H + (x p - X) + κ * c) (fun i _ => ?_) hκ (hI p)).mono (by linarith)
     split_ifs with he
