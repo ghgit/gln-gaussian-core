@@ -244,3 +244,11 @@ files tried for the first time, 36 failed (11%), down from 21%.
 just before the last file was fixed
 ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52748654411)): 1,520 of 2,016
 modules build (77% of the lines), 26 new files fail besides that one, 469 are blocked.
+
+**Round 8 (26 files): 25 fixed, one left**
+([test](https://github.com/ghgit/gln-gaussian-core/actions/runs/52751485591)).
+`RationalPoints/Isotropic/SymmetryBreaking.lean` still times out. A full build of round 7,
+without round 8 ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52751168900),
+build step 340 s): 1,522 of 2,016 modules build (77% of the lines), 27 files fail (the 26 of
+round 8 and `Foundations/Motives/FlagGeometry/Height.lean`), 467 are blocked. There has been no
+full build with round 8 in it. Paused here.

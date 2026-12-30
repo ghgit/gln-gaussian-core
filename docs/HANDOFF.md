@@ -1,31 +1,46 @@
 # Handoff: where things stand
 
-Written 2026-12-29. Read `CLAUDE.md` first, then this. History is in `EXTRACTION_LOG.md`;
+Updated 2026-12-30. Read `CLAUDE.md` first, then this. History is in `EXTRACTION_LOG.md`;
 each port edit is explained in `PORTING.md` on the port branch.
 
-## Latest (2026-12-30)
+## Resume here
 
-- Rounds 6 and 7 are done. The last full build
-  ([run 52748654411](https://github.com/ghgit/gln-gaussian-core/actions/runs/52748654411)) had
-  1,520 of 2,016 modules building (77% of lines).
-- Round 8 (26 files) is pushed as `05fb277` and being tested. Three theorems in it have
-  temporary `trace.profiler` lines, which must be removed: `git grep trace.profiler`.
-- For you to look over: the two definition edits in section 7 of `PORTING.md` on the port branch,
-  mainly the matrix norm in `ClassesAndDivisors.lean`.
-- No open questions.
+Paused 2026-12-30 at the user's request, partway through round 8. Nothing is running and
+everything is pushed.
 
-The "State" and "41 failing files" sections below are from before round 6. All 41 now build.
+1. **Fix two files.** Both fixes are suggestions, not tested.
+   - `RationalPoints/Isotropic/SymmetryBreaking.lean`, theorem `exists_windows`: times out. The
+     profile puts 58 of 61 seconds in one step near the end,
+     `refine (setIntegral_map (f := fun x => star x.1 ⬝ᵥ x.2) ...).symm.trans ?_`. Lean unfolds
+     the integral while matching it to the goal. State that equation in full with `have`, then
+     use it.
+   - `Foundations/Motives/FlagGeometry/Height.lean`, line 67: `convert` goes into the set. Use
+     `convert ... using 1`, as in the table below.
+2. **Remove the temporary profiling.** Two `set_option trace.profiler` lines sit above each of
+   three theorems: `exchangeable_gibbs` in `Nullstellensatz/MeanField/GibbsState.lean`,
+   `predicts_diag` in `Construction/Poincare/DiagonalSlopes.lean`, and `exists_windows` in
+   `SymmetryBreaking.lean`. Find them with `git grep "trace.profiler true" -- GaussianModel`.
+3. Test those four files, then run a full build. It will be the first with round 8 in it, so
+   expect a new list of failures.
+4. Finish section 9 of `PORTING.md`, and log the totals in `EXTRACTION_LOG.md`.
+
+For the user to look over: the two definition edits in section 7 of `PORTING.md` on the port
+branch, mainly the matrix norm in `ClassesAndDivisors.lean`. There are no open questions.
 
 ## State
 
 | Branch | State |
 |---|---|
 | `main` (Lean 4.34.1) | Done and checked: full build, axiom audit, `leanchecker`, `nanoda`, and the comparator for the Riemann hypothesis theorem. Tag `extracted-9924a35`. |
-| `lean-v4.37.1` | Port in progress: 924 of 2,016 modules build (49% of lines), 41 files fail, 1,051 are blocked. Everything is pushed. |
+| `lean-v4.37.1` | Port in progress: 1,522 of 2,016 modules build (77% of lines) without round 8. Rounds 1 to 7 are done. In round 8, 25 of 26 files pass their test. |
 | `lean-v4.36.0` | Paused until 4.37.1 is finished. |
 
-Last full port build: [run 52637487453](https://github.com/ghgit/gln-gaussian-core/actions/runs/52637487453),
-at commit `52d1a96` (later commits only change notes). Nothing is running.
+Last full port build: [run 52751168900](https://github.com/ghgit/gln-gaussian-core/actions/runs/52751168900),
+at commit `5bb48fa`, before round 8: 27 files failed and 467 were blocked. Of the 27, 26 are the
+round 8 files and one is `Height.lean`.
+
+Round 8 test: [run 52751485591](https://github.com/ghgit/gln-gaussian-core/actions/runs/52751485591),
+at commit `05fb277`.
 
 ## What the user has decided
 
@@ -35,8 +50,8 @@ at commit `52d1a96` (later commits only change notes). Nothing is running.
 - Stop and ask if a definition or theorem would change meaning, or a proof needs new
   mathematics rather than a repair.
 - An earlier condition was to stop if the failure rate climbed. It rose from 13% to 21% in the
-  last layer, which was reported with a recommendation to drop that condition. The user then
-  said to write these notes and keep going.
+  third layer, which was reported with a recommendation to drop that condition. The user then
+  said to write these notes and keep going. It has since fallen.
 - The repo stays public. Builds run in Actions, because the local machine can't build the core.
 
 ## The working loop
@@ -78,35 +93,12 @@ about 4 minutes of setup.
 | Timeout blamed on a whole theorem | Put `set_option trace.profiler true in` and `set_option trace.profiler.threshold 5000 in` above it for one run, and remove them afterwards |
 | `expected forbidden token` near `given` | `(given ...)` in parentheses |
 | `ambiguous term` | Write the full name |
+| `unfold Matrix.rank`, or a rank where a `finrank` is expected | `Matrix.finrank_range_mulVecLin`, in either direction |
+| `Unknown constant Membership.mem.inl` | Write `Or.inl`, `Set.mem_union_right` or similar |
+| An `f.symm` or other equivalence where `→ₜ*` is expected | `.toContinuousMonoidHom` |
 
-## The 41 failing files
-
-These are suggestions from reading the errors, not tested fixes. `F` is
-`GaussianModel/Foundations`, `M` is `GaussianModel/MaassForms`, `R` is
-`GaussianModel/RationalPoints`.
-
-**Check with care: this one defines instances.** `R/TestFunctions/ClassesAndDivisors` builds a
-norm structure on matrices from `SeminormedAddGroup.toContinuousENorm`, which no longer exists.
-The errors show Lean now finds it through `SeminormedAddGroup.toESeminormedAddMonoid`. The
-replacement must agree with that path and with the matrix topology; most of the file's other
-errors follow from the mismatch. If it can't be shown to be the same structure, ask.
-
-| Group | Files |
-|---|---|
-| Name the set or predicate | `F/Zeros/Margin/PositiveTrace` (`support`), `F/CodesAndCurves/Symmetry/Liouville`, `F/Integers/Interpolation/CrossingRuleLimit`, `F/Integers/ExtensionPlaces`, `F/Zeros/ExplicitFormula/Strips`, `F/Curve/GenericPointExistence`, `F/Theta/CountLimit`, `F/Galois/CompactGaloisGroups/Main`, `R/TestFunctions/BumpFunctions`, `R/Construction/Instability/CoolingProperties` |
-| `using 1`, or drop `propext` | `R/Construction/Instability/Basic`, `F/Integers/ExtensionPlaces` (line 102), `M/HardSubspace/Charges/GradingAlongMesh` (line 39) |
-| Matrix lemma names | `M/HardSubspace/NeutralFlag/LocalModules`, `F/Cube/Centre/ConstantLengths`, `R/Elliptic/Algebra/LocalSplitting` |
-| `eventuallySubset` | `F/Zeros/RiemannZeta/FiniteLoss`, `R/Construction/Reading/SplitFlagLabel`, `M/RichFields/Stack` |
-| Ambiguous or renamed | `F/Zeros/RiemannZeta/NarrowProfileEnergy` (`LFun.up`), `R/Scalars/GaloisCocycle` (`Lin.Map.mul_apply`), `R/Elliptic/CommutingPairs/CoordinateSubstitution` (`Polynomial.coeff`), `F/Hecke/LFunctions/Continuation` (cases are now `zero` and `succ`), `F/Assembly/GatesAndCharges` (`mapDomain_congr` takes an extra `rfl` first) |
-| `given` | `F/CodesAndCurves/Divisors/Defs` (a definition file; parentheses only) |
-| Index order in an `if` | `F/CostComplexityMeasures/ComplexityCalculus/GatesAndShifts` (`eq_comm`) |
-| Real arithmetic unfolded; state terms in full | `F/Places/Orders/SmithSheafOrder`, `M/HardSubspace/Scales/FlagDifferenceLaw`, `F/Integers/GaloisExtensions/Lemmas`, `F/Integers/Covers`, `F/Zeros/ThetaDivisor/LayerDescent`, `F/Zeros/EulerProduct/Chebotarev` |
-| Same fix as `Cube/InfinitelyManySites/FiniteStage` | `M/AdicConstants/OneNumberField/FiniteStage` |
-| Type to supply, or scope to open | `F/ArtinReciprocity/FirstInequality`, `F/LargeExtensions/Roots/DirectImage` (`Pointwise`) |
-| Timeouts | `M/HardSubspace/Cost/CostInequalities`, `R/Construction/FlatSheaf/WeightedChains/Piece`, `F/Galois/Polynomials`, `R/Construction/GradedFibre/Gap/Basic`, `F/Motives/FlagGeometry/Basic`, `M/HardSubspace/Volume/Main` (`grind`) |
-
-Several files have a second error of another kind. Expect about 140 to 220 more files after
-these. That is an estimate from the failure rates so far.
+To save a round, run the file test and a full build at the same time: the full build reaches
+new files while the test checks the fixes.
 
 ## After the port builds
 
