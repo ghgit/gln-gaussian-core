@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.HarmonicAnalysis.TestFunctions
 import GaussianModel.Foundations.Zeros.ThetaDivisor.Defs
 
@@ -126,14 +127,17 @@ theorem isTrace : IsTrace S.τ where
     have k (π) := terms_shift S π (flowTestFunctions.isBdd a) (flowTestFunctions.isBdd b)
     have := s.countable_support.to_subtype
     have zero (π) (e : c π = 0) (z) : S.terms (fun χ t => (trace χ t (shift z A)).re) π = 0 := by simpa [e] using h z π
+    have sub (z) : Function.support (S.terms fun χ t => (trace χ t (shift z A)).re) ⊆ c.support := fun π n =>
+      Function.mem_support.2 fun e => Function.mem_support.1 n (zero π e z)
+    have sub' : Function.support (S.terms fun χ t => (trace χ t (conv A B)).re) ⊆ c.support := fun π n =>
+      Function.mem_support.2 fun e => Function.mem_support.1 n (by simp [← (k π).2, zero π e])
     have := hasSum_integral_of_dominated_convergence (μ := volume) (F := fun (π : c.support) z => S.terms (fun χ t => (trace χ t (shift z A)).re) π * B z)
       (fun π z => c π * Real.exp (2⁻¹ * Z.pos z) * |B z|) (fun π => ((k π).1.mul (flowTestFunctions.continuous b)).aestronglyMeasurable)
       (fun π => .of_forall fun z => norm_mul_le_of_le (h z π) le_rfl) (.of_forall fun z => ((s.subtype _).mul_right _).mul_right _)
       (by simp only [tsum_mul_right]; exact ((flowTestFunctions.isBdd b).abs.continuous_mul (by fun_prop)).integrable)
-      (.of_forall fun z => ((hasSum_subtype_iff_of_support_subset fun π => mt (zero π · z)).2 (S.hasSum_τ (flowTestFunctions.shift a z))).mul_right (B z))
+      (.of_forall fun z => ((hasSum_subtype_iff_of_support_subset (sub z)).2 (S.hasSum_τ (flowTestFunctions.shift a z))).mul_right (B z))
     simp only [(k _).2, mul_assoc, integral_const_mul] at this
-    exact mul_left_cancel₀ two_ne_zero (this.unique ((hasSum_subtype_iff_of_support_subset fun π => mt fun e => by
-      simp [← (k π).2, zero π e]).2 (S.hasSum_τ (flowTestFunctions.conv a b))))
+    exact mul_left_cancel₀ two_ne_zero (this.unique ((hasSum_subtype_iff_of_support_subset sub').2 (S.hasSum_τ (flowTestFunctions.conv a b))))
 
 variable {S} {𝓔 : Energy Z}
 

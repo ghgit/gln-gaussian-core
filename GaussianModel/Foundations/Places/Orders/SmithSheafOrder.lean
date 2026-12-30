@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Places.Ideal.IndependentLatticeOrders
 import GaussianModel.Foundations.Places.Lattice.Axioms
 import GaussianModel.Foundations.Places.Lattice.Packing
@@ -117,7 +118,9 @@ scoped instance smith : Smith L where
   continuous_law F g c := by
     have i (μ : Measure ℝ≥0∞) [IsFiniteMeasure μ] : Integrable g μ := c.integrable_of_hasCompactSupport (.of_compactSpace _)
     simp only [law_eq, integral_add_measure (i _) (i _), integral_smul_nnreal_measure]
-    exact continuous_const.add (((random _).continuous_integral c).const_smul _)
+    have h : Continuous fun v => (rk (sat F)).toNNReal • ∫ e, g e ∂rand (Lim.of (tor F)) v := ((random _).continuous_integral c).const_smul _
+    have add (a : ℝ) := (continuous_add_left a).comp h
+    exact add _
   measurable_tail F := (dens_tail F).elim fun _ h => h.1.measurable
   corank_le_tail F v a := by simp [tail_eq, tails, mul_nonneg]
   tail_sheaf X v a := by

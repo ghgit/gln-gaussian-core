@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Integers.Basic
 import GaussianModel.Foundations.Flow.Constructions
 
@@ -106,7 +107,7 @@ theorem Cover.exists_lie (N : Cover Θ Z) (m : N.field X) {ε : ℝ} (e : 0 < ε
   have : CompactSpace (f.toMonoidHom.ker.subgroupOf Z.ker) :=
     isCompact_iff_compactSpace.1 (isClosed_singleton.preimage ((map_continuous f).comp continuous_subtype_val)).isCompact
   obtain ⟨Y, y, l⟩ := (Integers.facts (subExt N.galExt (f.toMonoidHom.ker.subgroupOf Z.ker)) (Θ.constants_le.trans (le_fixedBy _ _))).near_fixed m
-    fun g => (dist_comm ..).trans_le (le_of_lt (h g.1 g.2))
+    fun g => (dist_comm ..).trans_le (show dist (N.act g.1 X) X < ε / 3 from h g.1 g.2).le
   rw [fixedBy_apply] at y
   exact ⟨Z', f, M, lie, fun _ _ _ m => (mem.1 m).1, act, Y, mem.2 ⟨y.1, fun g e => y.2 ⟨g, by simp [← f.pos_map, e]⟩ e⟩, by linarith⟩
 
@@ -123,6 +124,7 @@ theorem exists_cover_mem [T2Space G] (M : Above Θ Z) (E : GalExt Θ.field F G) 
   obtain ⟨N, rfl, -⟩ := exists_cover M E'
   refine ⟨_, N, fun _ _ _ m => (mem.1 m).1, fun a => mem.2 ⟨m a, fun g e => eq_of_forall_dist_le fun ε p => ?_⟩⟩
   obtain ⟨n, l⟩ := exists_nat_one_div_lt p
-  simpa [E.one_apply (m a)] using (lt_trans (k (a, n) g (congrArg (·.1 (a, n)) e)) l).le
+  have q : dist (E g (X a)) (E 1 (X a)) < ε := lt_trans (k (a, n) g (congrArg (·.1 (a, n)) e)) l
+  rw [E.one_apply (m a)] at q; exact q.le
 
 end GaussianFoundations.Integers

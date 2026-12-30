@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Theta.Boxes
 import GaussianModel.Foundations.Hecke.Defs
 
@@ -15,7 +16,7 @@ variable [PrimeFacts K]
 theorem exists_prime {V : Set (Ideles.Class K)} (h : V ∈ 𝓝 1) {P : Place K → Prop} (big : ∀ᶠ p in cofinite, P p) (x₀ : Idele K) :
     ∀ᶠ x : Idele K in fine K, ∃ p, P p ∧ ↑(x / primeIdele p / x₀) ∈ V ∧ inorm (x / primeIdele p) ≤ Real.exp 1 * inorm x₀ := by
   have n : {c | c⁻¹ ∈ V ∧ pos c ∈ Set.Icc (-1) 1} ∈ 𝓝 (1 : Ideles.Class K) :=
-    inter_mem (continuous_inv.tendsto' 1 1 inv_one h) (continuous_pos.tendsto' 1 0 pos_one (Icc_mem_nhds (by simp) one_pos))
+    ((continuous_inv.tendsto' 1 1 inv_one).eventually_mem h).and ((continuous_pos.tendsto' 1 0 pos_one).eventually_mem (Icc_mem_nhds (by simp) one_pos))
   obtain ⟨f, f1, f0, c, b⟩ := exists_continuous_one_zero_of_isCompact isCompact_singleton isOpen_interior.isClosed_compl
     (Set.disjoint_singleton_left.2 (not_not.2 (mem_interior_iff_mem_nhds.2 n)))
   have i := f.continuous.integral_pos_of_hasCompactSupport_nonneg_nonzero (μ := volume) (x := 1) c (fun x => (b x).1) (by simp [f1 rfl])

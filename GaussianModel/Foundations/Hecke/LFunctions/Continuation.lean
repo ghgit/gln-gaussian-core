@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Hecke.LFunctions.FunctionalEquation
 import GaussianModel.Foundations.Hecke.LFunctions.ExponentialGrowth
 
@@ -156,8 +157,8 @@ theorem pos_of_exp {F : ℂ → ℂ} {a : ℕ → ℂ} (d : Differentiable ℂ F
   refine p.trans_le (d.apply_le_of_iteratedDeriv_alternating (fun n h => ?_) (by norm_num [Complex.le_def]))
   clear h
   induction n using Nat.case_strong_induction_on with
-  | hz => simpa using p.le
-  | hi n ih =>
+  | zero => simpa using p.le
+  | succ n ih =>
     rw [iteratedDeriv_succ', de.iteratedDeriv_eq, iteratedDeriv_mul d.contDiff.contDiffAt an.deriv.contDiffAt, Finset.mul_sum]
     refine Finset.sum_nonneg fun i m => ?_
     obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le (Finset.mem_range_succ_iff.1 m)

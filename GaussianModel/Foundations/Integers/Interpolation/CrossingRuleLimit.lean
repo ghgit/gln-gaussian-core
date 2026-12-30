@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Integers.Basic
 import GaussianModel.Foundations.Integers.LocalDistance
 import GaussianModel.Foundations.Integers.PrimeIntervals
@@ -58,7 +59,7 @@ theorem le_common (D : PrimeDivisors L Nat.Primes) (p : Nat.Primes) (o : 0 < h) 
   generalize Real.log p / p = t at *
   have : common h (t • D.div p) X Y = t * common (h * t) (D.div p) X Y := by simp only [common, smul_smul, map_smul, smul_eq_mul]; field_simp
   rw [this, mul_left_comm, common_eq (mul_pos o w) (D.div_nonneg p), ← integral_placesOver]
-  refine mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_left (measureReal_mono l) pos).trans
+  refine mul_le_mul_of_nonneg_left (le_trans (mul_le_mul_of_nonneg_left (measureReal_mono fun v m => by exact l v m) pos)
     (mul_meas_ge_le_integral_of_nonneg (.of_forall fun v => locDist_le_rk ..) (((integrable_const _).sub ?_).div_const _) a)) w.le
   exact .of_mem_Icc 0 (dist X Y) (measurable_locDist X Y measurable_id ((measurable_order _).const_mul _)).aemeasurable
     (.of_forall fun v => ⟨locDist_nonneg .., locDist_le ..⟩)

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Curve.GenericPoint
 import GaussianModel.Foundations.Places.Values
 
@@ -90,7 +91,7 @@ theorem frequently {p : (Z → L.Sub Unit) → Prop}
 
 theorem frequently_pure : ∃ᶠ y in c.generic, volume (y.Ω .univ) ≠ 0 := by
   simpa [Point.Ω, Point.Pure] using c.frequently (p := fun Y => volume {v : L.Place | ∃ s, ∀ z, val v (c.A z) = val v (Y (z * s))} ≠ 0)
-    fun D G l d g => (c.exists_generic D G l d g).imp fun Y h => ⟨h.1, nonempty_of_measure_ne_zero h.2, h.2⟩
+    fun D G l d g => (c.exists_generic D G l d g).imp fun Y h => ⟨h.1, let ⟨v, m⟩ := nonempty_of_measure_ne_zero h.2; ⟨v, m⟩, h.2⟩
 
 instance : c.generic.NeBot := ⟨fun h => by simpa [h] using c.frequently_pure⟩
 instance : Nonempty c.Point := c.generic.nonempty_of_neBot

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.RiemannZeta.ExceptionalPrimes
 import GaussianModel.Foundations.Zeros.RiemannZeta.Polarization
 import GaussianModel.Foundations.Zeros.ExplicitFormula.Mollifiers
@@ -86,7 +87,7 @@ theorem room (C₀ : 0 ≤ C) (half : 1 / 2 ≤ α) (big : (fun x => ∑ p ∈ u
   rw [← integral_add_compl measurableSet_primeLogs i,
     (hasSum_upTo (fun p => log p * b (log p - x)) (x + L) fun p n => by linarith [(l _ (right_ne_zero_of_mul n)).2]).tsum_eq] at weil
   have atoms := setIntegral_mono_set (s := ((upTo (x + L)).image fun p : ℕ => log p : Finset ℝ)) (t := primeLogs) i.integrableOn (.of_forall fun ξ => p (ξ - x))
-    (LE.le.eventuallyLE (by rw [Finset.coe_image]; exact image_mono fun _ m => (mem_upTo.1 m).2))
+    (LE.le.eventuallySubset (by rw [Finset.coe_image]; exact image_mono fun _ m => (mem_upTo.1 m).2))
   rw [setIntegral_finset _ i.integrableOn, Finset.sum_image fun p a q b e =>
     Nat.cast_injective (log_injOn_pos (by simpa using (mem_upTo.1 a).2.pos) (by simpa using (mem_upTo.1 b).2.pos) e)] at atoms
   have : ∑ p ∈ upTo (x + L), (log p - μ.real {log p}) * b (log p - x) ≤ (∑ p ∈ upTo (x + L), loss μ C p) * M := by

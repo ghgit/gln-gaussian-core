@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.CostComplexityMeasures.ComplexityCalculus.RegisterMatrices
 import GaussianModel.Foundations.CostComplexityMeasures.ComplexityCalculus.ProductFormula
 
@@ -151,7 +152,7 @@ def entry (x : Lam A s) (n : ℕ) (P : Gam s → Prop) (i j : Φ.Ix n) : Pol K :
 lemma coeff_entry (x : Lam A s) (n P i j e) : (Φ.entry x n P i j).coeff e =
     ∑ g ∈ x.coeff.support, if P g.1 ∧ g.2.toAdd = e then Φ.val (x.coeff g) _ i j else 0 := by
   simp only [entry, AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply]
-  congr! 1 with g; by_cases h : P g.1 <;> simp [h, Finsupp.single_apply]
+  congr! 1 with g; by_cases h : P g.1 <;> simp [h, Finsupp.single_apply, eq_comm (a := e)]
 
 variable (Φ) in
 lemma exists_support {ι κ : Type} [Fintype ι] [Fintype κ] (m : Matrix ι κ (Lam A s)) :

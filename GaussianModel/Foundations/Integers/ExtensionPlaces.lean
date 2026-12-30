@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Integers.ThetaCode
 import GaussianModel.Foundations.Places.QuotientProducts
 
@@ -82,7 +83,7 @@ theorem placesOver_iUnion_le {I : Type*} [Nonempty I] {U : I → Set L.Place} (o
   have m : MeasurableSet (⋃₀ T) := (isOpen_sUnion fun _ k => (sub k).elim fun i e => e ▸ o i).measurableSet
   have e {P : L.Place → Prop} : (∀ᵐ v ∂placesOver D p, P v) ↔ ∀ᵐ v, 0 < order (D.div p) v → P v :=
     (ae_withDensity_iff (measurable_order _).ennreal_ofReal).trans (by simp)
-  have k := ae_forall_of_isClosed (P := fun i v => v ∉ U i) (m.compl.inter (measurableSet_lt measurable_const (measurable_order (D.div p))))
+  have k := ae_forall_of_isClosed (P := fun i v => v ∉ U i) (m.compl.inter (measurableSet_lt (measurable_const (a := (0 : ℝ))) (measurable_order (D.div p))))
     (fun i => (o i).isClosed_compl) fun i => (e.1 (ae _ ⟨i, rfl⟩)).mono fun v h s m => s.1 (h s.2 m)
   refine (measure_mono_ae (t := ⋃₀ T) (e.2 (k.mono fun v h l m => by_contra fun n => (mem_iUnion.1 m).elim (h ⟨n, l⟩)))).trans ?_
   have := c.to_subtype
@@ -98,7 +99,7 @@ theorem isClosed_exists_val (s : IsCompact S) (c : Continuous B) (Y : L.Sub ι) 
   have k : Continuous fun x : L.Sub ι × L.Place => dist (val x.2 x.1) (val x.2 Y) :=
     continuous_prod_of_continuous_lipschitzWith _ 1 (fun X => continuous_dist_val X Y) fun v => .mk_one fun X X' =>
       (dist_dist_dist_le_left ..).trans ((val v).dist_le X X')
-  convert isClosedMap_snd_of_compactSpace (X := S) _ (isClosed_eq (k.comp ((c.comp continuous_subtype_val).prodMap continuous_id)) (continuous_const (y := 0)))
+  convert isClosedMap_snd_of_compactSpace (X := S) _ (isClosed_eq (k.comp ((c.comp continuous_subtype_val).prodMap continuous_id)) (continuous_const (y := 0))) using 1
   ext; simp; exact bex_def.symm
 
 theorem Acts.placesOver_periods_le {F : SubField L} (ρ : Acts Z F) (s : IsCompact S) : placesOver D p {v | ¬∃ u ∈ S, u ∈ ρ.periods v} ≤

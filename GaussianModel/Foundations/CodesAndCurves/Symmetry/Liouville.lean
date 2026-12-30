@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Integers.LocalDistance
 import GaussianModel.Foundations.Integers.PrimeIntervals
 import GaussianModel.Foundations.CodesAndCurves.Translation
@@ -117,7 +118,7 @@ theorem tendsto_loss (p : 0 < h) (X) (k : Bdl K) : Tendsto (fun x : PrimePlace L
     have ⟨t, H⟩ := s.vanishing u
     (eventually_primesIn t.eventually_cofinite_notMem ℓ).mono fun P m => H _ (Finset.disjoint_left.2 m)
   refine tendsto_nhds_bot_mono' (by simpa using ENNReal.tendsto_ofReal (t.div_const (h * ε))) fun P =>
-    (measure_mono fun x (l : 5 * ε ≤ _) => ?_).trans (window_loss_le D p e Y K ℓ P)
+    le_trans (measure_mono fun x (l : 5 * ε ≤ _) => ?_) (window_loss_le D p e Y K ℓ P)
   change ε ≤ _; linarith [locLoss_le_add x.2 (h * depth D x) X Y K, dist_comm X Y]
 
 theorem tendsto_loss_low {A : Z → L.Sub ι} (c : UniformContinuous A) (cheap : SubspaceFamilyCondition A) (p : 0 < h) (k : Neutral K) (θ : Classes D Z) (z) :

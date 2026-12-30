@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Cube.Centre.ShortLattices
 import GaussianModel.MaassForms.HardSubspace.Volume.Orders
 
@@ -57,10 +58,10 @@ theorem Place.open_iff (ω : Place Φ T) {m : Matrix ι κ (Entry A s)} : ω.ord
   · rintro ⟨_, ⟨e, -, rfl⟩, a, ha, h⟩
     refine ⟨pi A s (-e) • a, fun _ _ => mem_locals _, ?_⟩
     rw [show m * pi A s (-e) • a = pi A s (-e) • (m * a) from Matrix.ext fun i j => by
-        simp [mul_apply, Finset.mul_sum, ← mul_assoc, shift_comm (-e) (m i _)], h, smul_smul, ← shift_add]; simp
+        simp [Matrix.mul_apply, Finset.mul_sum, ← mul_assoc, shift_comm (-e) (m i _)], h, smul_smul, ← shift_add]; simp
   · rintro ⟨a, ha, h⟩
     obtain ⟨z, hz, ha⟩ := ω.clear a
-    exact ⟨z, hz, z • a, ha, h ▸ Matrix.ext fun i j => by simp [mul_apply, Finset.mul_sum, ← mul_assoc, ω.order.comm z hz (m i _)]⟩
+    exact ⟨z, hz, z • a, ha, h ▸ Matrix.ext fun i j => by simp [Matrix.mul_apply, Finset.mul_sum, ← mul_assoc, ω.order.comm z hz (m i _)]⟩
 
 namespace Model
 variable {G : Given Φ T v D} (ω : Model G)
@@ -81,7 +82,7 @@ def measure : Measure ω.spot.order where
   perm {ι _ _} _ _ _ m e := by
     classical
     have := ω.is.left ((1 : Matrix ι ι (Entry A s)).submatrix e id) m (Fintype.card_congr e) fun i j => Def.one_mem (e i) j
-    rw [show (1 : Matrix ι ι (Entry A s)).submatrix e id * m = m.submatrix e id from Matrix.ext (by simp [mul_apply, one_apply])] at this
+    rw [show (1 : Matrix ι ι (Entry A s)).submatrix e id * m = m.submatrix e id from Matrix.ext (by simp [Matrix.mul_apply, Matrix.one_apply])] at this
     simpa only [Place.open_iff] using this
   shear {ι μ κ} _ _ _ m n b h h' := by
     classical
@@ -90,7 +91,7 @@ def measure : Measure ω.spot.order where
     let d : ι ⊕ μ → ℝ := Sum.elim (fun _ => e) 0
     have k : fromBlocks (1 : Matrix ι ι (Entry A s)) (pi A s e • b) 0 (1 : Matrix μ μ (Entry A s)) * of (fun i k => pi A s (d i) * fromRows m n i k) =
         of fun i k => pi A s (d i) * fromRows (m + b * n) n i k :=
-      Matrix.ext (by simp [d, mul_apply, one_apply, mul_add, Finset.mul_sum, mul_assoc])
+      Matrix.ext (by simp [d, Matrix.mul_apply, Matrix.one_apply, mul_add, Finset.mul_sum, mul_assoc])
     have := ω.is.left _ _ rfl (by simp [Def.one_mem, he]) (full_rows h d) (k ▸ full_rows h' d)
     rw [k, ω.is.rows d _ h, ω.is.rows d _ h'] at this; linarith
 

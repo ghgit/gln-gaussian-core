@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.ThetaDivisor.SlopeLowerBound
 
 noncomputable section
@@ -71,7 +72,8 @@ theorem spiral (p : 0 ≤ ψ) (q : 0 ≤ φ) (hψ : T.Fits ψ a b) (hφ : T.Fits
       refine ⟨_, ⟨⟨G'', le_inf lo lo', inf_le_of_left_le hi, (H z (ht z hz) _ _ ⟨G''.1, G.1, inf_le_left, fun σ => ?_, fun {σ} i => ?_⟩ G'' G hi).trans r⟩,
         fun σ => inf_le_of_left_le (up σ)⟩, (Finset.forall_mem_insert ..).2 ⟨fun σ => inf_le_right, fun z hz σ => inf_le_of_left_le (k z hz σ)⟩⟩
       · refine sub_le_iff_le_add.1 (le_inf (by linarith [pδ z (ht z hz)]) ?_)
-        simp; nlinarith [up σ, pg σ, le_of_abs_le (hC σ)]
+        change χ σ - δ z ≤ ψ σ + x * φ σ + h * g z σ
+        nlinarith [up σ, pg σ, mul_le_mul_of_nonneg_left (le_of_abs_le (hC σ)) ph.le]
       · by_contra! n
         simp at i; nlinarith [up σ, far z (ht z hz) σ n]
   have down (n : ℕ) : (∃ χ, Reach (n * h + h) χ) → ∃ χ, Reach h χ := by

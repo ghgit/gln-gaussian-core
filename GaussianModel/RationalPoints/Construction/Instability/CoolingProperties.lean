@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Instability.CoolingExistence
 
 noncomputable section
@@ -54,7 +55,7 @@ theorem Levels.hasDeg (L : Levels F l h) (bot : d ⊥ = 0) (bdd : ∃ K K', ∀ 
     (closed : ∀ r, ∃ s, IsClosed s ∧ ∀ u, r ≤ d (F u) ↔ F u ∈ s) : HasDeg d F := by
   borelize α
   have m : Measurable F := measurable_of_countable_not_continuousAt <| (rk_strictMono.monotone.comp_antitone F.antitone).countable_not_continuousAt.mono
-    fun u n (c : ContinuousAt (rk ∘ F) u) => n <| tendsto_iff_dist_tendsto_zero.2 <| (tendsto_iff_dist_tendsto_zero.1 c).congr fun v => by
+    (s₂ := {u | ¬ContinuousAt (rk ∘ F) u}) fun u n (c : ContinuousAt (rk ∘ F) u) => n <| tendsto_iff_dist_tendsto_zero.2 <| (tendsto_iff_dist_tendsto_zero.1 c).congr fun v => by
       obtain p | p := le_total u v
       · rw [dist_comm, dist_of_le (F.antitone p)]; exact abs_of_nonneg (sub_nonneg.2 (rk_mono (F.antitone p)))
       · rw [dist_comm (F v), dist_of_le (F.antitone p)]; exact abs_of_nonneg (sub_nonneg.2 (rk_mono (F.antitone p)))

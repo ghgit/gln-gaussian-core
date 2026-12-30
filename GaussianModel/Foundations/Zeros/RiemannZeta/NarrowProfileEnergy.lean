@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.RiemannZeta.ExplicitFormula
 
 noncomputable section
@@ -53,7 +54,7 @@ theorem poles_near (F : LFun.Formula 1 1 1 fun t => n t) :
   rw [e s (by linarith), LSeries]; ring
 
 theorem pole_eq (t : ℝ) (s : ℂ) : pole t (up s) * -I = (s - (1 / 2 + t * I))⁻¹ - (t⁻¹ : ℝ) * I := by
-  rw [pole, show up s - t = -I * (s - (1 / 2 + t * I)) by unfold up; linear_combination -t * I_sq, add_mul, mul_inv_rev,
+  rw [pole, show up s - t = -I * (s - (1 / 2 + t * I)) by unfold LFun.up; linear_combination -t * I_sq, add_mul, mul_inv_rev,
     inv_mul_cancel_right₀ (by simp)]
   simp [sub_eq_add_neg]
 
@@ -165,7 +166,7 @@ theorem narrow_le (F : LFun.Formula 1 1 1 fun t => n t) (d : ContDiff ℝ ∞ A)
       nlinarith [mul_le_mul_of_nonneg_left (show 1 ≤ ‖S y‖ ^ 2 by nlinarith) C₀]))).trans_eq (by ring)
   have cont : Continuous fun y => poles (fun t => n t) (up (S y / r)) := continuous_iff_continuousAt.2 fun y =>
     (F.sparse.hasDerivAt_poles (up_im' (one_lt_two.trans_le (far y)))).continuousAt.comp (f := fun y => up (S y / r)) (by
-      have := h.path; unfold up; fun_prop)
+      have := h.path; unfold LFun.up; fun_prop)
   have j : Integrable E := (h.decay.const_mul _).mono' (i.1.mul ((cont.mul_const _).sub continuous_const).aestronglyMeasurable) (.of_forall b)
   rw [show (fun y => k y * (poles (fun t => n t) (up (S y / r)) * -I)) = fun y => k y * (Real.log (2 / r) / 2 : ℝ) + E y by ext; simp only [E]; ring,
     integral_add (i.mul_const _) j, integral_mul_const, ← total] at H

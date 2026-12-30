@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Flag.Main
 
 noncomputable section
@@ -61,8 +62,9 @@ theorem Bounded.close (h : Bounded y) (k : Bounded z) : ∃ l, Close y z l := by
 
 instance : IsFiniteMeasure (gap y z) := by unfold gap; infer_instance
 
-theorem memLp_gap (y z : SubspaceFlag₂ L ι) : MemLp (fun x => x) 2 (gap y z) :=
-  ((memLp_map_measure_iff (by fun_prop) (by fun_prop)).2 (memLp_sub y z)).smul_measure ENNReal.coe_ne_top
+theorem memLp_gap (y z : SubspaceFlag₂ L ι) : MemLp (fun x => x) 2 (gap y z) := by
+  have h : MemLp (fun x : ℝ => x) 2 ((y.joint z).map fun p => p.1 - p.2) := (memLp_map_measure_iff (by fun_prop) (by fun_prop)).2 (memLp_sub y z)
+  exact h.smul_measure (c := ((Nat.card ι : NNReal)⁻¹ : NNReal)) ENNReal.coe_ne_top
 
 @[fun_prop] theorem integrable_gap_sq (y z : SubspaceFlag₂ L ι) : Integrable (fun x => x ^ 2) (gap y z) := (memLp_gap y z).integrable_sq
 

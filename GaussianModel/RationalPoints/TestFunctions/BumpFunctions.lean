@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.TestFunctions.Basic
 
 noncomputable section
@@ -134,7 +135,7 @@ theorem exists_smooth_bump (lie : Z.Lie) {K U : Set Z} (k : IsCompact K) (o : Is
   let Φ (x : ℝ) := smoothTransition (2 * x - 1)
   have z {x : ℝ} (h : x ≤ 1 / 2) : Φ x = 0 := Real.smoothTransition.zero_of_nonpos (by linarith)
   refine ⟨Φ ∘ B, ⟨(Test.of_mem lie m).comp (Real.smoothTransition.contDiff.comp (by fun_prop)) (z (by simp)), fun _ => Real.smoothTransition.nonneg _⟩,
-    (Zeros.flowTestFunctions.compact m).comp_left (z (by simp)), (closure_minimal (t := {x | 1 / 2 ≤ B x}) (fun x (n : Φ (B x) ≠ 0) => le_of_not_ge (n <| z ·))
+    (Zeros.flowTestFunctions.compact m).comp_left (z (by simp)), (closure_minimal (s := Function.support (Φ ∘ B)) (t := {x | 1 / 2 ≤ B x}) (fun x (n : Φ (B x) ≠ 0) => le_of_not_ge (n <| z ·))
       (isClosed_le continuous_const this)).trans fun x l => by_contra fun n => ?_, fun _ => Real.smoothTransition.le_one _,
     fun x n => Real.smoothTransition.one_of_one_le (by linarith [(b x).1, show f x = 1 from one n])⟩
   linarith [(b x).2, show f x = 0 from zero n, l.out]
@@ -149,7 +150,7 @@ theorem exists_smooth_lt (lie : Z.Lie) (c : Continuous f) (k : HasCompactSupport
     ⟨mul_nonneg (by linarith) (Real.smoothTransition.nonneg _), mul_le_of_le_one_right (by linarith) (Real.smoothTransition.le_one _)⟩
   have q (x) : 0 ≤ Φ x := (le_total x (ε / 2)).elim (z · |>.ge) (le · |>.1)
   refine ⟨Φ ∘ B, ⟨(Test.of_mem lie m).comp (.mul (by fun_prop) (Real.smoothTransition.contDiff.comp (by fun_prop))) (z (by positivity)), fun _ => q _⟩,
-    (Zeros.flowTestFunctions.compact m).comp_left (z (by positivity)), fun x n => (le (closure_minimal (t := {x | ε / 2 ≤ B x}) (fun x (n : Φ (B x) ≠ 0) => le_of_not_ge (n <| z ·))
+    (Zeros.flowTestFunctions.compact m).comp_left (z (by positivity)), fun x n => (le (closure_minimal (s := Function.support (Φ ∘ B)) (t := {x | ε / 2 ≤ B x}) (fun x (n : Φ (B x) ≠ 0) => le_of_not_ge (n <| z ·))
       (isClosed_le continuous_const (Zeros.flowTestFunctions.continuous m)) n)).2.trans_lt (by linarith [(b x).2]), fun x =>
     ⟨(le_total (B x) (ε / 2)).elim (fun h => (z h).trans_le (p x)) fun h => (le h).2.trans (by linarith [(b x).2]), (b x).1.trans ?_⟩⟩
   rcases le_total (B x) ε with h | h

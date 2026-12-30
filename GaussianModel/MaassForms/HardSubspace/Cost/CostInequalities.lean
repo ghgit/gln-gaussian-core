@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.CostComplexityMeasures.ComplexityCalculus.TriangularBlocks
 import GaussianModel.MaassForms.HardSubspace.Cost.Expansions
 
@@ -189,6 +190,8 @@ theorem right (h : LinearExpansionBound v T q Q x M) {f : ∀ n, Arr (C n) ι (A
   · simp
   · exact fun _ u _ _ e => ⟨_, _, fun t => hw (u t), (congrArg Prod.snd e).le, rfl⟩
 
+set_option trace.profiler true in
+set_option trace.profiler.threshold 5000 in
 theorem add {a b : ℝ} (h : LinearExpansionBound v T q Q (fun n => x n + a) M) (h' : LinearExpansionBound v T q Q (fun n => x n + b) M₁) :
     LinearExpansionBound v T q Q (fun n => x n + log (exp a + exp b)) fun n => M n + M₁ n := by
   intro Ω S j hj

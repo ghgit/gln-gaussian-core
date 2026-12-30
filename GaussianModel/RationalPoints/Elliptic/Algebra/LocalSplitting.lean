@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Elliptic.Algebra.Forms
 import GaussianModel.RationalPoints.Elliptic.Algebra.FibreRanks
 
@@ -39,7 +40,7 @@ theorem exists_local_inverse {U : X → Matrix ι α k} {d p} (h : ∀ i b, IsFo
   generalize finrank k (E p) = n at f g hf l r
   obtain ⟨C, e⟩ : ∃ C : Matrix α (Fin n) k, U p * C = f := by
     choose x e using fun a => onto _ (hf (Pi.single a 1))
-    exact ⟨(of x)ᵀ, Matrix.ext fun i a => by simpa [act_apply, mul_apply, Pi.single_apply] using congrFun (e a) i⟩
+    exact ⟨(of x)ᵀ, Matrix.ext fun i a => by simpa [act_apply, Matrix.mul_apply, Function.swap, Pi.single_apply] using congrFun (e a) i⟩
   let A q := g * (U q * C)
   have one : A p = 1 := ext_act fun x => by simp only [A, e, act_mul, l, act_one]
   have hA a b : IsForm d (A · a b) := .sum fun i _ => .const_mul (.sum fun c _ => (h i c).mul_const _) _

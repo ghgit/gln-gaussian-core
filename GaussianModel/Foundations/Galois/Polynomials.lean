@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Galois.Conjugate
 import GaussianModel.Foundations.Galois.Label.IndependentProducts
 
@@ -109,13 +110,16 @@ variable [Complete Ω]
 theorem SubField.IsRoots.image {R : Set (Ω.Sub ι)} (σ : SitedFieldEmbedding Ω Ω') : K.IsRoots R → (K.image σ).IsRoots ((σ ·) '' R) :=
   fun ⟨p, A, c, r, h, e⟩ => ⟨⟨p.label.image σ.toEmb, p.full⟩, fun t => σ (A t), σ.continuous.comp c, by simpa, h.image σ, e ▸ range_comp _ A⟩
 
+set_option trace.profiler true in
+set_option trace.profiler.threshold 5000 in
 theorem root_of_root (pack : (⊤ : SubField L).HasPackings) (σ : SitedFieldEmbedding L Ω) (τ : SitedFieldEmbedding L Ω') {P B : L.Sub ι} {p : FullSupportLabelSampler Ω} {q : FullSupportLabelSampler Ω'} {A A'}
     (h : p.label.HasIntegral A (σ P)) (h' : q.label.HasIntegral A' (τ P)) (n : S.Countable) (o : p.label.In (On S)) (o' : q.label.In (On S))
     (a : ∀ t, On Sᶜ (A t)) (a' : ∀ t, On Sᶜ (A' t)) (c : Continuous A) (c' : Continuous A') (r : ∀ t, rk (A' t) = rk B) :
     σ B ∈ range A → τ B ∈ range A' := by
   rintro ⟨t, e⟩
   have b := σ.on_iff.1 (e ▸ a t); have := q.label.nonempty
-  obtain ⟨t', -, max⟩ := isCompact_univ.exists_isMaxOn univ_nonempty (f := fun t => rk (τ B ⊓ A' t)) (by fun_prop)
+  have cont : Continuous fun t : q.T => rk (τ B ⊓ A' t) := by fun_prop
+  obtain ⟨t', -, max⟩ := isCompact_univ.exists_isMaxOn univ_nonempty cont.continuousOn
   obtain ⟨E, u, u'⟩ := Label.exists_event pack σ τ (σ.map_inf B P ▸ (Label.hasIntegral_on o (σ.on b)).inf h)
     (τ.map_inf B P ▸ (Label.hasIntegral_on o' (τ.on b)).inf h') n o o' (fun t => (On _).inf (σ.on b) (a t)) (fun t => (On _).inf (τ.on b) (a' t))
     (rk (τ B ⊓ A' t'))

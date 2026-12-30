@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.MaassForms.HardSubspace.Charges.Tails
 
 noncomputable section
@@ -36,7 +37,7 @@ theorem memLp : MemLp (fun p => p.1 - up c η p.2) 2 (joint y M) := by
 theorem tail (a) : (joint y M).real {p | a ≤ p.1 - up c η p.2} = ∑ k ∈ .range n, rk (piece M c η k (y (a + (c - η * k)))) := by
   have p := h.pos
   trans (joint y M).real {p | a ≤ p.1 - up c η p.2 ∧ c - η * n ≤ p.2}
-  · exact measureReal_congr ((ae_snd y M (lawSupportedIn_Ici_iff.2 h.top)).mono fun _ m => propext (and_iff_left m).symm)
+  · exact measureReal_congr ((ae_snd y M (lawSupportedIn_Ici_iff.2 h.top)).mono fun _ m => (and_iff_left m).symm)
   replace h := h.bot
   induction n with
   | zero => exact measureReal_mono_null (s₂ := {p | c ≤ p.2}) (fun _ m => by simpa using m.2) (by simp [h])
@@ -115,7 +116,7 @@ theorem integrates_half : Integrates (fun t => t * (rk (y t) - if t ≤ 0 then r
       ⟨continuous_id.integrableOn_Ioc.integrable_indicator measurableSet_Ioc, integral_indicator measurableSet_Ioc⟩
     exact ((i 0 x).sub (i x 0)).congr (fun t => by simp only [indicator_apply, mem_Ici, mem_Ioc, Pi.one_apply]; grind) ((integral_id (a := 0) (b := x)).trans (by simp))
   · simp only [one_mul]
-    rw [integral_const_mul, integral_sub ((integrable_const _).indicator measurableSet_Ici) (integrable_const _)]; simp [integral_indicator_one]
+    rw [integral_const_mul, integral_sub (f := (Ici t).indicator 1) ((integrable_const (1 : ℝ)).indicator measurableSet_Ici) (integrable_const _)]; simp [integral_indicator_one]
 
 theorem meanOn_le_step (A t) : y.meanOn A - t * rk A ≤ y.meanOn (y t) - t * rk (y t) := by
   have i A := (y.integrates_meanOn A).sub ((const t).integrates_meanOn A)

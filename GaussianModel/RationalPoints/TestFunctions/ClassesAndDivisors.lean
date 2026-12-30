@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.TestFunctions.Basic
 import GaussianModel.RationalPoints.TestFunctions.FiniteClassAlgebra
 
@@ -6,7 +7,7 @@ namespace GaussianFoundations.Points.Tests
 open scoped Matrix.Norms.Frobenius
 variable {ι : Type} [Fintype ι]
 
-scoped instance instContinuousENormMatrixComplex : ContinuousENorm (Matrix ι ι ℂ) := SeminormedAddGroup.toContinuousENorm
+scoped instance instContinuousENormMatrixComplex : ContinuousENorm (Matrix ι ι ℂ) := SeminormedAddGroup.toESeminormedAddMonoid.toContinuousENorm
 scoped instance instPseudoMetrizableSpaceMatrixComplex : TopologicalSpace.PseudoMetrizableSpace (Matrix ι ι ℂ) := inferInstanceAs (TopologicalSpace.PseudoMetrizableSpace (ι → ι → ℂ))
 
 end GaussianFoundations.Points.Tests

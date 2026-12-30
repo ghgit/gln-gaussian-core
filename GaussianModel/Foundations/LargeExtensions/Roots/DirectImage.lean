@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.LargeExtensions.Roots.Descent
 import GaussianModel.Foundations.Galois.Label.DirectIntegral
 
@@ -37,6 +38,7 @@ theorem rk_inf_event [SecondCountableTopology G] (n : ρ.Normal u) (f : ρ.fixed
       simp [n _ _ v, ρ.fixed_apply.1 f]⟩, e⟩
   obtain ⟨ν, _, _, e⟩ := k f h
   obtain ⟨μ, _, _, e'⟩ := k (X := (⊤ : Ω.Sub Unit)) (by simp) (by simp)
+  open scoped Pointwise in
   have := congrArg (·.real V⁻¹) (measure_eq_div_smul ν.inv μ.inv (s := univ) (by simp [e']) (by simp))
   simpa [Measure.real, e, e', v, mul_comm] using this
 

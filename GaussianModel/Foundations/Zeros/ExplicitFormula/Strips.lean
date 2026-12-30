@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.ExplicitFormula.UpperBound
 
 noncomputable section
@@ -38,7 +39,7 @@ include J
 theorem Weights.fin_strip : 𝓔.Fin (strip 1) := by
   have e : strip 1 = (Z.pos ⁻¹' Ioo 0 1).indicator fun _ => 1 := funext fun _ => mul_one _
   have p : IsOpenProfile (strip (Z := Z) 1) := e ▸ ⟨indicator_nonneg (by simp), (isOpen_Ioo.preimage Z.continuous_pos).lowerSemicontinuous_indicator zero_le_one,
-    ⟨1, forall_mem_range.2 (indicator_le_self' (by simp))⟩, .intro (Z.isCompact_setOf_pos_mem_Icc 0 1) fun _ n => indicator_of_notMem (fun m => n ⟨m.1.le, m.2.le⟩) _⟩
+    ⟨1, forall_mem_range.2 (indicator_le_self' (by simp))⟩, .intro (Z.isCompact_setOf_pos_mem_Icc 0 1) fun _ n => indicator_of_notMem (s := Z.pos ⁻¹' Ioo 0 1) (fun m => n ⟨m.1.le, m.2.le⟩) _⟩
   suffices s : Summable fun π => J.m π * π.sq (strip 1) from
     (J.energy_le (J.j_one l) p fun S => div_le_div_of_nonneg_right (s.sum_le_tsum S fun π _ => J.term_nonneg (J.j_one l) p.isBdd π) zero_le_two).1
   refine (Function.Injective.summable_iff (g := Mode.plain) (fun _ _ => congrArg Mode.t) ?_).1

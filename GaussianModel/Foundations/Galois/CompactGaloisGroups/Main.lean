@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Galois.CompactGaloisGroups.TensorPowers
 import GaussianModel.Foundations.Ultralimits.Sites
 
@@ -71,7 +72,8 @@ theorem exists_field {T J : Type} [MeasurableSpace T] (μ : Measure T) [IsProbab
   · refine (e j (ev V)).trans ((Λ.lim_eq_iff (p j (ev V)) (ev _)).2 (squeeze_zero' (.of_forall fun _ => dist_nonneg) ?_ small))
     filter_upwards [sets ⟨V, m⟩, maps j] with i a b
     rw [relabel_event, dist_event]
-    refine (share_fst ((π i j ⁻¹' (t i ⁻¹' V)) ∆ (t i ⁻¹' (f j ⁻¹' V)))).trans_le ((share_mono fun x d q => ?_).trans (matched i j b))
+    refine (share_fst ((π i j ⁻¹' (t i ⁻¹' V)) ∆ (t i ⁻¹' (f j ⁻¹' V)))).trans_le (le_trans (share_mono fun x d => ?_) (matched i j b))
+    refine fun q => ?_
     have := q _ a; simp [Set.mem_symmDiff, this] at d
   · refine tendsto_nhds_unique (Λ.tendsto_dist (ev V) (ev V'))
       (tendsto_iff_dist_tendsto_zero.2 (squeeze_zero' (.of_forall fun _ => dist_nonneg) ?_ small))
@@ -127,6 +129,6 @@ theorem every_group_occurs [CompactSpace G] [T2Space G] :
   have z := d _ _ m ((mp g).measurable m)
   rw [← shift _ _ m, ← y, ← e, h, dist_self, eq_comm, measureReal_eq_zero_iff] at z
   exact (o.inter (o'.preimage (continuous_mul_const g⁻¹))).measure_ne_zero μ ⟨g, a, by simpa⟩
-    (measure_mono_null (fun x i => .inl ⟨i.1, Set.disjoint_right.1 dis i.2⟩) z)
+    (measure_mono_null (fun x i => Set.mem_symmDiff.2 (.inl ⟨i.1, Set.disjoint_right.1 dis i.2⟩)) z)
 
 end GaussianFoundations.Galois

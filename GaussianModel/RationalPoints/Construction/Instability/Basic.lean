@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Instability.Chains
 
 noncomputable section
@@ -53,7 +54,7 @@ variable {X : Directions D E}
     rw [eq _ p, eq _ q, eq _ fun x => (H p q x).1, eq _ fun x => (H p q x).2] at this
     exact_mod_cast this
   closed c := by
-    convert isClosed_iInter fun x => (usc x).isClosed_preimage (c x)
+    convert isClosed_iInter fun x => (usc x).isClosed_preimage (c x) using 1
     ext a; simp only [mem_iInter, mem_preimage, mem_Ici]
     refine ⟨fun h x => by simpa [eq _ h.1] using h.2 x, fun h => ?_⟩
     have p x : d x a ≠ ⊥ := ne_bot_of_le_ne_bot (by simp) (h x)

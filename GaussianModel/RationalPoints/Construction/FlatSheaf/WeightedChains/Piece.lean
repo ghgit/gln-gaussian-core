@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Instability.PieceInstability
 
 noncomputable section
@@ -24,7 +25,8 @@ theorem pieceInstability_congr (le : A ≤ B) (h : ∀ X, A ≤ X → X ≤ B �
     pieceInstability C d' A B = pieceInstability C d A B := by
   rw [← pieceInstability_tilt (d := d') (v := l)]
   have e u X (p : A ≤ X) (q : X ≤ B) : tilt (tilt d' l) u X = tilt d u X + (d' A - d A - l * rk A) := by simp only [tilt]; linarith [h X p q]
-  refine congrArg _ (lintegral_congr fun u => iSup_congr fun X => iSup_congr fun m => ?_)
+  unfold pieceInstability gain
+  refine congrArg (2 * ·) (lintegral_congr fun u => iSup_congr fun X => iSup_congr fun m => ?_)
   rw [e u X m.2.1 m.2.2, e u A le_rfl le, e u B le le_rfl, max_add_add_right, add_sub_add_right_eq_sub]
 
 theorem le_pieceMeanSquareSlope_weight (x : Between C A B X) (y : A ≤ Y) (p : 0 ≤ b) :

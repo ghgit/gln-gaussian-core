@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Reading.HeightLattice
 import GaussianModel.RationalPoints.Isotropic.JointLaw
 
@@ -112,7 +113,7 @@ theorem integral_eq (zero : h ⊥ = 0) (lsc : ∀ a, P a → ∀ C, (∀ t, h (a
   have le B t := g.le (g.lat.inf (p B) (g.mem t)) (p B) inf_le_left
   have i := (cover w.law).integrable_of_integral_bounded_of_nonneg_ae _ int pos (.of_forall fun s => by simpa only [key .univ, univ_inter] using le univ s)
   refine ⟨pos, i, fun B b => le_antisymm (lsc _ (p B) _ fun t => ?_) (le_of_tendsto' ((cover _).integral_tendsto_of_countably_generated i.restrict) fun t => ?_)⟩
-  · exact key b t ▸ setIntegral_mono_set i.restrict (ae_restrict_of_ae pos) inter_subset_left.eventuallyLE
+  · exact key b t ▸ setIntegral_mono_set i.restrict (ae_restrict_of_ae pos) inter_subset_left.eventuallySubset
   · rw [Measure.restrict_restrict (k t), inter_comm, ← key b]; exact le B t
 
 end GaussianFoundations.Points.Construction.Scale

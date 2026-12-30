@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.CodesAndCurves.RichCodes
 import GaussianModel.Foundations.Statement.Codes
 import GaussianModel.Foundations.Defs.FactorExchange
@@ -38,8 +39,8 @@ structure Spread (b : Bounds Z) (A : Z → L.Sub Unit) (α : Type) where
   mem {P a} (v) : a ∈ s P → offset P a v ∈ b.offsets
   disjoint : ∃ R, ∀ P, ∀ P' ≥ P + R, Disjoint (s P) (s P')
   small : Tendsto (fun P => ∑ a ∈ s P, ddeg (V P a) ^ 2) atTop (𝓝 0)
-  mass : ∀ᶠ P in atTop, ∑ a ∈ s P, ∫ v in given P a, order (V P a) v = 1
-  crosses : ∀ ε > 0, ∀ z, ∀ η > ε, ∀ᶠ P in atTop, ∑ a ∈ s P, ∫ v in given P a, order (V P a) v *
+  mass : ∀ᶠ P in atTop, ∑ a ∈ s P, ∫ v in (given P a), order (V P a) v = 1
+  crosses : ∀ ε > 0, ∀ z, ∀ η > ε, ∀ᶠ P in atTop, ∑ a ∈ s P, ∫ v in (given P a), order (V P a) v *
     Integers.locDist v (b.depth ε * Z.exp z * order (V P a) v) (A z) (A (z * offset P a v * Z.real (-P))) ≤ η
 
 class HasCuts : Prop where

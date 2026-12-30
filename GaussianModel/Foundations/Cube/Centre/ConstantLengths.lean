@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Cube.Centre.LocalLength
 import GaussianModel.Foundations.Cube.Defs
 
@@ -111,7 +112,7 @@ theorem tendsto_ℓ (m : Matrix ι κ (RealShiftAlgebra (Op A s))) (X : κ → c
   have e1 {ι : Type} (e : ℝ) (m : Matrix ι κ (RealShiftAlgebra (Op A s))) : (sh (Op A s) e • m).map (Θ (eps k)) = shift A s (eps k * e) • m.map (Θ (eps k)) :=
     Matrix.ext (by simp)
   have e2 (e : ℝ) (m : Matrix ι κ (Lam A s)) : shift A s e • m * shift A s (-e) • (1 : Matrix κ κ (Lam A s)) = m :=
-    Matrix.ext fun i j => by simp [mul_apply, one_apply, ← shift_comm e (m i _), mul_assoc, ← shift_add, -Matrix.smul_mul]
+    Matrix.ext fun i j => by simp [Matrix.mul_apply, Matrix.one_apply, ← shift_comm e (m i _), mul_assoc, ← shift_add, -Matrix.smul_mul]
   rw [approx, approx, Matrix.map_mul, e1, e1, Matrix.map_one _ (map_zero _) (map_one _), mul_neg, e2] at this
   rw [div_le_iff₀ (eps_pos k)]
   exact this.trans ((len_shift_le _ (fun j => (X j).2 n) (mul_nonneg (eps_pos k).le h0)).trans_eq (by ring))

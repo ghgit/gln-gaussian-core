@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.GradedFibre.DirectSummands
 
 noncomputable section
@@ -121,10 +122,13 @@ theorem mismatch_le : H.mismatch W N f g ≤ 3 * (H.mismatch W N f' g' + H.size 
   exact sum_le_sum fun t _ => this _ _ _ _ (by simp) (norm_add_sub_le ..)
 
 theorem continuous_mismatch : Continuous fun x : (P → ℝ) × (P → ℝ) => H.mismatch W N x.1 x.2 := by
-  refine continuous_finsetSum _ fun t m => Continuous.pow (continuous_iff_continuousAt.2 fun y => tendsto_iff_dist_tendsto_zero.2 ?_) 2
+  unfold mismatch
+  refine continuous_finsetSum _ fun t m => ?_
+  suffices c : Continuous fun x : (P → ℝ) × (P → ℝ) => ‖(H.label x.1).map (induce (W t) (W (t + 1))) + (H.label x.2).map (induce (W t) (W (t + 1)))‖ from c.pow 2
+  refine continuous_iff_continuousAt.2 fun y => tendsto_iff_dist_tendsto_zero.2 ?_
   have this (f g) := Real.le_sqrt_of_sq_le (le_trans (single_le_sum (fun _ _ => sq_nonneg _) m) (H.sum_d2_label f g w))
   exact squeeze_zero (g := fun x => √(H.size (x.1 - y.1)) + √(H.size (x.2 - y.2))) (fun _ => dist_nonneg)
-    (fun x => (norm_add_sub_le ..).trans (add_le_add (this ..) (this ..))) (Continuous.tendsto' (by unfold size; fun_prop) _ _ (by simp))
+    (fun x => by rw [Real.dist_eq]; exact (norm_add_sub_le ..).trans (add_le_add (this ..) (this ..))) (Continuous.tendsto' (by unfold size; fun_prop) _ _ (by simp))
 
 theorem gap_le_mismatch (r : Set.range F ⊆ Set.range W) (z : H.gap G f = 0) {x : ℝ} (pos : 0 ≤ x) :
     2 * x * H.gap F f ≤ x ^ 2 * d2 G F ^ 2 + H.mismatch W N f (-f) := by

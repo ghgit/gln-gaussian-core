@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.MaassForms.RichFields.DirectIntegral
 import GaussianModel.Foundations.Flag.Finite
 
@@ -98,7 +99,7 @@ theorem mul_le_excess (h : u.HasIntegral A X) (k : u.HasIntegral B Y) (s0 : 0 �
     (e : ∀ r ∈ Icc s t, δ ≤ exc (A r) (B r)) : (t - s) * δ ≤ exc X Y := by
   have i : IntegrableOn (fun t => exc (A t) (B t)) (Ioc 0 1) := integrable_excess₃ h.measurable k.measurable
   rw [h.exc_eq_integral k, w]
-  refine le_trans ?_ (setIntegral_mono_set (s := Ioc s t) i (.of_forall fun _ => exc_nonneg ..) (Ioc_subset_Ioc s0 t1).eventuallyLE)
+  refine le_trans ?_ (setIntegral_mono_set (s := Ioc s t) i (.of_forall fun _ => exc_nonneg ..) (Ioc_subset_Ioc s0 t1).eventuallySubset)
   simpa [l] using setIntegral_mono_on (integrable_const δ) (i.mono_set (Ioc_subset_Ioc s0 t1)) measurableSet_Ioc fun r m => e r ⟨m.1.le, m.2⟩
 
 theorem mul_excess_le₄ (h : u.HasIntegral A X) (k : u.HasIntegral B Y) (a : Monotone A) (b : Monotone B) (s0 : 0 ≤ s) (l : s ≤ t) (t1 : t ≤ 1) :

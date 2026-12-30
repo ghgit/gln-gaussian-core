@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Statement.ChargedCategory
 import GaussianModel.Foundations.ChargedBits.Main
 
@@ -28,7 +29,7 @@ theorem perm_fixed (g : Perm Site) (ξ : Site →₀ ℝ) (t) : perm g (ρ.fixed
         rw [perm_mul, Perm.mul_def, equivMapDomain_trans]
         exact ((perm _).mono l).trans (ρ.perm_swap_le O (ρ.maps_fixed (O.swap_e ..)))) ξ.support
     rwa [On.congr (X := ρ.fixed _) (Class.comap _ (ρ.on_graph (O.const_e ξ t).1)) fun s m => e s (.inl m), equivMapDomain_eq_mapDomain,
-      mapDomain_congr fun s m => e s (.inl m), ← equivMapDomain_eq_mapDomain] at l
+      mapDomain_congr (v₁ := ξ) rfl fun s m => e s (.inl m), ← equivMapDomain_eq_mapDomain] at l
   exact eq_of_le_of_rk_le (le g ξ) (by simpa [← equivMapDomain_trans] using rk_mono (le g.symm (ξ.equivMapDomain g)))
 
 theorem perm_graph (g : Perm Site) (h : IsGate ↑I γ) (copy : ∀ x, δ x ∘ g = γ (x ∘ g)) : perm g (ρ.graph (O.gate γ)) = ρ.graph (O.gate δ) := by

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.ArtinReciprocity.NumbersWithLogarithms
 import GaussianModel.Foundations.ArtinReciprocity.RayClassGroups
 
@@ -27,7 +28,7 @@ theorem mem_smul_ideal {g : Gal(K/F)} {I : (FractionalIdeal (𝓞 K)⁰ K)ˣ} {x
 theorem ideal_smul (g : Gal(K/F)) (a : Cover K) : ideal (g • a) = g • ideal a := by
   ext x
   simp only [mem_smul_ideal, coe_ideal, FractionalIdeal.mem_spanSingleton, exists_exists_eq_and, Algebra.smul_def, map_mul]
-  exact (MulAction.surjective g).exists
+  exact (MulAction.surjective (β := 𝓞 K) g).exists
 
 open Classical in
 def frac (𝔞 : Ideal (𝓞 K)) : (FractionalIdeal (𝓞 K)⁰ K)ˣ := if h : 𝔞 = ⊥ then 1 else .mk0 𝔞 (by simpa)
@@ -107,8 +108,9 @@ theorem descent (h : Away L.r 𝔞) (inv : ∀ g : Gal(K/F), g • frac 𝔞 = f
   rw [show x = u * x * algebraMap (𝓞 F) _ 𝔞.absNorm + v * (L.r ^ 2 * x) by simp at c ⊢; linear_combination -x * c, e]
   refine add_mem (mul_mem_left _ _ (mem_map_of_mem _ (by simpa using 𝔞.absNorm_mem)))
     (mul_mem_left _ _ (_root_.sum_mem fun g _ => mul_mem_left _ _ ?_))
-  obtain ⟨t, e⟩ := Algebra.IsInvariant.isInvariant (A := 𝓞 F) (∑ k : Gal(K/F), k • (θ * g • x)) fun j : Gal(K/F) =>
-    Finset.smul_sum.trans (Fintype.sum_equiv (.mulLeft j) _ _ fun _ => rfl)
+  have fixed (j : Gal(K/F)) : j • ∑ k : Gal(K/F), k • (θ * g • x) = ∑ k : Gal(K/F), k • (θ * g • x) :=
+    Finset.smul_sum.trans (Fintype.sum_equiv (.mulLeft j) _ _ fun _ => smul_smul ..)
+  obtain ⟨t, e⟩ := Algebra.IsInvariant.isInvariant (A := 𝓞 F) (∑ k : Gal(K/F), k • (θ * g • x)) fixed
   exact e ▸ mem_map_of_mem _ (mem_comap.2 (e ▸ _root_.sum_mem fun k _ => mem k (mul_mem_left _ _ (mem g m))))
 
 theorem nrm_frac (h : Away L.r 𝔞) : nrm Gal(K/F) (frac 𝔞) = frac ((relNorm (𝓞 F) 𝔞).map (algebraMap _ (𝓞 K))) := by

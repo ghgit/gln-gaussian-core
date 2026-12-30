@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.MaassForms.HardSubspace.WordCount
 import GaussianModel.MaassForms.HardSubspace.Volume.ExtremalVolume
 import GaussianModel.MaassForms.HardSubspace.Volume.Halving
@@ -59,7 +60,7 @@ theorem exists_moved {T : Letters (B × ι)} {S : Letters (Site B ι k)} {l : �
   have bot : len r (blocks B ι N (low (k := k) 0)) ≤ 2 * len r (exchange e) :=
     (rank h).len_le_twice e.symm (whole _).symm (by simp) fun x b =>
       ⟨fun s => (fun w => if low 0 w then (b s).1 else (x s).1 w, (x s).2), fun s => ((x s).1 fun _ => false, (b s).2), fun j => by
-        ext <;> simp [blocks, e, split, z] <;> grind⟩
+        ext <;> simp [blocks, e, split, z] <;> (clear * -; grind)⟩
   grw [(rank h).le_len c0 c1 (dear.trans eq.ge), top, len_blocks (rank h) hq fun t s => letter_mem ⟨s, _, new t, rfl⟩, bot]
 
 instance hasVolumes [HasCostBitMergeColengthBound] : HasVolumes := by

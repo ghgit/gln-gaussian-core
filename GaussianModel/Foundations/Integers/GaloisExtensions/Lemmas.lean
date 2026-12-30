@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Integers.Basic
 import GaussianModel.Foundations.Galois.Quotient
 import GaussianModel.Foundations.Galois.Label.DirectIntegral
@@ -41,7 +42,7 @@ theorem exists_lie_near (E : GalExt K N G) (r : K.Rich) {B : Ω.Sub ι} (b : N B
   let E₁ : GalExt F N π.ker := ⟨fun g => E g, fun _ => E.mem _, E.one_apply, fun _ _ => E.mul_apply _ _,
     fun h => (E.continuous h).comp continuous_subtype_val, fun g h => Subtype.ext (E.faithful g h), by simp [m]⟩
   obtain ⟨A, a, d⟩ := ((Theory.out Ω).facts E₁ ⟨r.packings.mono E'.le, (f.swaps le_rfl r.swaps).mono E'.le E₁.le⟩).near_fixed b
-    fun g => (small g g.2).le
+    fun g => (show dist B (E g B) < ε / 3 from small g g.2).le
   exact ⟨H, _, _, inferInstance, s.compactSpace c, π, F, E', lie, s, m, e, A, a, by linarith⟩
 
 end

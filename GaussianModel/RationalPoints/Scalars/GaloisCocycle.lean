@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Scalars.Field
 import GaussianModel.Foundations.Galois.Label.JointLabel
 
@@ -54,7 +55,7 @@ theorem mem_agree : x ∈ agree ρ ρ' ↔ ∀ a, ρ a x = ρ' a x := by
 
 variable {ρ ρ'} in
 theorem apply_mem_agree {f} (c : ∀ a, Commute (ρ a) f) (c' : ∀ a, Commute (ρ' a) f) (h : x ∈ agree ρ ρ') : f x ∈ agree ρ ρ' :=
-  mem_agree.2 fun a => by rw [← mul_apply, c a, ← mul_apply, c' a, mul_apply, mem_agree.1 h, mul_apply]
+  mem_agree.2 fun a => by rw [← Lin.Map.mul_apply, c a, ← Lin.Map.mul_apply, c' a, Lin.Map.mul_apply, mem_agree.1 h, Lin.Map.mul_apply]
 
 variable [IsGalois k E]
 
@@ -88,7 +89,7 @@ variable (c : ∀ a b, Commute (ρ a) (ρ' b))
 include c
 
 theorem glue_mem (σ : Gal(E/k)) (x) : glue (ρ.comp σ) ρ' x ∈ agree (ρ.comp σ) ρ' := mem_agree.2 fun a => by
-  rw [← mul_apply, mul_glue, ← commute_glue (ρ := ρ.comp σ) (fun _ => (c _ a).symm) fun _ => (Commute.all ..).map ρ']; rfl
+  rw [← Lin.Map.mul_apply, mul_glue, ← commute_glue (ρ := ρ.comp σ) (fun _ => (c _ a).symm) fun _ => (Commute.all ..).map ρ']; rfl
 
 theorem glue_mem_agree {ρ₂ ρ₃ : E →ₐ[k] L.Map Unit Unit} (σ : Gal(E/k)) (h : x ∈ agree ρ₂ ρ₃)
     (c₂ : ∀ a b, Commute (ρ₂ a) (ρ b) ∧ Commute (ρ₂ a) (ρ' b)) (c₃ : ∀ a b, Commute (ρ₃ a) (ρ b) ∧ Commute (ρ₃ a) (ρ' b)) :
@@ -197,7 +198,7 @@ theorem exists_root [IsGalois k E] [MeasurableSpace Gal(E/k)] [BorelSpace Gal(E/
     | C b => simp; rfl
     | add p q h h' => simp [add_smul, h, h']
     | monomial n b ih =>
-      rw [pow_succ, ← mul_assoc, Polynomial.eval₂_mul_X, map_mul, map_mul τ, map_mul ρ, mul_apply, Polynomial.aeval_X, ← f₁ h,
+      rw [pow_succ, ← mul_assoc, Polynomial.eval₂_mul_X, map_mul, map_mul τ, map_mul ρ, Lin.Map.mul_apply, Polynomial.aeval_X, ← f₁ h,
         ScalarField.toMap_apply, map_ksmul, ← ih, mul_comm, mul_smul]
   simpa [root, ScalarField.toMap_apply] using this p
 

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.MaassForms.AdicConstants.OneNumberField.AdmissibleOperators
 import GaussianModel.Foundations.Cube.InfinitelyManySites.FiniteStage
 
@@ -23,7 +24,7 @@ theorem small_part {a : Cube.Adm s S} {E} (h : Small a.1 E) (p) : (coeffs s S).S
 
 theorem nonempty_wideStage (F : Fibre s (coeffs s S) (places S) C D) (hD : 0 < D) : Nonempty (WideStage s S C D) := by
   obtain ⟨p, deg, const, graph⟩ := F.lengths.exists_pre F.top_mem (𝒟 := finsuppDivisors K) (fun q => (part S q).comp (finsuppDivisors K).group.subtype) (by
-    rintro (_ | _) E E'; exacts [mul_min_of_nonneg _ _ (by positivity), rfl])
+    rintro (_ | _) E E'; exacts [mul_min_of_nonneg _ _ (inv_nonneg.2 (Nat.cast_nonneg (Module.finrank ℚ K))), rfl])
   refine ⟨⟨F, p, fun E h => (deg _).trans ((sum_part S h).trans (degree_divisor E).symm),
     F.q_mem hD ?_ fun j => (const j).imp_right le_of_eq, fun r => (graph r).imp fun G h => ⟨h.1, h.2.1, ?_⟩⟩,
     fun g a => (graph _).imp fun G h => ⟨h.1, h.2.1, fun E l => h.2.2 _ fun q => Subring.subset_closure ⟨a, g, _, small_part l q, rfl⟩⟩⟩

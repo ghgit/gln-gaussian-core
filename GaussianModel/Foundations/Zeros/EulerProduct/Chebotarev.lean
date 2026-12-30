@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.RiemannZeta.PrimeCounting
 import GaussianModel.Foundations.Zeros.HarmonicAnalysis.TestFunctions
 
@@ -93,7 +94,7 @@ theorem eventually_lt (k : Continuous A) (c : HasCompactSupport A) (comm : ∀ x
       (integrable_haar (by fun_prop)) (integrable_haar (by fun_prop)) fun _ => (le _).1)) (by positivity)
   · refine (((finite_Iio N).union (upTo (x + L)).finite_toSet).preimage Nat.Primes.coe_nat_injective.injOn).subset fun p n =>
       (lt_or_ge p.1 N).imp_right fun k => mem_upTo.2 ⟨?_, p.2⟩
-    have := (le_norm_self _).trans_lt (mem_ball_zero_iff.1 (l (subset_tsupport _ (right_ne_zero_of_mul n))))
+    have : Z.pos (θ p * Z.real (-x)) < L := (le_norm_self _).trans_lt (mem_ball_zero_iff.1 (l (subset_tsupport _ (right_ne_zero_of_mul n))))
     rw [Z.pos_mul, Z.pos_real, pos p p.2 k] at this; linarith
 
 theorem chebotarev (A : Z → ℝ) (k : Continuous A) (c : HasCompactSupport A) (comm : ∀ x y, A (x * y) = A (y * x)) :

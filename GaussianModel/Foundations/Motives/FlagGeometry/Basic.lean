@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Motives.FlagGeometry.Defs
 
 noncomputable section
@@ -179,17 +180,19 @@ theorem isIn [l.NeBot] (c : IsClosed {a | P a}) (m : ∀ᶠ i in l, (y i).In P) 
 protected theorem map {f : Map α β} (s : f.IsSpec) : Converges (fun i => (y i).map f) l (a.map f) := of_le h (.of_forall fun _ => s.d2_le ..)
 
 protected theorem smul {c : ι → ℝ} {d : ℝ} (t : Tendsto c l (𝓝 d)) : Converges (fun i => c i • y i) l (d • a) :=
-  converges_iff.2 ((Sq.continuous_smul.tendsto _).comp (t.prodMk_nhds h.sq))
+  have k : Tendsto (fun i => Sq.mk (c i • y i)) l (𝓝 ⟨d • a⟩) := (Sq.continuous_smul.tendsto (d, (⟨a⟩ : Sq α))).comp (t.prodMk_nhds h.sq)
+  converges_iff.2 k
 
 protected theorem shift {c : ι → ℝ} {d : ℝ} (t : Tendsto c l (𝓝 d)) : Converges (fun i => (y i).shift (c i)) l (a.shift d) :=
-  converges_iff.2 ((Sq.continuous_shift.tendsto _).comp (h.sq.prodMk_nhds t))
+  have k : Tendsto (fun i => Sq.mk ((y i).shift (c i))) l (𝓝 ⟨a.shift d⟩) := (Sq.continuous_shift.tendsto ((⟨a⟩ : Sq α), d)).comp (h.sq.prodMk_nhds t)
+  converges_iff.2 k
 
 theorem unique [l.NeBot] (h' : Converges y l b) : a = b := tendsto_nhds_unique h.tendsto h'.tendsto
 
 include k
 
 protected theorem d2 : Tendsto (fun i => d2 (y i) (z i)) l (𝓝 (d2 a b)) := h.sq.dist k.sq
-protected theorem pair : Tendsto (fun i => pair (y i) (z i)) l (𝓝 (pair a b)) := (Sq.continuous_pair.tendsto _).comp (h.sq.prodMk_nhds k.sq)
+protected theorem pair : Tendsto (fun i => pair (y i) (z i)) l (𝓝 (pair a b)) := (Sq.continuous_pair.tendsto ((⟨a⟩ : Sq α), (⟨b⟩ : Sq α))).comp (h.sq.prodMk_nhds k.sq)
 
 variable [CompleteSpace α]
 
