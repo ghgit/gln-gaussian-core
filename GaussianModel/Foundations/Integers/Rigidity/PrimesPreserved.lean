@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Integers.Rigidity.FlowEquivariance
 import GaussianModel.Foundations.Integers.Rigidity.TranslateBounds
 import GaussianModel.Foundations.Integers.Rigidity.IntegerPowers
@@ -19,9 +20,12 @@ def Moves (x : b.Valued F) : Prop := x (b.A (line.real 1)) ≠ x (b.A 1)
 theorem PrimePoints.exists_prime (P : PrimePoints b) {x : b.Valued F} (ne : Moves x) {t} (pos : 0 < t) (m : line.real t ∈ b.periods x) :
     ∃ (q : Nat.Primes) (k : ℕ), b.periods x = zpowers (line.real (Real.log q)) ∧ Real.exp t = (q.1 ^ k : ℕ) := by
   obtain ⟨ℓ, n, e⟩ : ∃ ℓ ≥ 0, b.periods x = zpowers (line.real ℓ) := by
-    obtain d | ⟨a, e⟩ := (toAddSubgroup' ((b.periods x).comap line.realHom)).dense_or_cyclic
+    obtain d | ⟨⟨a, ha⟩, gen⟩ := (toAddSubgroup' ((b.periods x).comap line.realHom)).dense_or_cyclic
     · exact (ne (by simpa using (b.mem_periods (u := line.real 1)).1 (((b.isClosed_periods x).preimage line.continuous_real).closure_subset (d 1)) _ (b.alg_code 1))).elim
-    rw [← AddSubgroup.zmultiples_eq_closure, ← zmultiples_abs] at e
+    have e : toAddSubgroup' ((b.periods x).comap line.realHom) = AddSubgroup.zmultiples a := le_antisymm (fun y hy => by
+      obtain ⟨k, q⟩ := gen ⟨y, hy⟩
+      exact AddSubgroup.mem_zmultiples_iff.2 ⟨k, congrArg Subtype.val q⟩) (AddSubgroup.zmultiples_le.2 ha)
+    rw [← zmultiples_abs] at e
     exact ⟨|a|, abs_nonneg a, Subgroup.ext fun z => SetLike.ext_iff.1 e (line.pos z)⟩
   obtain ⟨k, h⟩ := mem_zpowers_iff.1 (e ▸ m)
   obtain rfl : k * ℓ = t := by simpa using congrArg line.pos h

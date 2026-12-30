@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Cube.Centre.ConstantLengths
 import GaussianModel.MaassForms.HardSubspace.NeutralFlag.Length
 
@@ -90,7 +91,7 @@ theorem tendsto_ℓ (m : Matrix ι κ (RealShiftAlgebra (Matrix s s A))) (X : κ
   have e1 {ι : Type} (e : ℝ) (m : Matrix ι κ (RealShiftAlgebra (Matrix s s A))) : (sh (Matrix s s A) e • m).map (Θ (eps k)) = pi A s (eps k * e) • m.map (Θ (eps k)) :=
     Matrix.ext (by simp)
   have e2 (e : ℝ) (m : Matrix ι κ (Entry A s)) : pi A s e • m * pi A s (-e) • (1 : Matrix κ κ (Entry A s)) = m :=
-    Matrix.ext fun i j => by simp [mul_apply, one_apply, ← shift_comm e (m i _), mul_assoc, ← shift_add, -Matrix.smul_mul]
+    Matrix.ext fun i j => by simp [Matrix.mul_apply, Matrix.one_apply, ← shift_comm e (m i _), mul_assoc, ← shift_add, -Matrix.smul_mul]
   rw [approx, approx, Matrix.map_mul, e1, e1, Matrix.map_one _ (map_zero _) (map_one _), mul_neg, e2] at this
   rw [div_le_iff₀ (eps_pos k)]
   exact this.trans ((len_shift_le _ (fun j => (X j).2 n) (mul_nonneg (eps_pos k).le h0)).trans_eq (by ring))
@@ -160,7 +161,7 @@ theorem ℓ_one [DecidableEq κ] : c.ℓ p ((1 : Matrix κ κ (Matrix s s A)).ma
   rw [approx, map_single]; simpa using len_shift_le (place G c.covers p i.1) (fun j => (X j).2 i.2) le_rfl
 
 theorem isLength : IsLength (order s Φ (p.elim (zero K) v)) c.ρ (c.ℓ p) where
-  sh_mem e h := Subring.subset_closure ⟨1, e, fun i j => by rw [one_apply]; split; exacts [small_one h, Volume.small_nil], rfl⟩
+  sh_mem e h := Subring.subset_closure ⟨1, e, fun i j => by rw [Matrix.one_apply]; split; exacts [small_one h, Volume.small_nil], rfl⟩
   bounded x := (eventually_order (c.bounded p) x).exists
   nonneg m X := c.ℓ_nonneg p X m
   left a m X h := le_of_tendsto_of_tendsto' (c.tendsto_approx ..) (c.tendsto_approx ..) fun _ =>

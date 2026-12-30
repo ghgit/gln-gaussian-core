@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Graphs.SubspaceDrift
 import GaussianModel.Foundations.Slopes.TensorSlopes02
 
@@ -167,11 +168,12 @@ theorem ht_tr_le (e : c.Expr Y) (u : Z) : ht (c.tr u Y) ≤ Z.exp u * ht Y := by
   simp only [c.tr_one] at s1
   have r0 : 0 < rk X := rX ▸ pow_pos r _
   rw [← s1, ← s u, ← rX, one_sub_div r0.ne', ← mul_div_assoc, div_lt_div_iff_of_pos_right r0] at bad
-  refine bad.not_ge (le_trans ?_ (key.trans (measureReal_mono fun y (m : y < _) => (le_abs' (a := d) (b := y / (j + 1) + h)).2 (.inl ?_))))
-  · refine mul_le_mul_of_nonneg_left (sub_le_sub_left (measureReal_mono fun y (m : _ ≤ y) =>
-      (le_abs' (a := d) (b := y / (j + 1) + h')).2 (.inr ?_)) _) hρ.le
+  refine bad.not_ge (le_trans ?_ (key.trans ?_))
+  · refine mul_le_mul_of_nonneg_left (sub_le_sub_left ?_ _) hρ.le
+    refine measureReal_mono fun y (m : _ ≤ y) => (le_abs' (a := d) (b := y / (j + 1) + h')).2 (.inr ?_)
     rw [← sub_le_iff_le_add, le_div_iff₀ n0]; linarith
-  · rw [← le_sub_iff_add_le, div_le_iff₀ n0]; linarith
+  · refine measureReal_mono fun y (m : y < _) => (le_abs' (a := d) (b := y / (j + 1) + h)).2 (.inl ?_)
+    rw [← le_sub_iff_add_le, div_le_iff₀ n0]; linarith
 
 theorem ht_tr (e : c.Expr Y) (u : Z) : ht (c.tr u Y) = Z.exp u * ht Y := (ht_tr_le c e u).antisymm <| by
   simpa [le_inv_mul_iff₀ (Z.exp_pos u)] using ht_tr_le c (c.expr_tr u e) u⁻¹

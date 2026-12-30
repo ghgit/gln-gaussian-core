@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Hecke.Characters
 import GaussianModel.Foundations.Hecke.Landau
 import GaussianModel.Foundations.Hecke.Poles
@@ -26,8 +27,8 @@ theorem series_rat {s : ℂ} (h : 1 < s.re) : (1 : Hecke ℚ).series s = riemann
     rcases eq_or_ne n 0 with rfl | z
     · simp [zero_cpow (ne_zero_of_one_lt_re h)]
     · rw [Hecke.one_χ (by simpa)]
-  · let e := Rat.ringOfIntegersEquiv.symm
-    refine ⟨(𝔞.comap e).absNorm, .trans ?_ (Ideal.map_comap_of_surjective e e.surjective 𝔞)⟩
+  · let e : ℤ →+* 𝓞 ℚ := Rat.ringOfIntegersEquiv.symm.toRingHom
+    refine ⟨(𝔞.comap e).absNorm, .trans ?_ (Ideal.map_comap_of_surjective e Rat.ringOfIntegersEquiv.symm.surjective 𝔞)⟩
     conv_rhs => rw [← Int.ideal_span_absNorm_eq_self (𝔞.comap e), Ideal.map_span, Set.image_singleton, map_natCast]
 
 theorem zeta (rh : (1 : Hecke ℚ).RiemannHypothesisForCharacter) : _root_.RiemannHypothesis := by

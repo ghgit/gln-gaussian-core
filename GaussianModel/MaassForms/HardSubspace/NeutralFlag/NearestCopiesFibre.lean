@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Cube.Centre.ViewFromLattice
 import GaussianModel.MaassForms.HardSubspace.NeutralFlag.LayersShortSubspaces
 import GaussianModel.MaassForms.HardSubspace.NeutralFlag.ModuleLimit
@@ -84,7 +85,7 @@ theorem vol_unit (ι : Type) [Fintype ι] : (base G).measure.vol (sum (fun _ : �
     exact ⟨o, (congrArg _ e).trans ((base G).measure.vol_span o)⟩
   have add (μ ι κ : Type) [Fintype μ] [Fintype ι] [Fintype κ] (h : Fintype.card μ = Fintype.card (ι ⊕ κ)) : V μ = V ι + V κ := by
     rw [(o μ).2, (o ι).2, (o κ).2, ← (base G).measure.add _ _ (o ι).1 (o κ).1, fromBlocks_one]
-    exact ((base G).measure.congr (o _).1 (Fintype.equivOfCardEq h) (Fintype.equivOfCardEq h) (by simp [one_apply])).2
+    exact ((base G).measure.congr (o _).1 (Fintype.equivOfCardEq h) (Fintype.equivOfCardEq h) (by simp [Matrix.one_apply])).2
   have z n : V (Fin n) = 0 := by
     induction n with
     | zero => linarith [add (Fin 0) (Fin 0) (Fin 0) rfl]

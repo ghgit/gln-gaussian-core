@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.TestFunctions.ZeroCountGrowth
 
 noncomputable section
@@ -128,7 +129,7 @@ theorem eventually_eval (h : Converges l F f) (pos : 0 < ε) : ∀ᶠ i in l, �
 theorem Gives.of_smooth {𝓔 : Energy Z} (G : S.Gives 𝓔) (h : Smooth ψ) (k : HasCompactSupport ψ) : 𝓔.Fin ψ ∧ 𝓔.E ψ = S.energy ψ := by
   have o := IsOpenProfile.of_continuous h.continuous k h.nonneg
   have s : HasSum (fun π : (Z → ℂ) × ℝ => S.m π.1 π.2 * normSq π.1 π.2 ψ) (2 * S.energy ψ) :=
-    (hasSum_subtype_iff_of_support_subset (Function.support_mul_subset_left _ _)).1 <| ((hasSum_energy h.test).mul_left 2).congr_fun fun π =>
+    (hasSum_subtype_iff_of_support_subset (s := {π : (Z → ℂ) × ℝ | S.m π.1 π.2 ≠ 0}) (Function.support_mul_subset_left _ _)).1 <| ((hasSum_energy (S := S) h.test).mul_left 2).congr_fun fun π =>
       show π.m * normSq π.char π.t ψ = _ by rw [normSq_eq_cls o.isBdd]; ring
   have f := G.fin o s.summable
   exact ⟨f, by linarith [s.unique (G.hasSum f)]⟩

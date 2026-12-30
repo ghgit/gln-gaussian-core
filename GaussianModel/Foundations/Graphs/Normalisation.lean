@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Graphs.OrderScale
 import GaussianModel.Foundations.Graphs.Defs
 
@@ -47,7 +48,7 @@ theorem exists_scale_smul : ∀ᶠ y in c.generic, ∀ τ : Z, ∃ g ≥ 0, ∀�
   filter_upwards [I.ae_sound y, I.ae_sound (τ • y)] with v s s'
   by_cases m : v ∈ y.Ω univ
   · simp [I.scale_eq (s' (o ▸ m)), meet_smul, Point.offset_smul m, h v (s m)]
-  · rw [scale, scale, indicator_of_notMem fun h => m (o ▸ h.1), indicator_of_notMem fun h => m h.1, mul_zero]
+  · rw [scale, scale, indicator_of_notMem (s := I.sound (τ • y)) fun h => m (o ▸ h.1), indicator_of_notMem (s := I.sound y) fun h => m h.1, mul_zero]
 
 theorem scale_smul : ∀ᶠ y in c.generic, ∀ τ : Z, ∀ᵐ v, I.scale (τ • y) v = Z.exp τ * I.scale y v := by
   obtain ⟨m, hm⟩ := I.exists_spread
@@ -89,7 +90,7 @@ theorem exists_preserving : ∃ k > 0, ∀ᶠ y in c.generic,
     refine lintegral_congr fun σ => ?_
     rw [← mul_assoc, ← ENNReal.ofReal_mul (Z.exp_pos _).le, mul_comm (Z.exp τ⁻¹), ← Z.exp_mul, mul_inv_cancel_right]⟩
   obtain ⟨r, hr⟩ : ∃ r : NNReal, μ = r • volume := ⟨μ.inv.haarScalarFactor volume, by
-    ext S; simpa using congrArg (· S⁻¹) (Measure.isMulLeftInvariant_eq_smul μ.inv volume)⟩
+    ext S; open scoped Pointwise in simpa using congrArg (· S⁻¹) (Measure.isMulLeftInvariant_eq_smul μ.inv volume)⟩
   have r0 : r ≠ 0 := by
     rintro rfl
     have := ae_neBot.2 (I.spread_ne_zero hm)

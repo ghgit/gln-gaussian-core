@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.LargeExtensions.Roots.DirectImage
 import GaussianModel.Foundations.LargeExtensions.Roots.FiniteHeight
 import GaussianModel.Foundations.Galois.Label.IndependentProducts
@@ -78,7 +79,7 @@ theorem rk_inf_conjugate [MeasurableSpace G] [BorelSpace G] {u} (n : E.NormalBas
       rw [← j.eq_iff, h, j.map_bot, ← w.empty]; congr 1; ext p; simpa using cover (mem_univ _))
     fun g => j.le_iff.1 <| by
       rw [Cut.part, pow_unit, j.map_inf, wZ, e, ← w.inter (measurable_fst v.measurableSet) (mO g), j.map_perm, eZ', ← u.image_apply, ← snd, w.map_apply (v' g)]
-      refine w.mono (measurable_snd (v' g)) fun ⟨t, x⟩ ⟨(h : s < r t), (k : dist _ B < _)⟩ => show s' g < r (g⁻¹ * x) from ?_
+      refine w.mono (measurable_snd (v' g)) fun ⟨t, x⟩ ⟨(h : s < r t), (k : dist (E (g⁻¹ * (x * t⁻¹)) B) B < ε / 2)⟩ => show s' g < r (g⁻¹ * x) from ?_
       rw [← (E t).dist_eq (E.mem _ m) m, ← E.mul_apply _ _ m, mul_assoc, inv_mul_cancel_right] at k
       have := neg_le_of_abs_le ((abs_rk_sub_le ..).trans (dist_inf_inf (j Y) (E (g⁻¹ * x) B) (j Y) (E t B)))
       rw [dist_self] at this; simp only [r] at *; linarith [hs.1, (hs' g).2]

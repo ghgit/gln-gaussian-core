@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Cube.RingAction
 import GaussianModel.MaassForms.HardSubspace.CompatibleFlags
 
@@ -93,7 +94,7 @@ theorem letter_mem_turn {g : Matrix s s ℤ} (l : ∀ x ∈ X, g.map (Int.cast :
   simp only [act_apply, Pi.smul_apply, Finset.smul_sum, smul_smul]
   rw [Finset.sum_comm]; congr! 1 with j
   simp only [smul_comm (exchange A s k _), ← smul_assoc, ← Finset.sum_smul]
-  congr 1; ext; simp [exchange, single_apply, mul_apply, Matrix.sum_apply, ite_and, -zsmul_eq_mul]
+  congr 1; ext; simp [exchange, single_apply, Matrix.mul_apply, Matrix.sum_apply, ite_and, -zsmul_eq_mul]
 
 variable [Ranked L]
 

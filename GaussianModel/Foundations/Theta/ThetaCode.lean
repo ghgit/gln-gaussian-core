@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Theta.HeightOfValue
 import GaussianModel.Foundations.Limit.Basic
 
@@ -17,7 +18,7 @@ theorem exists_sample {β : Type} {G : Adele K → β} (s : IsStep G) (e : 0 < �
     simp only [w, ← smul_eq_mul, ← integral_indicator_const _ (m _)]
     rw [← integral_finsetSum _ fun b _ => (integrable_const _).indicator (m b)]
     refine integral_congr_ae (ae_mem_cube.mono fun z m => .symm <| (Fintype.sum_eq_single ⟨G z, z, m, rfl⟩ fun b n => ?_).trans (by simp [m]))
-    exact Set.indicator_of_notMem (fun h => n (Subtype.ext h.2.symm)) _
+    exact Set.indicator_of_notMem (s := {z ∈ cube K 1 | G z = b}) (fun h => n (Subtype.ext h.2.symm)) _
   have one : ∑ b, w b = 1 := by simpa using (I 1).symm
   have t b := tendsto_nat_floor_mul_div_atTop (a := w b) measureReal_nonneg
   have := tendsto_finsetSum univ fun b _ => (((t b).div (tendsto_finsetSum univ fun b _ => t b) (by simp [one])).sub_const (w b)).abs

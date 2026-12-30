@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.ThetaDivisor.ImposingZeros
 
 noncomputable section
@@ -83,7 +84,8 @@ theorem defect_le_update (a : Adm s n f) (m : y ∈ s) {φ : Test Z} (q : 0 ≤ 
   obtain ⟨x, x', k, fit, -⟩ := h.split hy
   obtain ⟨ε, p, k⟩ := k.room
   choose b hb using fun j => T.exists_fits (lt_add_of_pos_right (μ (f j)) p)
-  obtain ⟨v, hv⟩ := φ.bdd.compact.bddAbove_image (f := fun z => ∑ j ∈ t, (b j + Z.exp z * x' j)) (by fun_prop)
+  have cont : Continuous fun z : Z => ∑ j ∈ t, (b j + Z.exp z * x' j) := by fun_prop
+  obtain ⟨v, hv⟩ := φ.bdd.compact.bddAbove_image cont.continuousOn
   have p' : 0 < (w y - n y) / 3 := div_pos (h.pos m) three_pos
   obtain ⟨c, hf⟩ := T.exists_fits (lt_add_of_pos_right (μ (f y)) p')
   obtain ⟨c', hφ⟩ := T.exists_fits (lt_add_of_pos_right (μ φ) p')

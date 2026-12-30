@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Motives.Readings.Splitting.GradedLimits
 import GaussianModel.Foundations.Motives.Readings.Splitting.Conditioning
 
@@ -44,7 +45,7 @@ theorem comm {S T a b} (d : Disjoint S T) (h : a ∈ R.gen S) (k : b ∈ R.gen T
 
 theorem lies_proj : Lies R.gen ξ.support fun p => R.proj (ξ.mapDomain p) t :=
   ⟨.of_forall fun p => .inr ⟨_, t, fun i m => notMem_support_iff.1 fun k => m (by simpa using mapDomain_support k), rfl⟩,
-    fun h => .of_forall fun p => by rw [mapDomain_congr (f := p ∘ _) (g := p) fun s m => congrArg p (h s m)]⟩
+    fun h => .of_forall fun p => by rw [mapDomain_congr rfl (f := p ∘ _) (g := p) fun s m => congrArg p (h s m)]⟩
 
 theorem eventually_moves {γ : Gate Site (Fin ℓ)} {I : Finset Site} (g : GateOn I γ.1) : ∀ᶠ p in apart, Moves p I γ (push p γ) :=
   let ⟨S, h⟩ := exists_push (I' := ℕ) γ; (eventually_injOn (S ∪ I)).mono fun _ i => h g (by simpa using i)

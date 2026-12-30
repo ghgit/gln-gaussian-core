@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.TestFunctions.BlaschkePaleyWiener
 import GaussianModel.RationalPoints.TestFunctions.PrincipalProfiles
 
@@ -181,7 +182,7 @@ theorem exists_finTest_of_mem (lie : Z.Lie) (h : f ∈ flowTestFunctions Z) (pos
 theorem exists_finTest_near (lie : Z.Lie) (c : Continuous f) (k : HasCompactSupport f) (pos : 0 < ε) :
     ∃ g, S.FinTest g ∧ ∀ z, |g z - f z| ≤ ε * decay z := by
   obtain ⟨r, b⟩ := k.exists_bound_of_continuousOn Z.continuous_pos.continuousOn
-  have sub : tsupport f ⊆ Z.pos ⁻¹' Metric.ball 0 (r + 1) := fun z m => mem_ball_zero_iff.2 (by linarith [b z m])
+  have sub : tsupport f ⊆ Z.pos ⁻¹' Metric.ball 0 (r + 1) := fun z m => mem_ball_zero_iff.2 ((b z m).trans_lt (lt_add_one r))
   obtain ⟨B, m, s, l⟩ := flowTestFunctions.dense c k Metric.isOpen_ball sub (ε := ε / 2 / Real.exp (2 * (r + 1))) (by positivity)
   obtain ⟨g, h, a⟩ := exists_finTest_of_mem (S := S) lie m (half_pos pos)
   refine ⟨g, h, fun z => ?_⟩

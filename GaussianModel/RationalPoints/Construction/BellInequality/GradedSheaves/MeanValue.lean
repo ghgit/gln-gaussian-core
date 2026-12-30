@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.BellInequality.GradedSheaves.ProductIdentities
 import GaussianModel.RationalPoints.Construction.BellInequality.GradedSheaves.Product.Main
 import GaussianModel.RationalPoints.Construction.BellInequality.GradedSheaves.Labels.Events
@@ -96,7 +97,7 @@ theorem spreads : R.limit.Spreads y e u₁ (D / ‖e‖ ^ 2) := by
   have := (T.identities plain flat G G₂ a₁ a₂ π₁ π₂ onto e₁ e₂ hu mul h₂
     (.of q x₁ x₂ (π₁ := .mk' π₁ (map_add _)) (π₂ := .mk' π₂ (map_add _)) (by simpa [hu] using T.labelled) h₂ e₁ (fun _ _ => rfl) h inv event) inv C).2
   rwa [Measure.restrict_congr_set (s := {m : Matrix _ _ ℂ × Prop | m.2}) (t := {m : Matrix (_root_.Fin 2) (_root_.Fin 2) ℂ × Prop | m.2 ∧ (m.1 1 1).re ≤ C})
-    (bound.mono fun _ h => propext (iff_self_and.2 h))]
+    (bound.mono fun _ h => iff_self_and.2 h)]
 
 theorem mean : ∫ m, (m () ()).re ∂η.law = 2 * D := by
   obtain ⟨g, d⟩ := Site.exists_disjoint W'.countable W'.countable

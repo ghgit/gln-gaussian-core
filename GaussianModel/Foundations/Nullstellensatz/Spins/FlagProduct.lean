@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Statement.Nullstellensatz.MeanField
 
 noncomputable section
@@ -103,7 +104,7 @@ theorem rk_times (t) : rk (times y z t) = (joint y z).real {p | t ≤ p.1 * p.2}
   have pos := (ae_fst y z hy.ae).and (ae_snd y z hz.ae)
   obtain t0 | t0 := le_or_gt t 0
   · rw [show times y z t = ⊤ by simpa [hy.eq_top, hz.eq_top] using inf_le_times hy hz le_rfl le_rfl (c := t) (by simpa), ← joint_univ y z]
-    exact measureReal_congr (pos.mono fun p h => propext (iff_of_true trivial (t0.trans (mul_nonneg h.1 h.2))))
+    exact measureReal_congr (pos.mono fun p h => iff_of_true trivial (t0.trans (mul_nonneg h.1 h.2)))
   have e s (s0 : 0 < s) : (joint y z).real {p | ∃ q : ℚ, Real.exp q ≤ p.1 ∧ s / Real.exp q ≤ p.2} = rk (Times.steps y z s) := by
     rw [Times.steps, ite_eq_right s0.not_ge]
     refine tendsto_nhds_unique (Tendsto.congr (Times.joint_stairs y z (fun _ _ _ => by gcongr) fun _ _ _ => by gcongr) ?_)
@@ -113,7 +114,7 @@ theorem rk_times (t) : rk (times y z t) = (joint y z).real {p | t ≤ p.1 * p.2}
     · exact (eventually_mem_finset h.choose).mono fun A m => iff_of_true ⟨_, m, h.choose_spec⟩ h
     · exact .of_forall fun A => iff_of_false (fun ⟨q, _, k⟩ => h ⟨q, k⟩) h
   trans (joint y z).real {p | 0 ≤ p.1 ∧ t ≤ p.1 * p.2}
-  swap; · exact measureReal_congr (pos.mono fun p h => propext (and_iff_right h.1))
+  swap; · exact measureReal_congr (pos.mono fun p h => and_iff_right h.1)
   refine tendsto_nhds_unique (tendsto_rk (Times.tendsto hy hz t))
     (.congr' (mem_of_superset (Ioo_mem_nhdsLT t0) fun s h => e s h.1) (tendsto_real _ (fun _ => by measurability) fun p => ?_))
   by_cases h : 0 ≤ p.1 ∧ t ≤ p.1 * p.2

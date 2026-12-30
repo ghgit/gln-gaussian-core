@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Elliptic.Sites.Basic
 import GaussianModel.RationalPoints.Elliptic.GroupLaw.Defs
 import GaussianModel.RationalPoints.Elliptic.Algebra.FibreRanks
@@ -22,7 +23,8 @@ theorem line_add (h : Morphism φ) (h' : Morphism ψ) : (P fun p => line (φ p +
   have a := h.pull .line
   have b := h'.pull .line
   have T := (a.tensor a).tensor (b.tensor b)
-  rw [addLine, ← P.tensor_eq a a, ← P.tensor_eq b b, ← P.tensor_eq (a.tensor a) (b.tensor b), ← P.apply_submoduleDirectSum_eq_prod T T, ← scalarMap_toK_eq_map (k := k)]
+  rw [addLine]; dsimp only
+  rw [← P.tensor_eq a a, ← P.tensor_eq b b, ← P.tensor_eq (a.tensor a) (b.tensor b), ← P.apply_submoduleDirectSum_eq_prod T T, ← scalarMap_toK_eq_map (k := k)]
   refine P.image _ (T.subbundle_directSum T) ((h.add h').pull .line) fun p => SetLike.ext fun v => ?_
   rw [exists_addLaws.choose_spec, Submodule.mem_span_range_iff_exists_fun]
   simp only [line, tensor_span_singleton, Submodule.mem_map, mem_submoduleDirectSum, Submodule.mem_span_singleton, actₗ_apply, act_toK, Mat.add_app, Mat.comp_app,

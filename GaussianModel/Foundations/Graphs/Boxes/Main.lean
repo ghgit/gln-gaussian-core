@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Graphs.Boxes.QuantileSheaves
 import GaussianModel.Foundations.Graphs.Boxes.Castelnuovo
 
@@ -37,7 +38,8 @@ theorem Settled.adj (s : Settled y) (h : IsProfile ψ) (p' : IsProfile φ') (p :
   let e := (Homeomorph.shearMulRight Z).trans ((Homeomorph.inv Z).prodCongr (.refl Z))
   have m : MeasurePreserving e := ((Measure.measurePreserving_inv _).prod (.id _)).comp (measurePreserving_prod_mul ..)
   rw [s.rules.formula h p' p, s.rules.formula h.adj p p', ← m.integral_comp e.measurableEmbedding]
-  congr with ⟨σ, θ⟩
+  refine integral_congr_ae (.of_forall ?_)
+  rintro ⟨σ, θ⟩
   have := Z.exp_pos σ
   have H := s.isEven.smul this (h.1 σ) (p.1 (σ * θ)) (mul_nonneg (inv_pos.2 this).le (p'.1 θ))
   rw [mul_inv_cancel_left₀ this.ne', s.isEven.symm (ψ σ)] at H
@@ -46,6 +48,8 @@ theorem Settled.adj (s : Settled y) (h : IsProfile ψ) (p' : IsProfile φ') (p :
 
 variable (c)
 
+set_option trace.profiler true in
+set_option trace.profiler.threshold 5000 in
 theorem exists_boxes : Nonempty (GraphBoxes c) := by
   obtain ⟨y, s, C, hC, T⟩ := ((eventually_generic_settled c).and (thin c)).exists
   have R := s.rules

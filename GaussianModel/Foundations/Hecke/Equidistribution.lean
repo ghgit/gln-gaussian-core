@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Hecke.LaplaceTransforms
 import GaussianModel.Foundations.Hecke.WeylCriterion
 
@@ -126,7 +127,7 @@ theorem chebyshev : ∃ C > 0, ∀ a b : ℝ, a ≤ b → primeMass {v : DegOne 
   have : primes K (pos ⁻¹' Icc a b) ≤ primes K (⋃ n ∈ Finset.range (⌊b - a⌋₊ + 1), pos ⁻¹' Icc (a + n) (a + n + 1)) := measure_mono fun z m =>
     mem_iUnion₂.2 ⟨⌊pos z - a⌋₊, Finset.mem_range_succ_iff.2 (Nat.floor_mono (by linarith [m.2])),
       by linarith [Nat.floor_le (sub_nonneg.2 m.1)], by linarith [Nat.lt_floor_add_one (pos z - a)]⟩
-  grw [measure_biUnion_finset_le, Finset.sum_le_card_nsmul _ _ _ fun _ _ => le _, primes_apply fun _ m => m.2, nsmul_eq_mul,
+  grw [measure_biUnion_finset_le, Finset.sum_le_card_nsmul _ _ _ fun _ _ => le _, primes_apply (S := pos ⁻¹' Icc a b) fun _ m => m.2, nsmul_eq_mul,
     ENNReal.ofReal_le_iff_le_toReal (by finiteness), ENNReal.toReal_mul, ENNReal.toReal_natCast, Finset.card_range, Nat.cast_succ,
     Nat.floor_le p] at this
   simp only [mem_preimage, pos_primeClass] at this

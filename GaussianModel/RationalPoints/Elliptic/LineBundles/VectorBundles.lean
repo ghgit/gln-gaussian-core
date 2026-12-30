@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Elliptic.Point
 import GaussianModel.RationalPoints.Elliptic.Algebra.FibreRanks
 
@@ -214,7 +215,7 @@ private theorem mul_assoc' : ((A.mul B).mul C).cls = (A.mul (B.mul C)).cls := cl
 
 private theorem mul_add' : (A.mul (B.add C)).cls = ((A.mul B).add (A.mul C)).cls := cls_eq_of_rename (.prodSumDistrib ..) fun p => by
   have e (S : Submodule k (A.ι → k)) (T : Submodule k (B.ι → k)) (U : Submodule k (C.ι → k)) :
-      rename (.prodSumDistrib ..) (tensor S (submoduleDirectSum T U)) = submoduleDirectSum (tensor S T) (tensor S U) := by ext; simp; grind
+      rename (.prodSumDistrib ..) (tensor S (submoduleDirectSum T U)) = submoduleDirectSum (tensor S T) (tensor S U) := by ext; simp; first | grind | aesop
   simp [e, submoduleDirectSum_sup]
 
 private theorem mul_one' : (A.mul (sub (ι := Unit) (.const ⊤))).cls = A.cls := cls_eq_of_rename (.prodPUnit _) fun p => by

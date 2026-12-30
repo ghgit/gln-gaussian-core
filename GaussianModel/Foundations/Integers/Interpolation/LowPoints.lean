@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Integers.Interpolation.CrossingRuleLimit
 import GaussianModel.Foundations.Integers.Interpolation.OpenSets
 import GaussianModel.Foundations.Curve.GenericPointExistence
@@ -87,7 +88,7 @@ theorem exists_low {C : Constants L'} (const : ∀ (ι : Type) [Finite ι] (X : 
     have := continuous_dist_val₂ (X := fun _ => φ (j B)) continuous_fst continuous_const
       ((φ.continuous.comp (ψ.continuous (fun σ => F.act.mem σ m) (F.act.continuous m))).comp continuous_snd)
     refine (((continuous_const (y := rk B)).sub (this.div_const 2)).congr fun x => ?_).div_const _
-    simp [dist_eq_two_mul_excess, excess_eq_rank_sub_rank_inf₂, m]
+    simp [dist_eq_two_mul_excess, excess_eq_rank_sub_rank_inf₂, m]; rfl
   · rintro _ ⟨B, ⟨m, p⟩, rfl⟩ v σ
     exact ⟨div_nonneg (rk_nonneg _) p.le, (div_le_one p).2 ((rk_mono inf_le_left).trans (by simp))⟩
   · rintro _ ⟨B, ⟨m, p⟩, rfl⟩ f cont b l

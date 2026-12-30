@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.Margin.Existence
 
 noncomputable section
@@ -60,7 +61,8 @@ theorem exists_approaches {κ : Type} [Fintype κ] (T : κ → ℝ) (p : κ → 
     rw [integral_finsetSum]
     · congr with k
       refine .trans ?_ (integral_pos_mul (c := fun z => p k z * σ.hom z i j) _ (by simp [polys.real_mul (m k)]))
-      congr with z
+      refine integral_congr_ae (.of_forall fun z => ?_)
+      beta_reduce
       rw [show (t - T k : ℝ) * Z.pos z * I = -(1 / 2) * Z.pos z + -(T k * Z.pos z * I) + (1 / 2 + t * I) * Z.pos z by push_cast; ring]
       simp [φ, Complex.exp_add]; ring
     intro k _

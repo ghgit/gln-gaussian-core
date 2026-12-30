@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Hecke.LaplaceTransforms
 
 noncomputable section
@@ -53,7 +54,7 @@ theorem local_mean {S : ℝ → ℝ} {β : ℝ} (β₀ : 0 ≤ β) (S₀ : ∀ t
     Integrable.mul_bdd i (by fun_prop) (.of_forall fun t => (𝓕 ψ).norm_le_seminorm ℝ _)
   have b : ‖∫ t : ℝ in Ioi 0, exp (-σ * t) * (B β * exp (β * t)) * 𝓕 ψ (t - T)‖ ≤ ∫ t, ‖B β‖ * ‖𝓕 ψ t‖ := by
     have i := (((𝓕 ψ).integrable (μ := volume)).norm.const_mul ‖B β‖).comp_sub_right T
-    refine (norm_integral_le_of_norm_le i.restrict (ae_restrict_of_forall_mem measurableSet_Ioi fun t (p : 0 < t) => ?_)).trans
+    refine (norm_integral_le_of_norm_le i.restrict (ae_restrict_of_forall_mem (s := Ioi (0 : ℝ)) measurableSet_Ioi fun t (p : 0 < t) => ?_)).trans
       ((setIntegral_le_integral i (.of_forall fun t => by positivity)).trans (integral_sub_right_eq_self (‖B β‖ * ‖𝓕 ψ ·‖) T).le)
     rw [mul_left_comm, ← exp_add, norm_mul, norm_mul]; gcongr
     exact mul_le_of_le_one_right (norm_nonneg _) (by simp [norm_exp, p, l.le])
@@ -76,7 +77,7 @@ theorem local_mean {S : ℝ → ℝ} {β : ℝ} (β₀ : 0 ≤ β) (S₀ : ∀ t
       rw [eσ]; nlinarith [m.2]
     grw [← low (t - T) ⟨by linarith [m.1], by linarith [m.2]⟩, ← u, Real.exp_neg]
     exact le_of_eq (by field_simp)
-  grw [integral_const_mul, setIntegral_mono_set (s := Ioc T (T + 1)) i (.of_forall fun t => by have := S₀ t; positivity) sub.eventuallyLE, (le_abs_self _).trans le,
+  grw [integral_const_mul, setIntegral_mono_set (s := Ioc T (T + 1)) i (.of_forall fun t => by have := S₀ t; positivity) sub.eventuallySubset, (le_abs_self _).trans le,
     Real.exp_add]
   exact le_of_eq (by ring)
 

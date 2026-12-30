@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.CostComplexityMeasures.ComplexityCalculus.LimitingComplexity
 
 noncomputable section
@@ -18,7 +19,7 @@ lemma exists_gate_perm₂ (g : Equiv.Perm (s ⊕ s)) :
     obtain ⟨γ, h⟩ := ih
     suffices ∃ γ : Gam s, ∀ x, Sum.elim (γ.1 x).1 (γ.1 x).2 = Sum.elim x.1 x.2 ∘ Equiv.swap a b from
       let ⟨γ', h'⟩ := this
-      ⟨γ * γ', fun x => (h _).trans (by rw [h']; rfl)⟩
+      ⟨γ * γ', fun x => (h (γ'.1 x)).trans (congrArg (· ∘ ⇑g) (h' x))⟩
     let e (a b : s) : Equiv.Perm (s → Bool) := (Equiv.swap a b).arrowCongr 1
     have cross (a b : s) : ∃ γ : Gam s, ∀ x, Sum.elim (γ.1 x).1 (γ.1 x).2 =
         Sum.elim x.1 x.2 ∘ Equiv.swap (.inl a) (.inr b) := by

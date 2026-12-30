@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Integers.Covers
 import GaussianModel.Foundations.Integers.LocalDistance
 import GaussianModel.Foundations.Places.QuotientProducts
@@ -15,7 +16,9 @@ private theorem conv_Iic (μ ν : Measure ℝ≥0∞) [IsFiniteMeasure μ] [IsFi
   rw [← measureReal_sdiff (Iic_subset_Iic.2 le_add_self) measurableSet_Iic, ← measureReal_sdiff (Iic_subset_Iic.2 le_self_add) measurableSet_Iic]
   simp only [← measureReal_prod_prod]
   rw [← measureReal_union (by simp [Set.disjoint_prod, Set.disjoint_left]; grind) (by measurability),
-    ← measureReal_union (by simp [Set.disjoint_left]; rintro x y (h | h) <;> simp_all <;> grind) (by measurability), Measure.conv,
+    ← measureReal_union (by
+      rw [Set.disjoint_left]; rintro ⟨x, y⟩ (h | h) h'
+      exacts [h'.1.2 h.1, h'.1.2 (le_trans (show x ≤ 0 from h.1) (by simp))]) (by measurability), Measure.conv,
     map_measureReal_apply (by fun_prop) measurableSet_Iic]
   refine measureReal_mono ?_
   rintro ⟨x, y⟩ ((h | h) | h)

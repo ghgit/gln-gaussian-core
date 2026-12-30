@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.CodesAndCurves.Symmetry.Liouville
 import GaussianModel.Foundations.Integers.Basic
 
@@ -129,7 +130,7 @@ def Acts.codes {F : SubField L} (ρ : Acts Z F) (θ : Classes D Z) : SubField L 
     (fun X Y x y c c' => by simpa only [(ρ _).map_inf x y] using c.inf c') (fun f X x c => by simpa only [(ρ _).map_map f x] using c.map f)
     fun f X x c => by simpa only [(ρ _).map_comap f x] using c.comap f
   closed ι _ := closure_subset_iff_isClosed.1 fun X h =>
-    have x : F X := closure_minimal (fun _ h => h.1) (F.closed ι) h
+    have x : F X := closure_minimal (s := {Y | F Y ∧ θ.IsCode fun u => ρ u Y}) (t := {Y | F Y}) (fun _ h => h.1) (F.closed ι) h
     ⟨x, .of_near fun ε e =>
       have ⟨Y, ⟨y, c⟩, d⟩ := (Metric.mem_closure_iff (s := {Y | F Y ∧ θ.IsCode fun u => ρ u Y})).1 h ε e
       ⟨_, c, fun u => ((ρ u).dist_eq x y).trans_le d.le⟩⟩

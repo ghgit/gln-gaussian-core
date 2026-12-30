@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Elliptic.Pencils.Defs
 import GaussianModel.RationalPoints.Elliptic.Subbundles
 import GaussianModel.RationalPoints.Elliptic.Algebra.Forms
@@ -29,7 +30,7 @@ theorem matrixAction_apply (v : α → D) (i) : matrixAction₂ A v i = ∑ j, (
 
 theorem matrixAction_matrixAction [Fintype ι] (v : α → D) : matrixAction₂ B (matrixAction₂ A v) = matrixAction₂ (fun p => B p * A p) v := by
   ext; simp only [matrixAction_apply, Finset.smul_sum, smul_smul]
-  rw [Finset.sum_comm]; congr! 1; rw [← Finset.sum_smul]; congr; ext; simp [mul_apply]
+  rw [Finset.sum_comm]; congr! 1; rw [← Finset.sum_smul]; congr; ext; simp [Matrix.mul_apply]
 
 theorem matrixAction_add (v : α → D) : matrixAction₂ (fun p => A p + A' p) v = matrixAction₂ A v + matrixAction₂ A' v := by
   ext; simp [matrixAction_apply, ← Finset.sum_add_distrib, ← add_smul, Pi.add_def]
@@ -48,21 +49,24 @@ theorem Deg.maps (h : Deg A a) (F : Mod X D) : (F.pi α).Maps (F.pi ι) (matrixA
 variable [Ground k] [Fintype ι]
 
 theorem Steady.range (h : Steady A a) : Subbundle fun p => (A p).mulVecLin.range :=
-  .of_span (u := fun j p => (A p).col j) (fun j => ⟨a, (h.deg · j)⟩) (fun _ => range_mulVecLin _) h.rank
+  .of_span (u := fun j p => (A p).col j) (fun j => ⟨a, (h.deg · j)⟩) (fun _ => range_mulVecLin _) fun p q => by
+    rw [Matrix.finrank_range_mulVecLin, Matrix.finrank_range_mulVecLin, h.rank p q]
 
 omit [Fintype ι] in
 theorem Steady.ker (h : Steady A a) : Subbundle fun p => (A p).mulVecLin.ker :=
   .of_cut (u := fun i p => A p i) (fun i => ⟨a, h.deg i⟩) (by simp [funext_iff, finsum_eq_sum_of_fintype, mulVec, dotProduct, mul_comm]) fun p q => by
-    have := h.rank p q
+    have e := h.rank p q
     have := (A p).mulVecLin.finrank_range_add_finrank_ker
     have := (A q).mulVecLin.finrank_range_add_finrank_ker
-    unfold Matrix.rank at *; omega
+    rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin] at e; omega
 
 theorem _root_.GaussianFoundations.Points.Subbundle.exists_steady {E : X → Submodule k (ι → k)} (h : Subbundle E) :
     ∀ᶠ N in Filter.atTop, ∃ (n : ℕ) (A : X → Matrix ι (Fin n) k), Steady A (uniform X N) ∧ ∀ p, (A p).mulVecLin.range = E p :=
   h.exists_span.mono fun N ⟨n, u, d, e⟩ =>
     have e p : (of fun i b => u b p i).mulVecLin.range = E p := (range_mulVecLin _).trans (e p).symm
-    ⟨n, fun p => of fun i b => u b p i, ⟨fun i b => d b i, fun p q => by unfold Matrix.rank; rw [e, e, h.rank_eq]⟩, e⟩
+    ⟨n, fun p => of fun i b => u b p i, ⟨fun i b => d b i, fun p q => by
+      show (of fun i b => u b p i).rank = (of fun i b => u b q i).rank
+      rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin, e, e, h.rank_eq]⟩, e⟩
 
 theorem Steady.split (h : Steady A a) (c) : ∀ᶠ N in Filter.atTop, ∃ (b : _) (H : X → Matrix α ι k), a + b = uniform X N ∧ Deg H b ∧
     ∀ p {κ : Type} [Fintype κ] (U : Matrix ι κ k), U.mulVecLin.range ≤ (A p).mulVecLin.range → A p * H p * U = chart c p ^ N • U :=

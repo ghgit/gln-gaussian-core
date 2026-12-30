@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Places.Basic
 import GaussianModel.Foundations.MovingDivisors.RegularDivisors.Convergence
 import GaussianModel.Foundations.Graphs.Excess
@@ -28,7 +29,7 @@ theorem integral_damp_le_add_div (h : 0 < θ) {ν : Measure ℝ≥0∞} [IsFinit
   refine (integral_mono_of_nonneg (.of_forall fun _ => measureReal_nonneg) ((intervalIntegrable_const (c := r)).sub i).1
     (ae_restrict_of_forall_mem measurableSet_Ioc fun u m => ?_)).trans_eq ?_
   · have p : 0 ≤ -Real.log u / θ := div_nonneg (neg_nonneg.2 (Real.log_nonpos m.1.le m.2)) h.le
-    refine (measureReal_mono fun e (d : u ≤ expNegMul θ e) => ?_).trans ((l _ p).trans_eq (by ring))
+    refine le_trans (measureReal_mono fun e (d : u ≤ expNegMul θ e) => ?_) ((l _ p).trans_eq (by ring))
     unfold expNegMul at d; split_ifs at d with n
     · exact absurd m.1 d.not_gt
     · rw [mem_Iic, ENNReal.le_ofReal_iff_toReal_le n p, le_div_iff₀ h]; linarith [(Real.log_le_iff_le_exp m.1).2 d]

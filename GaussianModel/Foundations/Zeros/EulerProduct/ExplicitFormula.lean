@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.RiemannZeta.Polarization
 import GaussianModel.Foundations.Zeros.ExplicitFormula.Mollifiers
 import GaussianModel.Foundations.Zeros.Margin.PositiveTrace
@@ -29,7 +30,7 @@ include G
 
 theorem explicit_nonneg (t : C ∈ flowTestFunctions Z) (p : 0 ≤ C) (r : tsupport C ⊆ Z.pos ⁻¹' Ioi 0) : 2 * S.τ C = mass C + comass C - ∫ z, C z ∂κ := by
   have c := flowTestFunctions.isBdd t
-  obtain ⟨δ, δ₀, far⟩ := c.compact.exists_forall_le' Z.continuous_pos.continuousOn r
+  obtain ⟨δ, δ₀, far⟩ := c.compact.exists_forall_le' Z.continuous_pos.continuousOn (a := 0) fun z m => r m
   choose β mollifierFilter small using fun k : ℕ => Formula.exists_mollifierFilter 𝓔 (lt_min (half_pos δ₀) k.one_div_pos_of_nat)
   have b (k) := Formula.bdd (mollifierFilter k).tame
   have near (k) : tsupport (β k) ⊆ closedBall 1 (δ / 2) :=

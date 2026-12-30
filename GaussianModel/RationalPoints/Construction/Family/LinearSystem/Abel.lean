@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Family.LinearSystem.Sections
 
 noncomputable section
@@ -117,7 +118,7 @@ theorem opposite_mem_principal (q : M k) : single 0 2 - single q 1 - single (-q)
   by_cases e : q = u ∨ q = -u
   · refine (lim_x_sub z).imp fun c h => ⟨h.1, h.2.congr (.of_forall fun p => ?_)⟩
     rw [two_smul, ← neg_eq_iff_add_eq_zero]
-    obtain rfl | rfl := e <;> simp [single_apply, z.symm] <;> split_ifs <;> simp [div_eq_mul_inv]
+    obtain rfl | rfl := e <;> simp [single_apply, z, z.symm] <;> split_ifs <;> first | (exfalso; grind) | simp [div_eq_mul_inv]
   · push Not at e
     refine ⟨pen u 1 - pen q 1, ?_, by simpa [single_apply, z.symm, e, neg_eq_iff_eq_neg, pole_zero] using (lim_affine (isForm_pencil 1) z).sub (.const (pen q 1))⟩
     cases u using M.cases <;> cases q using M.cases <;> simp at n z e ⊢; grind

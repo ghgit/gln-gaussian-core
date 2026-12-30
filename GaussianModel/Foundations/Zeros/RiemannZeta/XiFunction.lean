@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Zeros.RiemannZeta.Hadamard
 import GaussianModel.Foundations.Zeros.RiemannZeta.NoPositiveZero
 import GaussianModel.Foundations.Zeros.EulerProduct.IntegratedFormula
@@ -129,7 +130,8 @@ theorem formula (rh : RiemannHypothesis) : LFun.Formula 1 1 1 fun t => zetaOrder
   · simp only [order_xi, logMul_logMul, mul_assoc _ I, I_mul_I] at this
     simp only [add_sub_cancel_left, ← sub_mul, mul_pow, I_sq, mul_neg_one, div_neg, tsum_neg, this]
     ring
-  · rw [logDeriv_apply, (((d₁ l).comp u (D u)).cexp.congr_of_eventuallyEq ((o.eventually_mem l).mono fun u l => e _ l)).deriv, e _ l]
+  · have l' : 1 < (1 / 2 + u * I).re := l
+    rw [logDeriv_apply, (((d₁ l').comp u (D u)).cexp.congr_of_eventuallyEq ((o.eventually_mem l).mono fun u l => e _ (show 1 < (1 / 2 + u * I).re from l))).deriv, e _ l']
     exact mul_div_cancel_left₀ _ (exp_ne_zero _)
 
 end GaussianFoundations.Zeros.Zeta

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Cube.InfinitelyManySites.OperatorLimits
 import GaussianModel.Foundations.Flag.Limit
 import GaussianModel.MaassForms.HardSubspace.CompatibleFlags
@@ -13,7 +14,7 @@ def limits : Flag.Lim (K.Sub κ) (𝒰 : Filter I) fun i => (L i).Sub κ := ⟨f
   fun h h' => ⟨Q.inf h.1 h'.1, by rw [Λ.lim_inf h.1 h'.1, h.2, h'.2]⟩, fun h => h.2 ▸ Λ.tendsto_rk h.1⟩
 
 theorem unifSq {z : ∀ i, GaussianFoundations.Flag ((L i).Sub κ)} {B : ℝ} (h : ∀ i, (z i).LawSupportedIn (.Icc (-B) B)) : Flag.UnifSq 𝒰 z := fun _ e =>
-  ⟨B ^ 2, .of_forall fun i => (MeasureTheory.integral_nonpos_of_ae ((h i).mono fun _ m => max_le (sub_nonpos.2 (sq_le_sq' m.1 m.2)) le_rfl)).trans e.le⟩
+  ⟨B ^ 2, .of_forall fun i => (MeasureTheory.integral_nonpos_of_ae (Filter.Eventually.mono (show ∀ᵐ x ∂(z i).law, x ∈ Set.Icc (-B) B from h i) fun _ m => max_le (sub_nonpos.2 (sq_le_sq' m.1 m.2)) le_rfl)).trans e.le⟩
 
 include q
 
@@ -41,7 +42,7 @@ theorem exists_isFar [Complete K] {T : Letters ι} {B D : ℝ} (top : ∀ i, y i
   · have e {L : Lin} (X Y : L.Sub ι) : (∀ x ∈ X, (fun i => ∑ j, p.1 i j • x j) ∈ Y) ↔ X.map (.of fun x i => ∑ j, p.1 i j • x j) ≤ Y := by
       simp [SetLike.le_def]
     refine (e ..).2 (ge_of_tendsto (Flag.tendsto_reg h _) (eventually_nhdsWithin_of_forall fun u (l : u < _) => ?_))
-    refine (Lin.Sub.map_mono _ (Flag.reg_le h (add_lt_of_lt_sub_right l))).trans ?_
+    refine (Lin.Sub.map_mono _ (Flag.reg_le h (show u + (p.2 : ℝ) < t from add_lt_of_lt_sub_right l))).trans ?_
     rw [← Λ.lim_map _ (q _)]
     exact Λ.lim_mono (Q.map (q _)) (q u) (.of_forall fun i => (e ..).1 (by simpa using obeys i p m (u + p.2)))
   have a : (limits (ι × ι) Λ).Tends (fun i => (y i).map (repeats ι)) ((Flag.reg _ h).map (repeats ι)) :=

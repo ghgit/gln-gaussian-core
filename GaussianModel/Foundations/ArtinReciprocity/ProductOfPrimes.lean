@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.ArtinReciprocity.FrobeniusArtinMap
 import GaussianModel.Foundations.ArtinReciprocity.DirichletRayClassCharacters
 
@@ -27,7 +28,8 @@ theorem frequently_roots {ι : Type} [Finite ι] {n : ℕ} (hn : 0 < n) (N D k :
   have := isMaximal_of_prime p
   have := Fact.mk p
   let := Fintype.ofFinite (𝓞 T ⧸ 𝔮)
-  have j : 𝓞 T →+* ZMod 𝔮.absNorm := (ZMod.ringEquivOfPrime (𝓞 T ⧸ 𝔮) p Fintype.card_eq_nat_card).symm.toRingHom.comp (Ideal.Quotient.mk 𝔮)
+  have : Infinite (𝓞 T) := .of_injective _ (Nat.cast_injective (R := 𝓞 T))
+  have j : 𝓞 T →+* ZMod 𝔮.absNorm := (ZMod.ringEquivOfPrime (𝓞 T ⧸ 𝔮) p (Fintype.card_eq_nat_card.trans (Ideal.absNorm_eq_natCard 𝔮).symm)).symm.toRingHom.comp (Ideal.Quotient.mk 𝔮)
   have nz {m : ℕ} (a : 0 < m) (b : m < 𝔮.absNorm) := mt (ZMod.natCast_eq_zero_iff ..).1 (Nat.not_dvd_of_pos_of_lt a b)
   have := NeZero.mk (nz hn (by omega))
   refine ⟨_, by omega, p, (j ζ)⁻¹, .inv (Polynomial.isRoot_cyclotomic_iff.1 ?_), fun i => ⟨(j (β i))⁻¹, ?_⟩⟩
