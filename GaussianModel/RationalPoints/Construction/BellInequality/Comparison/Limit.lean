@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.BellInequality.Comparison.Sections
 import GaussianModel.RationalPoints.Construction.BellInequality.Comparison.RoundedTwists
 import GaussianModel.RationalPoints.Construction.FlatSheaf.SectionAlgebra
@@ -30,7 +31,10 @@ theorem Null.tail {f : ∀ n, (W n).J → ℝ} {i s ε} (h : Null W 𝒰 fun n j
   filter_upwards [m, ((size.mul_const (ε / 2)).add (h.2.mul_const ε⁻¹)).eventually_le_const (by linarith : _ < ε)] with n m l
   refine le_trans ?_ (add_le_add (mul_le_mul_of_nonneg_right m (by positivity : 0 ≤ (s ^ 3)⁻¹)) l)
   simp only [Stage.size, ← Stage.sum_mul_const, ← Stage.sum_add, mul_assoc, ← mul_add]
-  refine Stage.sum_le _ fun j => mul_le_mul_of_nonneg_left (max_le ?_ (by positivity)) (Piece.size_nonneg _)
+  refine Stage.sum_le _ fun j => ?_
+  suffices main : max (|f n j| - s) 0 ≤ ‖g n j‖ ^ 4 * (s ^ 3)⁻¹ + (ε / 2 + (f n j - g n j i) ^ 2 * ε⁻¹) from
+    mul_le_mul_of_nonneg_left main (Piece.size_nonneg _)
+  refine max_le ?_ (by positivity)
   have a : ‖g n j‖ - s ≤ ‖g n j‖ ^ 4 * (s ^ 3)⁻¹ := by
     rcases le_total ‖g n j‖ s with h | h
     · exact (sub_nonpos.2 h).trans (by positivity)

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.BellInequality.GradingMonotone
 import GaussianModel.RationalPoints.Construction.Poincare.WidthBounds
 
@@ -50,7 +51,7 @@ theorem Degenerates.le (h : P.Degenerates P₀ B B₀ m m₀ G₁ g₁ gr gr₂)
       grw [sum_add_distrib, ← mul_sum, ← mul_sum, C.sum_le _ m, C.sum_le _ m, law C.measurable_rest,
         measureReal_mono (μ := P.Λ.law) (show g ⁻¹' C.rest ⊆ Oᶜ from fun ω i j => cover ω j i)]
       rw [measureReal_restrict_apply_univ, probReal_univ]; linarith)
-  refine ⟨_, _, P.isTotal m C l' (fun ω i => cover ω i.2) term, P₀.isTotal m₀ C₀ l' (fun ω i => cover₀ ω i.2) term₀, ?_⟩
+  refine ⟨_, _, P.isTotal (B := B ∩ O) m C l' (fun ω i => cover ω i.2) term, P₀.isTotal (B := B₀ ∩ O₀) m₀ C₀ l' (fun ω i => cover₀ ω i.2) term₀, ?_⟩
   rw [show P₀.axis 1 = P.axis 1 from congrArg _ h.u] at opt
   have main := cmp.le (φ := t.φ) (b := t.b) (ρ := R₀ / w) (β := fun r => β r + t.b * (Nat.card (ι × Fin 2) * (P.Λ.law.restrict Oᶜ).real (g ⁻¹' C.cell r)))
     n n' n₀ n₀' test opt (by

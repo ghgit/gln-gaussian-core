@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Family.Degree
 import GaussianModel.RationalPoints.Construction.Family.Probe.Forms
 import GaussianModel.RationalPoints.Construction.Instability.SideDirections
@@ -84,7 +85,7 @@ def data : DegreeData (Between S.lo S.hi) (sides U (J → ℤ)) where
   closed f := by
     let g x := f x + S.vars.dirDeg S.probe x S.lo
     convert ((isClosed_iInter fun x => (S.vars.degreeAlongProbe (J → M k) ι (S.probe x)).closed (g (.inl x))).inter
-      (isClosed_iInter fun t => Fam.isClosed_deg t (g (.inr t)))).preimage (Between.isometry (A := S.lo) (B := S.hi)).continuous
+      (isClosed_iInter fun t => Fam.isClosed_deg t (g (.inr t)))).preimage (Between.isometry (A := S.lo) (B := S.hi)).continuous using 1
     ext X
     have e (a : S.vars.AllFin S.probe X.1) x : f x ≤ (sides U _).ev x (S.vars.bothForms S.probe X.1 - S.vars.bothForms S.probe S.lo) ↔
       g x ≤ S.vars.dirDeg S.probe x X.1 := by rw [map_sub, a.ev, S.fin_lo.ev, le_sub_iff_add_le]

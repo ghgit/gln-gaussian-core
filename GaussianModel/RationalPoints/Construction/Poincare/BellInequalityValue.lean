@@ -50,7 +50,7 @@ theorem rk_times {T} (m : MeasurableSet B) (b : Subbundle F) (b' : Subbundle T) 
 
 variable {P} [Complete K]
 
-set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 800000 in
 theorem Bounded.test_eq (h : P.Bounded B s) (f : Bundles P₁ P₂ t H w c) (roomy : Roomy e s t a c r) (pos : 0 < t.A) :
     let Y₁ := P.on B H (times P₁ fun _ => ⊤)
     let T := secondPencil (k := k) ((H : ℕ) • a)

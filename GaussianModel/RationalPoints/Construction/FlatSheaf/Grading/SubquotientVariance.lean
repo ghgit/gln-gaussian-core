@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.FlatSheaf.Variance
 import GaussianModel.RationalPoints.Construction.FlatSheaf.SmoothedSubsheaves
 
@@ -9,10 +10,10 @@ namespace Grade
 
 theorem lintegral_two_mul_posPart_sub (y : ℝ) : ∫⁻ u in Ioi 0, .ofReal (2 * max (y - u) 0) = .ofReal (max y 0 ^ 2) := by
   rw [← Ioc_union_Ioi_eq_Ioi (le_max_right y 0), lintegral_union measurableSet_Ioi Ioc_disjoint_Ioi_same,
-    setLIntegral_eq_zero measurableSet_Ioi fun u (m : max y 0 < u) => by simp [(max_lt_iff.1 m).1.le], add_zero,
+    setLIntegral_eq_zero (s := Ioi (max y 0)) measurableSet_Ioi fun u (m : max y 0 < u) => by simp [(max_lt_iff.1 m).1.le], add_zero,
     setLIntegral_congr_fun (g := fun u => .ofReal (2 * (max y 0 - u))) measurableSet_Ioc fun u m => by dsimp only; congr 2; grind,
     ← ofReal_integral_eq_lintegral_ofReal (Continuous.integrableOn_Ioc (by fun_prop))
-      (ae_restrict_of_forall_mem measurableSet_Ioc fun u m => mul_nonneg zero_le_two (sub_nonneg.2 m.2)),
+      (ae_restrict_of_forall_mem (s := Ioc 0 (max y 0)) measurableSet_Ioc fun u m => mul_nonneg zero_le_two (sub_nonneg.2 m.2)),
     ← intervalIntegral.integral_of_le (le_max_right ..), intervalIntegral.integral_const_mul, intervalIntegral.integral_comp_sub_left fun u => u, integral_id]
   congr 1; ring
 

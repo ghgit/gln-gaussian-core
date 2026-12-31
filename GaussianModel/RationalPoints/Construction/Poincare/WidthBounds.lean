@@ -32,9 +32,7 @@ theorem eventually_roomy (e : S.N) (a : Fin 2 → GaussianInt) (φ : ℝ) {s : �
 
 variable [Complete K]
 
-set_option trace.profiler true in
-set_option trace.profiler.threshold 5000 in
-set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 800000 in
 theorem Pair.eventually_attained (bdd : BddAbove (P.η 1 '' B)) (a : Fin 2 → GaussianInt) (φ : ℝ) :
     ∀ᶠ C : ℝ in atTop, ∀ (v : ℂ) (c : ℝ), ∀ᶠ ε : ℝ in 𝓝[>] 0, ∀ᶠ n : ℕ in atTop, ∃ R ≥ 0, ∀ B', MeasurableSet B' → B' ⊆ B → (∀ ω ∈ B', P.η 0 ω ≤ ε * n ^ 4) →
       ∀ x : Chern, ‖x‖ ≤ ε * n ^ 2 + 1 → ∀ t, t = (params C φ v n).shift (‖e‖ ^ 2) x → ∀ (pos : 0 < t.A) (ι : Type) [Finite ι]

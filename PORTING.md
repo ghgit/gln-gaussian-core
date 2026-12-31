@@ -182,7 +182,20 @@ All inside proofs. Mostly the causes listed above. New ones:
 | Upstream change | Fix |
 |---|---|
 | `PMF.uniformOfFinset` is replaced by the measure `Measure.uniformOfFinset`, with the same values | Use the measure, and prove it is a probability measure |
-| The project-wide time limit is now above the one `Bounded.test_eq` set for itself | Raise that one too, from 800,000 to 4,000,000 |
 
 Two more timeouts came from `congrArg _` and from arguments left for Lean to work out while
 it compared large expressions.
+
+### 11. Repairs, round 10 (12 files)
+
+All inside proofs. Mostly the causes listed above, and mostly timeouts:
+
+- `fun_prop` can spend minutes checking whether one function is another that looks similar
+  (`Restriction/Piece.lean`, `SquareVolumes/HodgeInequality.lean`). Continuity is now proved
+  term by term there.
+- `rw` with an induction hypothesis tried to match it against a similar term first
+  (`Configurations/Bonds.lean`). The step is now an explicit `congrArg₂`.
+- An anonymous constructor inside an argument is worked out late, so Lean compares large
+  expressions before it knows the value (`Poincare/WidthBounds.lean`, and
+  `Poincare/BellInequalityValue.lean` in round 9). The result is now stated first with every
+  value given.

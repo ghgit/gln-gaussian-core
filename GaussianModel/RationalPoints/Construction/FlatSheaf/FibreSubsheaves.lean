@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Restriction.Quadratic
 import GaussianModel.RationalPoints.Construction.Instability.SideDirections
 import GaussianModel.RationalPoints.Construction.Instability.Sublinearity
@@ -38,7 +39,7 @@ def degreeData : DegreeData (Between Y Y') (firstSideDirections U) :=
           linarith [Vars.deg_super (h x) (k x)]
         bdd := ⟨0 - V.form p Y x, fun A h => sub_le_sub_right ((e h x).trans_le (Vars.deg_nonpos (h x) (A.le.trans (s 0).le_ambient_pow))) _⟩ }
     closed f := by
-      convert (isClosed_iInter fun x => V.isClosed_deg (p x) (f x + V.form p Y x)).preimage (Between.isometry (A := Y) (B := Y')).continuous
+      convert (isClosed_iInter fun x => V.isClosed_deg (p x) (f x + V.form p Y x)).preimage (Between.isometry (A := Y) (B := Y')).continuous using 1
       ext X
       simp only [Set.mem_preimage, Set.mem_iInter, Set.mem_ofPred_eq, forall_and, probeDirections_eval, Form.sub_apply, le_sub_iff_add_le]
       exact and_congr_right fun h => by simp only [e h] }

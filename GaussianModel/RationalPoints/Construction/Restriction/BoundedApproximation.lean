@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Restriction.OneChain
 import GaussianModel.RationalPoints.Construction.Instability.BoundedChains
 
@@ -62,7 +63,7 @@ theorem exists_disc_le (Q : Mixture D) : ∃ B, ∀ y : ℕ → Chain V.Fin,
   choose B le using exists_form_le d
   refine ⟨1 + B (f c) - Q.eval fun v => -B (g v), fun y t => ?_⟩
   filter_upwards [eventually_form_le (g := fun i => f (y i) - f c) d (fun x => by
-    simp only [Form.sub_apply, ← e, tendsto_sub_nhds_zero_iff]; exact t ((LinearMap.mul ℝ ℝ).compl₁₂ _ _)) one_pos] with i h x u
+    simp only [Form.sub_apply, ← e, tendsto_sub_nhds_zero_iff]; exact t ((LinearMap.mul ℝ ℝ).compl₁₂ (X.mix Q) (X.ev (A.dir x)))) one_pos] with i h x u
   have a := (abs_le.1 (h x)).2
   have b := (abs_le.1 (le (f c) x)).2
   unfold DegreeData.disc; rw [eval_fun_sub, ← V.mean_eval]; refine sub_le_sub ?_ (Q.eval_mono fun v => ?_)
