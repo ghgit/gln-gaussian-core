@@ -13,8 +13,11 @@ of the original library, which is about 18 million lines.
 > - `nanoda`, an independent checker, accepts the six key theorems and all they depend on.
 > - The comparator confirms that the Riemann hypothesis theorem proves exactly the statement
 >   written using only Mathlib ([ChallengeRiemann.lean](ChallengeRiemann.lean)).
+> - The comparator also confirms the core's five main statements and 41 helper lemmas against
+>   [ChallengeCore.lean](ChallengeCore.lean), which gives the definitions they need in one file.
 >
-> **A port to Lean 4.37.1 is complete and passes the same checks.** It is on the
+> **A port to Lean 4.37.1 is complete and passes the same checks, except the last one, which
+> has not been run on it.** It is on the
 > [`lean-v4.37.1`](https://github.com/ghgit/gln-gaussian-core/tree/lean-v4.37.1) branch,
 > tagged [`port-lean-v4.37.1`](https://github.com/ghgit/gln-gaussian-core/tree/port-lean-v4.37.1).
 > Some source files had to be edited for the newer Lean and Mathlib, so they are not identical
@@ -22,8 +25,7 @@ of the original library, which is about 18 million lines.
 > [PORTING.md](https://github.com/ghgit/gln-gaussian-core/blob/lean-v4.37.1/PORTING.md).
 >
 > On both versions, these are automated checks. The core's own definitions have not been
-> reviewed, and the comparator has been run only on the Riemann hypothesis theorem. Details are
-> in [EXTRACTION_LOG.md](EXTRACTION_LOG.md).
+> reviewed. Details are in [EXTRACTION_LOG.md](EXTRACTION_LOG.md).
 
 ## Provenance
 
@@ -41,7 +43,7 @@ This repository is not affiliated with the original author.
 | Branch | Lean | Mathlib | Contents |
 |---|---|---|---|
 | `main` | 4.34.1 | `v4.34.1` (`d13f23b7`) | Source files byte-for-byte identical to the original |
-| [`lean-v4.37.1`](https://github.com/ghgit/gln-gaussian-core/tree/lean-v4.37.1) | 4.37.1 | `v4.37.1` (`58f6e1ab`) | Port; builds and passes the same checks. Changes to source files are listed in `PORTING.md` |
+| [`lean-v4.37.1`](https://github.com/ghgit/gln-gaussian-core/tree/lean-v4.37.1) | 4.37.1 | `v4.37.1` (`58f6e1ab`) | Port; builds and passes the same checks, except the comparator against `ChallengeCore.lean`. Changes to source files are listed in `PORTING.md` |
 | [`lean-v4.36.0`](https://github.com/ghgit/gln-gaussian-core/tree/lean-v4.36.0) (paused) | 4.36.0 | `v4.36.0` (`fc4f59e5`) | Port, to resume next |
 
 ## Contents
@@ -66,11 +68,22 @@ Two things that are easy to misread:
   `GaussianModel/Foundations` folder has 2,161 files and about 272,000 lines. Only 1,121 of
   those files (about 146,000 lines) are needed here.
 
+### `ChallengeCore.lean`
+
+This file states the core's main results on top of Mathlib alone. It is 6,798 lines: 104 blocks
+copied from the original library's `Challenge.lean`, some definitions copied from three core
+files because the original leaves them out, and the five main statements. Those five and 39
+helper lemmas have `sorry` in place of a proof, by design; the comparator checks them against the
+real proofs, through `CoreSolution.lean`. The file covers **only the Gaussian core**, not the original
+library's other results. Contributed by ama-newt-bot in
+[#1](https://github.com/ghgit/gln-gaussian-core/pull/1); the
+[guide](docs/phase6_heavy_runner.md) explains how it is generated and checked.
+
 ## What a successful check would and would not show
 
 - It would show that the proofs are valid *for these definitions*. It would not show
   that the definitions mean what their names suggest; that takes human reading, which
-  the planned trimmed `Challenge.lean` is meant to make practical.
+  [ChallengeCore.lean](ChallengeCore.lean) is meant to make practical.
 - The model is built with ultrafilters, so it is non-constructive. The Riemann hypothesis
   proof does not use the model, but it uses ultrafilters in its own constructions.
 - The original library's abc and Langlands results are **not** in this package.

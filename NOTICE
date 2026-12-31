@@ -11,10 +11,13 @@ Branch lean-v4.36.0: a port to a newer Lean and Mathlib. Any source file changed
 for the port carries a notice saying so, and is listed in PORTING.md on that
 branch. lean-toolchain and lake-manifest.json are changed there too.
 
-Challenge.lean, where present, is a trimmed copy of the file of the same name in
-the original repository, with new theorem statements appended.
+ChallengeCore.lean, where present, is a trimmed copy of the original repository's
+Challenge.lean. Definitions that file leaves out are copied from three files under
+GaussianModel/Foundations/ (Statement/Category.lean, Defs/Code.lean and
+CategoriesAndStructures/Defs.lean), and new theorem statements are appended.
+selection-manifest.json records the source of each part.
 
 Files added by this repository: lakefile.toml, CoreAudit.lean,
-CoreSolution.lean, comparator.json, ChallengeRiemann.lean,
+CoreSolution.lean, comparator.json, selection-manifest.json, ChallengeRiemann.lean,
 SolutionRiemann.lean, comparator-riemann.json, README.md, NOTICE, CLAUDE.md,
 EXTRACTION_LOG.md, .gitignore, and everything under docs/, tools/ and .github/.

@@ -334,3 +334,17 @@ read line by line first. In Actions
 passed, the old script failed them (11 failures), and the counts were right on the real source
 tree. The progress figures recorded above are unchanged; the contributor reports that two early
 interrupted runs would now show as unknown.
+
+**Pull request 1 merged (2026-12-31).** By ama-newt-bot. Its `Challenge.lean` was first renamed
+to `ChallengeCore.lean`, because it covers only the core; the contents did not change. Both checks
+were run again with the new name, on `test/pr-1` at commit `4d00572`:
+
+| Check | Result |
+|---|---|
+| Comparator, Riemann hypothesis ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52963633950)) | Accepted, 9 min 58 s |
+| Comparator, 46 targets ([same run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52963633950)) | Accepted by `nanoda` and Lean's kernel; 24 min 50 s, 11.1 GiB |
+| Generating the files again ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52963637472)) | All three identical; script tests passed |
+
+The merge has the tested files, without the job that generates them again, which stays on
+`test/pr-1`. Left out of the merge: the author's run logs, review comment file and comparator
+shell script. The 46-target check has not been run on the Lean 4.37.1 port.
