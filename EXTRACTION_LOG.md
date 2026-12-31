@@ -311,3 +311,17 @@ self-test accepted a correct proof and rejected a wrong statement and an extra a
 
 The comparator's documentation recommends starting with no `.lake` folder. These runs restored
 the saved build instead, after removing any compiled copy of the challenge and solution files.
+
+**Pull request 1 (trimmed `Challenge.lean`) on the branch `test/pr-1`, Lean 4.34.1: all checks
+passed.** It is not merged. The proposed `Challenge.lean`, `CoreSolution.lean`,
+`comparator.json` and `selection-manifest.json` were tested unchanged; we edited the scripts,
+their tests and the guide.
+
+| Check | Result |
+|---|---|
+| Core build ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52888652007)) | Passed, 1 h 57 min |
+| Comparator, 46 targets: 5 main statements and 41 helpers ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52958878595), commit `abc475a`) | Accepted by `nanoda` and Lean's kernel; 23 min 48 s, 11.1 GiB |
+| Generating the files again from the original ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52959485393), commit `dcf08e7`) | `Challenge.lean`, `comparator.json` and the manifest all identical; script tests passed |
+
+A first attempt at the last check ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52958922374)) failed on a mistake in our job, before
+comparing anything.
