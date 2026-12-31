@@ -1,0 +1,7 @@
+{
+  "challenge_module": "ChallengeRiemann",
+  "solution_module": "SolutionRiemann",
+  "theorem_names": ["Core.riemann"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

@@ -135,5 +135,145 @@ keeps up to 10 GB of caches per repo.
 
 ## 2026-12-29: Independent re-check (Phase 5)
 
-`leanchecker` over all modules and `nanoda` over the key theorems:
-[run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52582679927), in progress.
+Workflow: `.github/workflows/recheck.yml`, on the compiled modules saved by the full build,
+on Lean 4.34.1.
+
+**nanoda: passed** ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52584774049)).
+nanoda is a separate type checker written in Rust. It checked the six key theorems and
+everything they depend on, including the parts of Mathlib they use.
+
+- **180,358 declarations checked with no errors**, in 3 min 7 s, using 3.0 GiB.
+- Only `propext`, `Classical.choice` and `Quot.sound` were permitted; any other axiom in the
+  export would have stopped the check.
+- Self-test first: a small valid proof was accepted, and the same proof was rejected when
+  `Classical.choice` was not permitted.
+- It printed `Main.riemann : RiemannHypothesis`, with a definition that matches Mathlib's.
+- Versions: lean4export `v4.34.0` (`076e8e57`) built with Lean 4.34.1, and nanoda 0.4.33
+  (`7aa17cf6`). The export was 2.9 GB and took 188 s.
+
+**leanchecker: passed** ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52584700364)).
+It replays every declaration in each module through Lean's own kernel, trusting Mathlib.
+
+| Group | Modules passed | Time |
+|---|---|---|
+| `Foundations` | 1,121 of 1,121 | 2,145 s |
+| `RationalPoints` | 759 of 759 | 1,457 s |
+| `MaassForms`, `Arakelov`, `Results`, `CoreAudit` | 137 of 137 | 581 s |
+
+That is all 2,016 modules plus the audit file. Peak memory 2.7 GiB per job.
+
+**Comparator, Riemann hypothesis only: passed**
+([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52589152577)).
+`ChallengeRiemann.lean` states the theorem using only Mathlib. The comparator confirmed that
+`SolutionRiemann.lean` proves that same statement with only the three standard axioms, and
+both nanoda and Lean's kernel accepted the exported proof. It took 7 min 15 s and 8.1 GiB.
+The comparator's own 20 accept and reject tests passed first. It ran without the extra
+`systemd-run` restriction that its README recommends.
+
+What this doesn't cover: the other five key theorems have not been through the comparator,
+because their statements use the core's own definitions (the trimmed `Challenge.lean`, Phase
+6). No checker can tell whether those definitions mean what their names suggest.
+
+Earlier attempts failed because of mistakes in the workflow, before any proof was checked: a
+module count that stopped the script, a file copied onto a folder of the same name, a
+self-test run from the wrong folder, and `leanchecker` loading too many modules at once
+(the runner was shut down within 45 s, most likely out of memory).
+
+## 2026-12-29: Port to Lean 4.37.1, first layer
+
+Branch `lean-v4.37.1`. Each edit is described in `PORTING.md` there.
+
+- The first full build with only the `ofSetLike` change: 264 modules built, 52 failed, 1,700 were
+  blocked by those failures.
+- All 52 now build
+  ([last three](https://github.com/ghgit/gln-gaussian-core/actions/runs/52622510041)). No
+  definition or theorem statement changed meaning.
+- A complete build before the last three fixes: 462 modules build, 27 new files fail, 1,524
+  are blocked
+  ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52613999753)).
+- Main cause: Mathlib made `Set` a structure
+  ([#41506](https://github.com/leanprover-community/mathlib4/pull/41506)). Lean 4.36.0's
+  Mathlib has this change too.
+- Two builds were lost to crashes. Lake repeats a module-system warning for every transitive
+  import, over 100,000 times for one module. One build ended with a stack overflow; the
+  other lost its runner, probably for the same reason. Fixed with `allowNonModules = true`.
+
+The 4.36.0 port is paused. Its small build failed on the same `ofSetLike` change.
+
+**Second layer (28 files): fixed**
+([test](https://github.com/ghgit/gln-gaussian-core/actions/runs/52627238975)). Full rebuild
+afterwards ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52627250411), build
+step 589 s with the cache): 738 of 2,016 modules build (39% of the lines), 36 new files fail,
+and 1,242 are blocked.
+
+| Full build after | Modules building | New files failing |
+|---|---|---|
+| `ofSetLike` change only | 264 | 52 |
+| First layer (52 files) | 468 | 28 |
+| Second layer (28 files) | 738 | 36 |
+
+So far 116 of the 774 files Lean could try have needed edits (15%).
+
+## 2026-12-29: Plan update
+
+Applied a set of edits to the plan, after checking them against the pinned source:
+- RH piece: 649 modules, 89,110 lines, all in `GaussianModel/Foundations`. None of its files
+  declares the `Theta` structure, `Hard`, `HardExampleExists` or `ScalarsExist`.
+- `GaussianModel/Foundations` upstream: 2,161 files, 271,932 lines. In the core: 1,121 files,
+  145,665 lines.
+
+Two statements were narrowed. The `Theta` structure is also used by the points ⇄ zeros
+theorems, not only the existence results. The RH piece uses ultrafilters itself.
+
+**Third layer (36 files): fixed**
+([last three](https://github.com/ghgit/gln-gaussian-core/actions/runs/52637459512)). Full
+rebuild ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52637487453), build step
+579 s): 924 of 2,016 modules build (49% of the lines), 41 new files fail, 1,051 are blocked.
+Of the 191 files tried for the first time, 41 failed (21%), against 36 of 278 (13%) in the
+layer before.
+
+**Round 6 of the 4.37.1 port (41 files): fixed**
+([last file](https://github.com/ghgit/gln-gaussian-core/actions/runs/52669836770)). Full rebuild
+([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52670338009), build step 492 s):
+1,249 of 2,016 modules build (64% of the lines), 36 new files fail, 731 are blocked. Of the 320
+files tried for the first time, 36 failed (11%), down from 21%.
+
+**Round 7 (45 files): fixed**
+([first 16 of the last 17](https://github.com/ghgit/gln-gaussian-core/actions/runs/52748654232),
+[last file](https://github.com/ghgit/gln-gaussian-core/actions/runs/52750399154)). The full build
+just before the last file was fixed
+([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52748654411)): 1,520 of 2,016
+modules build (77% of the lines), 26 new files fail besides that one, 469 are blocked.
+
+**Round 8 (26 files): 25 fixed, one left**
+([test](https://github.com/ghgit/gln-gaussian-core/actions/runs/52751485591)).
+`RationalPoints/Isotropic/SymmetryBreaking.lean` still times out. A full build of round 7,
+without round 8 ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52751168900),
+build step 340 s): 1,522 of 2,016 modules build (77% of the lines), 27 files fail (the 26 of
+round 8 and `Foundations/Motives/FlagGeometry/Height.lean`), 467 are blocked. There has been no
+full build with round 8 in it. Paused here.
+
+**Round 8 (26 files, then `Height.lean`): fixed**
+([last files](https://github.com/ghgit/gln-gaussian-core/actions/runs/52827087970)). Full rebuild
+([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52821833029), build step 504 s):
+1,656 of 2,016 modules build (83% of the lines), 15 new files fail, 345 are blocked. Of the 122
+files tried for the first time, 15 failed (12%). Both runs waited hours for a machine because of
+a GitHub Actions incident on 2026-12-30.
+
+**Round 9 (15 files): fixed**
+([last files](https://github.com/ghgit/gln-gaussian-core/actions/runs/52869075909)). Full build
+with the first round 9 fixes, three files short
+([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52868001600), build step 608 s):
+1,785 of 2,016 modules build (90% of the lines), 10 new files fail, 218 are blocked.
+
+**Round 10 (12 files): fixed**
+([last files](https://github.com/ghgit/gln-gaussian-core/actions/runs/52877250883)). Full rebuild
+([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52877250918), build step 308 s):
+1,931 of 2,016 modules build (97% of the lines), 6 new files fail, 79 are blocked.
+
+**Round 11 (6 files): fixed**
+([first 5](https://github.com/ghgit/gln-gaussian-core/actions/runs/52878710851),
+[last file](https://github.com/ghgit/gln-gaussian-core/actions/runs/52879445554)). Full build
+one file short ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52878710931),
+build step 227 s): 1,978 of 2,016 modules build (99% of the lines), 4 new files fail, 33 are
+blocked.

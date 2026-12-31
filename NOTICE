@@ -15,5 +15,6 @@ Challenge.lean, where present, is a trimmed copy of the file of the same name in
 the original repository, with new theorem statements appended.
 
 Files added by this repository: lakefile.toml, CoreAudit.lean,
-CoreSolution.lean, comparator.json, README.md, NOTICE, CLAUDE.md,
+CoreSolution.lean, comparator.json, ChallengeRiemann.lean,
+SolutionRiemann.lean, comparator-riemann.json, README.md, NOTICE, CLAUDE.md,
 EXTRACTION_LOG.md, .gitignore, and everything under docs/, tools/ and .github/.

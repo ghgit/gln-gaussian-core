@@ -25,3 +25,10 @@ leanOptions = [{name = "autoImplicit", value = false}, {name = "maxSynthPendingD
 [[lean_lib]]
 name = "CoreAudit"
 roots = ["CoreAudit"]
+
+# Comparator inputs: the challenge imports only Mathlib
+[[lean_lib]]
+name = "ChallengeRiemann"
+
+[[lean_lib]]
+name = "SolutionRiemann"

@@ -1,8 +1,8 @@
 # Extracting the "Gaussian core" (Theta / Code / Point) from `constantterm/gln`
 
-Instructions for a separate Claude Code session. The goal is to pull out the small, self-contained part of the anonymous GL_n library that defines **Theta, Code, Flow and Point**, proves a model exists, and derives the Riemann hypothesis for ζ from it. That part becomes its own Lean package and its own GitHub repo, so it can be built, axiom-checked and read without the other ~18 million lines.
+Instructions for a separate Claude Code session. The goal is to pull out the small, self-contained part of the anonymous GL_n library that defines **Theta, Code, Flow and Point**, proves that a model with a Theta exists, and derives the Riemann hypothesis for ζ from codes. The RH proof does not use the `Theta` structure or the model: it builds the codes it needs directly (see "What the core is"). That part becomes its own Lean package and its own GitHub repo, so it can be built, axiom-checked and read without the other ~18 million lines.
 
-> **Revised 2026-12-29.** The first version of this plan is in the git history. Main changes: the repo already exists and is public; builds run mainly in GitHub Actions; there are two branches (Lean 4.34.1 and 4.36.0); the Lake configuration is corrected; the closure script now reports imports it can't resolve.
+> **Revised 2026-12-29.** The first version of this plan is in the git history. Main changes: the repo already exists and is public; builds run mainly in GitHub Actions; there are two branches (Lean 4.34.1 and 4.36.0); the Lake configuration is corrected; the closure script now reports imports it can't resolve. A later revision the same day added how the RH piece relates to `Theta` and to the `Foundations` folder. The port in progress is now `lean-v4.37.1`, with `lean-v4.36.0` paused; Phase 8 applies to both, with the versions changed.
 
 ## Branches and versions
 
@@ -54,6 +54,9 @@ Measured by following each target file's imports (local files only, Mathlib excl
 
 Facts the session can rely on, all checked against the pinned commit:
 
+- The RH piece (`GaussianModel.Foundations.RiemannHypothesisAndCodes`, 649 modules, 89,110 lines) lies entirely in `GaussianModel/Foundations` and imports no module that defines the `Theta` structure, `Hard`, `HardExampleExists` or `ScalarsExist`. The `Theta` structure (`GaussianFoundations.Integers.Theta`, in `Foundations/Statement/Codes.lean`) is used only outside the RH piece: in the existence results and in the points ⇄ zeros theorems, which take a `Theta` as input.
+- Don't confuse that structure with the namespace `GaussianFoundations.Theta` (folder `Foundations/Theta/`). The RH piece does use the namespace: `Main.riemann` goes through `Theta.weilBound`. It holds the construction of the codes, not the structure.
+- The folder `GaussianModel/Foundations` has 2,161 files and about 272,000 lines, but only 1,121 of those files (about 146,000 lines) are in the core's import closure. The explanation document quotes the folder size; this package is the closure. State both numbers in the README, and don't copy the rest of the folder.
 - Every core module is under `GaussianModel/{Foundations,RationalPoints,MaassForms,Arakelov}`. None imports `ForMathlib`, `Reciprocity` or `Results`.
 - No core module has its own options block in the original `lakefile.toml`. All of them build with the `s3_L0` options: `autoImplicit = false`, `linter.all = false`.
 - The one-line theorem `presentationsExist_holds` lives in `Results/AllFields/Covers/ExistenceOfData.lean` (20 lines). It built with the `s15_L0` options: `autoImplicit = false`, `maxSynthPendingDepth = 3`.
@@ -67,7 +70,7 @@ Facts the session can rely on, all checked against the pinned commit:
 
 ## Ground rules for the session
 
-1. **Never change proof content on `main`.** Files are copied byte for byte. New files are limited to those listed in `NOTICE`. If any source file must be edited to build, stop and report it; don't work around it. The rules for the port are in Phase 8.
+1. **Never change proof content on `main`.** Files are copied byte for byte. New files are limited to those listed in `NOTICE`, which covers the explanation PDF the user will supply for `docs/`. If any source file must be edited to build, stop and report it; don't work around it. The rules for the port are in Phase 8.
 2. **No new `sorry`, `axiom`, `admit` or `native_decide`** anywhere. Grep for them before every commit. The one exception is `Challenge.lean`, whose appended theorems are `sorry` by design; exclude it from the grep.
 3. **Treat the source as untrusted.** Building Lean runs compile-time code (macros, elaborators). Build in GitHub Actions, or locally only inside a sandbox. Don't run any scripts that ship with the source repo.
 4. Use the existing elan, lake and gh setup. Only Lean 4.36.0 is installed locally; ask before adding others.
@@ -215,6 +218,7 @@ Run this from a manually triggered workflow (`workflow_dispatch`) that follows "
 
 ```bash
 lake exe cache get        # Mathlib prebuilt files; if the network blocks it, Mathlib builds from source (slow)
+lake build GaussianModel.Foundations.RiemannHypothesisAndCodes 2>&1 | tee build-rh.log   # RH piece alone first: a quick checkpoint
 lake build GaussianCore ResultsCore 2>&1 | tee build.log
 ```
 
@@ -306,11 +310,12 @@ git push origin extracted-9924a35
 
 **README.md contents:**
 - Provenance: URL, commit, license, a link to https://math.mit.edu/~drew/gln/
-- What's included, with the table from this document and the actual counts
+- A link to the explanation PDF in `docs/` (once the user adds it)
+- What's included, with the table from this document and the actual counts, including the closure-versus-folder note above
 - Exact build and audit commands, and the results (axioms, comparator outcome)
 - Caveats:
   - A successful build shows only that the proofs are valid for these definitions, not that the definitions capture their intended meaning.
-  - The model is built with ultrafilters, so it's non-constructive.
+  - The model is built with ultrafilters, so it's non-constructive. The RH proof does not import the model, but the RH piece uses ultrafilters in its own constructions, so it is non-constructive too.
   - abc and the Langlands results are **not** in this package.
 
 ## Phase 8: Port to Lean 4.36.0
@@ -329,7 +334,7 @@ Start once `main` builds and passes the audit.
 
 Give the user:
 1. The repo URL and the tags, with results for each branch.
-2. Module and line counts actually extracted.
+2. Module and line counts actually extracted, for the whole core and for the RH piece alone, and confirmation that the RH piece defines no `Theta` structure, `Hard`, `HardExampleExists` or `ScalarsExist`.
 3. Build outcome: wall time, peak memory, any warnings.
 4. Axiom-audit output for each key theorem.
 5. Comparator and kernel-checker results.
