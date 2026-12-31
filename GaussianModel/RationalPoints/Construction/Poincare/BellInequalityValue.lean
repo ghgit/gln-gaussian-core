@@ -148,7 +148,8 @@ theorem Bounded.test_eq (h : P.Bounded B s) (f : Bundles P₁ P₂ t H w c) (roo
     ⟨p, p, inf ▸ h.h1_eq (big.mono (by linarith)) b₀ (by rwa [times_inf]) 0, s₁, safe b₂ cov₂ cap₂, sup ▸ s₃, sup ▸ inf ▸ add.modular b₁ b₂ b₀, neutral,
       P.fin_on .., sup ▸ cap₃ 1, fun a' mem => h.h1_sec (b := second ![a 0, -a 1]) big (fits ![0, m'] 1 (by simp) one_le_two) p b₂ cls₂ (by simp [sum, b', add_assoc])
         (eff 0 0 0 1 _ (by simp) (by module)) (eff 0 m' 1 2 _ (by simp) (by simp [sum]; module)) cap₂ pos (by linarith [mem.1]) (by linarith [mem.2])⟩
-  refine ⟨ready, (ready.test_eq (φ := t.φ • ⟨e, P.mem⟩) room (by linarith) (by linarith)).trans ?_⟩
+  have k := ready.test_eq (s := t.s) (b := t.b) (φ := t.φ • ⟨e, P.mem⟩) room (by linarith) (by linarith)
+  refine ⟨ready, k.trans ?_⟩
   rw [← times_inf, ← Additive.modular (h.additive H t) b₁ b₂ b₀, ← vol b₃ (cov₁.sup cov₂) s₃, ← vol b₁ cov₁ s₁, sup]; rfl
 
 theorem IsTest.eq {β} (test : P.IsTest B t a c β) (h : P.Bounded B s) (roomy : Roomy e s t a c r) {x : Ω → ℝ × ℝ × ℂ} (i : Integrable x P.Λ.law)

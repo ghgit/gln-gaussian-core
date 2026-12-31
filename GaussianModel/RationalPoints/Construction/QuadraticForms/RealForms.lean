@@ -124,8 +124,6 @@ theorem bil_ofMatrix (k : A.IsSymm) : (ofMatrix e A).bil x v = ∑ i, ∑ j, A i
 theorem kappa_sub [FiniteDimensional ℝ E] (g h : Form E) (x v : E) : (g - h).kappa x v = g.kappa x v - h.kappa x v :=
   eq_sub_of_add_eq (by rw [← LinearMap.add_apply, ← LinearMap.add_apply, ← map_add, sub_add_cancel])
 
-set_option trace.profiler true in
-set_option trace.profiler.threshold 5000 in
 theorem kappa_ofMatrix (k : A.IsSymm) : (ofMatrix e A).kappa x v = ∑ i, ∑ j, (A i j / ‖e‖ ^ 2) • (star (x i).1 * (v j).1) := 
   ext_inner_right ℝ fun a => by
     simp only [inner_kappa, bil_ofMatrix _ _ k, sum_inner, real_inner_smul_left]

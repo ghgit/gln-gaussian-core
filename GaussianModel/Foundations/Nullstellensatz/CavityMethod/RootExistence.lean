@@ -144,7 +144,7 @@ theorem exists_root [∀ i, ComplementedLattice ((K i).Sub Unit)] (H : FlatVaria
   have a0 : A.Nonempty := (net 1).imp fun _ h => h.1
   have pack := (FlatTheory.rich Λ rich).packings
   have prob : IsProbabilityMeasure (Measure.uniformOfFinset A) := ⟨by
-    rw [Measure.uniformOfFinset_apply, Finset.filter_true_of_mem fun _ _ => Set.mem_univ _]
+    rw [Measure.uniformOfFinset_apply]; simp only [Set.mem_univ, Finset.filter_true]
     exact ENNReal.div_self (Nat.cast_ne_zero.2 a0.card_pos.ne') (ENNReal.natCast_ne_top _)⟩
   obtain ⟨P, y, d, law, spin⟩ := exists_dials pack h (Measure.uniformOfFinset A)
   obtain ⟨N, n⟩ := exists_lt_nsmul (pow_pos α0 2) ((‖(1 : M.E)‖ + ‖(1 : M.E)‖) ^ 2)

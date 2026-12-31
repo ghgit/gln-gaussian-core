@@ -33,8 +33,6 @@ theorem Absolute.exists_near_classes {D : PrimeDivisors L Nat.Primes} (θ : Clas
 variable [HasCopies L] [Theory] [ThetaPeriods] [HasFrobenius] [PrimeNumbers] [CodeSymmetries] [LowTwists] [Rigidity] [Interpolation] [RationalDivisors]
   [FinitenessCriterion]
 
-set_option trace.profiler true in
-set_option trace.profiler.threshold 5000 in
 theorem Cover.eq_top_of_periods (N : Cover Θ Z) {S : Subgroup Z} (closed : IsClosed (S : Set Z)) (onto : ∀ t, ∃ u ∈ S, Z.pos u = t)
     (h : ∀ ε > 0, HoldsForMostPlaces Θ.primes fun x => ∃ u ∈ N.act.periods x.2, Z.pos u = Real.log x.1 ∧ ∃ z ∈ S, dist z u ≤ ε) : S = ⊤ := by
   obtain ⟨Z', i, inj, pos, range⟩ := Symmetry.exists_subflow S closed onto
@@ -56,7 +54,7 @@ theorem Cover.eq_top_of_periods (N : Cover Θ Z) {S : Subgroup Z} (closed : IsCl
       refine ⟨u, per, p, sub ?_⟩
       rw [Metric.mem_ball, ← dist_mul_left (i (θ'.cls x)), mul_inv_cancel_left, mul_one]
       linarith [near u per p, dist_triangle_right u (i (θ'.cls x)) (θ.cls x)]
-  have exp u : Z.exp (i u) = Z'.exp u := congrArg _ (pos u)
+  have exp u : Z.exp (i u) = Z'.exp u := congrArg Real.exp (pos u)
   have code : θ'.IsCode fun u => N.act (i u) A := ⟨(N.act.comp i).uniformContinuous a, FiniteHeight.auxCondition_of_finiteHeight (fin.imp fun _ h u => exp u ▸ h (i u)),
     fun ε e => (cross ε e).imp fun _ => .imp_right fun h u => by simpa [exp] using h (i u)⟩
   obtain ⟨_, j, M, -, -, -, e, act, -⟩ := code.exists_cover
