@@ -16,10 +16,9 @@ of the original library, which is about 18 million lines.
 > - The comparator also confirms the core's five main statements and 41 helper lemmas against
 >   [ChallengeCore.lean](ChallengeCore.lean), which gives the definitions they need in one file.
 >
-> **A port to Lean 4.37.1 is complete and passes the same checks, except the last one, which
-> has not been run on it.** It is on the
+> **A port to Lean 4.37.1 is complete and passes the same checks.** It is on the
 > [`lean-v4.37.1`](https://github.com/ghgit/gln-gaussian-core/tree/lean-v4.37.1) branch,
-> tagged [`port-lean-v4.37.1`](https://github.com/ghgit/gln-gaussian-core/tree/port-lean-v4.37.1).
+> tagged [`port-lean-v4.37.1-r2`](https://github.com/ghgit/gln-gaussian-core/tree/port-lean-v4.37.1-r2).
 > Some source files had to be edited for the newer Lean and Mathlib, so they are not identical
 > to the original, but no theorem statement was changed. Every edit is explained in
 > [PORTING.md](https://github.com/ghgit/gln-gaussian-core/blob/lean-v4.37.1/PORTING.md).
@@ -43,7 +42,7 @@ This repository is not affiliated with the original author.
 | Branch | Lean | Mathlib | Contents |
 |---|---|---|---|
 | `main` | 4.34.1 | `v4.34.1` (`d13f23b7`) | Source files byte-for-byte identical to the original |
-| [`lean-v4.37.1`](https://github.com/ghgit/gln-gaussian-core/tree/lean-v4.37.1) | 4.37.1 | `v4.37.1` (`58f6e1ab`) | Port; builds and passes the same checks, except the comparator against `ChallengeCore.lean`. Changes to source files are listed in `PORTING.md` |
+| [`lean-v4.37.1`](https://github.com/ghgit/gln-gaussian-core/tree/lean-v4.37.1) | 4.37.1 | `v4.37.1` (`58f6e1ab`) | Port; builds and passes the same checks. Changes to source files are listed in `PORTING.md` |
 | [`lean-v4.36.0`](https://github.com/ghgit/gln-gaussian-core/tree/lean-v4.36.0) (paused) | 4.36.0 | `v4.36.0` (`fc4f59e5`) | Port, to resume next |
 
 ## Contents
