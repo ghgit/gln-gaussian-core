@@ -252,3 +252,10 @@ without round 8 ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/5
 build step 340 s): 1,522 of 2,016 modules build (77% of the lines), 27 files fail (the 26 of
 round 8 and `Foundations/Motives/FlagGeometry/Height.lean`), 467 are blocked. There has been no
 full build with round 8 in it. Paused here.
+
+**Round 8 (26 files, then `Height.lean`): fixed**
+([last files](https://github.com/ghgit/gln-gaussian-core/actions/runs/52827087970)). Full rebuild
+([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52821833029), build step 504 s):
+1,656 of 2,016 modules build (83% of the lines), 15 new files fail, 345 are blocked. Of the 122
+files tried for the first time, 15 failed (12%). Both runs waited hours for a machine because of
+a GitHub Actions incident on 2026-12-30.

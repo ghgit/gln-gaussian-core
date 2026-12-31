@@ -5,24 +5,14 @@ each port edit is explained in `PORTING.md` on the port branch.
 
 ## Resume here
 
-Paused 2026-12-30 at the user's request, partway through round 8. Nothing is running and
-everything is pushed.
+Round 8 is done. Round 9 (15 files) is pushed on `lean-v4.37.1` and being tested; check
+`gh run list` and the branch log for how it went.
 
-1. **Fix two files.** Both fixes are suggestions, not tested.
-   - `RationalPoints/Isotropic/SymmetryBreaking.lean`, theorem `exists_windows`: times out. The
-     profile puts 58 of 61 seconds in one step near the end,
-     `refine (setIntegral_map (f := fun x => star x.1 ⬝ᵥ x.2) ...).symm.trans ?_`. Lean unfolds
-     the integral while matching it to the goal. State that equation in full with `have`, then
-     use it.
-   - `Foundations/Motives/FlagGeometry/Height.lean`, line 67: `convert` goes into the set. Use
-     `convert ... using 1`, as in the table below.
-2. **Remove the temporary profiling.** Two `set_option trace.profiler` lines sit above each of
-   three theorems: `exchangeable_gibbs` in `Nullstellensatz/MeanField/GibbsState.lean`,
-   `predicts_diag` in `Construction/Poincare/DiagonalSlopes.lean`, and `exists_windows` in
-   `SymmetryBreaking.lean`. Find them with `git grep "trace.profiler true" -- GaussianModel`.
-3. Test those four files, then run a full build. It will be the first with round 8 in it, so
-   expect a new list of failures.
-4. Finish section 9 of `PORTING.md`, and log the totals in `EXTRACTION_LOG.md`.
+1. Fix whatever in round 9 still fails, using the errors from its test run.
+2. Remove temporary profiling before finishing the round:
+   `git grep "trace.profiler true" -- GaussianModel`.
+3. Add a section to `PORTING.md`, log the totals, and start the next round from the latest full
+   build.
 
 For the user to look over: the two definition edits in section 7 of `PORTING.md` on the port
 branch, mainly the matrix norm in `ClassesAndDivisors.lean`. There are no open questions.
@@ -32,15 +22,11 @@ branch, mainly the matrix norm in `ClassesAndDivisors.lean`. There are no open q
 | Branch | State |
 |---|---|
 | `main` (Lean 4.34.1) | Done and checked: full build, axiom audit, `leanchecker`, `nanoda`, and the comparator for the Riemann hypothesis theorem. Tag `extracted-9924a35`. |
-| `lean-v4.37.1` | Port in progress: 1,522 of 2,016 modules build (77% of lines) without round 8. Rounds 1 to 7 are done. In round 8, 25 of 26 files pass their test. |
+| `lean-v4.37.1` | Port in progress: 1,656 of 2,016 modules build (83% of lines). Rounds 1 to 8 are done. |
 | `lean-v4.36.0` | Paused until 4.37.1 is finished. |
 
-Last full port build: [run 52751168900](https://github.com/ghgit/gln-gaussian-core/actions/runs/52751168900),
-at commit `5bb48fa`, before round 8: 27 files failed and 467 were blocked. Of the 27, 26 are the
-round 8 files and one is `Height.lean`.
-
-Round 8 test: [run 52751485591](https://github.com/ghgit/gln-gaussian-core/actions/runs/52751485591),
-at commit `05fb277`.
+Last full port build: [run 52821833029](https://github.com/ghgit/gln-gaussian-core/actions/runs/52821833029),
+at commit `c7479dc`: 15 files failed and 345 were blocked.
 
 ## What the user has decided
 
