@@ -289,3 +289,9 @@ theorem statement differs. 24 definitions, structures or instances do: 18 only i
 them, and 6 in ways explained in `PORTING.md`.
 
 Still to do: a build from scratch, the axiom audit, `leanchecker`, `nanoda` and the comparator.
+
+**Build from scratch and axiom audit: passed**
+([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52880885379), commit `a50ff60`,
+no earlier build output reused except prebuilt Mathlib). All 2,016 modules in 48 minutes, peak
+memory 3.6 GiB. The six key theorems depend only on `propext`, `Classical.choice` and
+`Quot.sound`.
