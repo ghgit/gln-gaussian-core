@@ -20,7 +20,8 @@ until [ "$(gh run view "$run" --json status --jq .status 2>/dev/null)" = complet
 sleep 3; gh run view "$run" --json conclusion --jq .conclusion
 gh run view "$run" --log > "$out/$run.log"
 python3 -I "$here/errors.py" "$out/$run.log" "$src" > "$out/$run.errors"
-grep -aoE '\| (full|custom) \|.*' "$out/$run.log" | tail -1 || true
-if [ "$1" = full ]; then python3 -I "$here/status.py" "$out/$run.errors" "$src"
+summary=$(grep -aoE '\| (full|custom) \|.*' "$out/$run.log" | tail -1 || true)
+if [ -n "$summary" ]; then echo "$summary"; fi
+if [ "$1" = full ]; then python3 -I "$here/status.py" "$out/$run.errors" "$src" "$summary"
 else grep '^######' "$out/$run.errors" || true; tail -1 "$out/$run.errors"; fi
 echo "errors: $out/$run.errors"

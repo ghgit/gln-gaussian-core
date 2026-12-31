@@ -29,15 +29,13 @@ not yet decided on merging, and nothing has been posted to the pull request.
   the Gaussian core. Link our runs, not the author's. Resolve the conflicts in
   `EXTRACTION_LOG.md` and this file, and credit the author.
 
-**3. Pull request 2** (progress counts for interrupted builds) was read and looks good; its code has
-not been run here. When merging, shorten its log entry and move it to the right date.
+**3. Pull request 2** (progress counts for interrupted builds) is tested and merged.
 
 **4. After that, `lean-v4.36.0`.** Its Mathlib already has the `Set` change, so many of the 4.37.1
 fixes should carry over. Wait for the user to say to start.
 
 **Questions waiting for the user**
 
-- Merge pull request 2?
 - Merge pull request 1? If so, rename its `Challenge.lean`, for example to `ChallengeCore.lean`, to
   avoid confusion with the original? That means changing the target list and rerunning the check.
 

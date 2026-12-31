@@ -325,3 +325,12 @@ their tests and the guide.
 
 A first attempt at the last check ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52958922374)) failed on a mistake in our job, before
 comparing anything.
+
+**Pull request 2 merged (2026-12-31).** By nickfast2025. `tools/port/status.py` counted modules
+that an interrupted build never reached as built. It now compares its count with the build's own
+summary and reports "unknown" when the build stopped early or the two disagree. Its Python was
+read line by line first. In Actions
+([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52963758120)) its three tests
+passed, the old script failed them (11 failures), and the counts were right on the real source
+tree. The progress figures recorded above are unchanged; the contributor reports that two early
+interrupted runs would now show as unknown.
