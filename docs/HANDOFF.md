@@ -1,6 +1,6 @@
 # Handoff: where things stand
 
-Updated 2026-12-30. Read `CLAUDE.md` first, then this. History is in `EXTRACTION_LOG.md`;
+Updated 2026-12-31. Read `CLAUDE.md` first, then this. History is in `EXTRACTION_LOG.md`;
 each port edit is explained in `PORTING.md` on the port branch.
 
 ## Resume here
@@ -8,34 +8,33 @@ each port edit is explained in `PORTING.md` on the port branch.
 Updated 2026-12-31. Everything is pushed.
 
 **1. The 4.37.1 port is done and checked.** All checks passed; the runs are in
-`EXTRACTION_LOG.md`. It is tagged `port-lean-v4.37.1`. Next is `lean-v4.36.0`: its Mathlib already
-has the `Set` change, so many of the 4.37.1 fixes should carry over.
+`EXTRACTION_LOG.md`. It is tagged `port-lean-v4.37.1`.
 
-**2. Pull request 1, the trimmed `Challenge.lean`** (say "continue the PR 1 checks")
+**2. Pull request 1 is merged**, with its `Challenge.lean` renamed to `ChallengeCore.lean`. The
+46-target comparator and the regeneration check passed with the new name. The runs are at the end
+of `EXTRACTION_LOG.md`.
 
-- It is being tested on the branch `test/pr-1` (worktree `../gln-pr1`). Its Python was read in full
-  and found safe; the edits made to it are in commit `abc475a`.
-- The branch needs a build of the 4.34.1 core first:
-  [run 52888652007](https://github.com/ghgit/gln-gaussian-core/actions/runs/52888652007).
-- When that is green, check `gh run list --branch test/pr-1` for the next two. Start any that is
-  missing:
-  `gh workflow run recheck.yml --ref test/pr-1 -f tool=comparator` (46 targets) and
-  `gh workflow run recheck.yml --ref test/pr-1 -f tool=regenerate`.
-- If both pass: the user decides on merging. Nothing has been posted to the pull request. Still
-  undecided is whether to rename the file, for example to `ChallengeCore.lean`. Leave out
-  `phase6_review_comment.md`, the shell script and the author's run logs.
+- The comparator job in `recheck.yml` now checks both the Riemann hypothesis and the 46 targets.
+  It needs a saved full build of the branch it runs on; `main` has none at the moment, `test/pr-1`
+  does. To make one, run `build.yml` with `-f scope=full -f resume=false` (about 2 hours).
+- The job that generates the files again is only on `test/pr-1` (`-f tool=regenerate`).
+- `ChallengeCore.lean` has not been tried on the 4.37.1 port. The scripts' checksums and counts
+  are for 4.34.1 and would need updating there.
 
-**Pull request 2** (progress counts for interrupted builds) was read and looks good. The user has not
-yet said to merge it. Shorten and move its log entry when merging.
+**3. Pull request 2** (progress counts for interrupted builds) is tested and merged.
+
+**4. After that, `lean-v4.36.0`.** Its Mathlib already has the `Set` change, so many of the 4.37.1
+fixes should carry over. Wait for the user to say to start.
 
 For the user to look over: the two definition edits in section 7 of `PORTING.md` on the port
-branch, mainly the matrix norm in `ClassesAndDivisors.lean`.
+branch, mainly the matrix norm in `ClassesAndDivisors.lean`. Each definition edit now cites the
+upstream change and another project that met it.
 
 ## State
 
 | Branch | State |
 |---|---|
-| `main` (Lean 4.34.1) | Done and checked: full build, axiom audit, `leanchecker`, `nanoda`, and the comparator for the Riemann hypothesis theorem. Tag `extracted-9924a35`. |
+| `main` (Lean 4.34.1) | Done and checked: full build, axiom audit, `leanchecker`, `nanoda`, and the comparator for the Riemann hypothesis theorem and the 46 targets of `ChallengeCore.lean`. Tag `extracted-9924a35`. |
 | `lean-v4.37.1` | Done and checked: build from scratch, axiom audit, `leanchecker`, `nanoda`, and the comparator for the Riemann hypothesis theorem. Tag `port-lean-v4.37.1`. |
 | `lean-v4.36.0` | Next. Paused since the start of the 4.37.1 port. |
 
@@ -111,5 +110,4 @@ new files while the test checks the fixes.
 
 ## Still open on `main`
 
-- Phase 6 of the plan: the trimmed `Challenge.lean` and the comparator for the other five
-  theorems. This is also what makes the definitions practical to review.
+- Nobody has reviewed the core's definitions yet. `ChallengeCore.lean` is the file to read for that.

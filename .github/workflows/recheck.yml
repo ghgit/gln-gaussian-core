@@ -4,7 +4,7 @@ name: Recheck proofs
 # leanchecker: replays every module of the core through Lean's own kernel, trusting Mathlib.
 # nanoda: an independent checker; checks the key theorems and everything they
 #         depend on, including the parts of Mathlib they use, from nothing.
-# comparator: confirms that the statement proved is the one stated using only Mathlib.
+# comparator: confirms that the statements proved are the ones stated using only Mathlib.
 # Lean 4.37 ships all three tools, and the exporter they need, so nothing else is built here.
 on:
   workflow_dispatch:
@@ -157,3 +157,12 @@ jobs:
           grep -E 'Elapsed|Maximum resident' time.log | tee -a "$GITHUB_STEP_SUMMARY"
           tail -n 20 comparator.log >> "$GITHUB_STEP_SUMMARY"
           grep -qx 'Your solution is okay!' comparator.log
+      - name: Compare the core's 46 targets and check the proofs
+        run: |
+          set -o pipefail
+          find .lake/build \( -name 'ChallengeCore*' -o -name 'CoreSolution*' \) -print -exec rm -rf {} +
+          sha256sum ChallengeCore.lean CoreSolution.lean comparator.json
+          /usr/bin/time -v -o time-core.log lake comparator --config=comparator.json 2>&1 | tee comparator-core.log
+          grep -E 'Elapsed|Maximum resident' time-core.log | tee -a "$GITHUB_STEP_SUMMARY"
+          tail -n 20 comparator-core.log >> "$GITHUB_STEP_SUMMARY"
+          grep -qx 'Your solution is okay!' comparator-core.log

@@ -1,0 +1,483 @@
+{
+  "core_absent": 32,
+  "core_constants": 561,
+  "core_present": 529,
+  "emitted_interstitials": [
+    124
+  ],
+  "generated_lines": 6798,
+  "generated_sha256": "e373cc2b6ef1afb75e8aa8bc21aba1d2cb3b1de0d60419537c4430fdafbdaf0e",
+  "interstitials": 1,
+  "original_anonymous": 641,
+  "original_blocks": 643,
+  "original_sha256": "7192667d9446d5714487fb3907e57df3184e74b949f0810ab0477fc7f0b54e1d",
+  "range_less_core_helpers": 132,
+  "reasons": {
+    "attr": [
+      [
+        136,
+        "GeneralLinearForms.RamanujanBridge.ofRing"
+      ],
+      [
+        167,
+        "TotallyRealModularity.FontaineLaffaille.h.instNeZeroNat_functoriality"
+      ],
+      [
+        184,
+        "GeneralLinearForms.CompletedLFunctionComparison.Grp.toMul"
+      ],
+      [
+        185,
+        "GeneralLinearForms.CompletedLFunctionComparison.ofGroup"
+      ],
+      [
+        108,
+        "BaseChangeAndInduction.LocalBaseChange\u2083.instCharCusp"
+      ],
+      [
+        2,
+        "SymplecticTransfer.fvMeas"
+      ],
+      [
+        274,
+        "Maass.completeLatticeSub"
+      ]
+    ],
+    "dep": [
+      [
+        11,
+        "CharactersWithLocalConditions.Fld"
+      ],
+      [
+        182,
+        "LocalLanglandsTheory.finiteParameter"
+      ],
+      [
+        6,
+        "SymmetricPowerDeduction.Loc.ParameterLFactorInv"
+      ],
+      [
+        17,
+        "WeilDeligneTheory.locOf"
+      ],
+      [
+        9,
+        "AutomorphicRepresentationsGL.Cusp.inf"
+      ],
+      [
+        8,
+        "AutomorphicRepresentationsGL.Hecke"
+      ],
+      [
+        19,
+        "AutomorphicRepresentationsGL.Hecke.cusp"
+      ],
+      [
+        74,
+        "AutomorphicRepresentationsGL.instFactCharCusp"
+      ],
+      [
+        16,
+        "WeilDeligneTheory.IdeleGroup\u2084"
+      ],
+      [
+        15,
+        "WeilDeligneTheory.IsCh"
+      ],
+      [
+        14,
+        "GaloisComparison.qq"
+      ],
+      [
+        7,
+        "AutomorphicComparison.GLv"
+      ],
+      [
+        3,
+        "SymplecticTransfer.IsSubgroupFundamentalDomain"
+      ],
+      [
+        181,
+        "LocalLanglandsTheory.Datum"
+      ],
+      [
+        67,
+        "RamanujanSelberg.Pl"
+      ],
+      [
+        36,
+        "TotallyRealAndCMFunctoriality.symPowerMatrix"
+      ],
+      [
+        106,
+        "BaseChangeAndInduction.pE"
+      ],
+      [
+        18,
+        "AutomorphicRepresentationsGL.Cusp.par"
+      ],
+      [
+        10,
+        "AutomorphicRepresentationsGL.Generic"
+      ],
+      [
+        1,
+        "LocalFactorsTheory.IsLaurentPolynomialInPower"
+      ],
+      [
+        4,
+        "SymplecticTransfer.\u03b4nh"
+      ],
+      [
+        5,
+        "SymplecticTransfer.Jn"
+      ],
+      [
+        23,
+        "AutomorphicRepresentationsGL.incl"
+      ],
+      [
+        102,
+        "AutomorphicRepresentationsGL.placesOver\u2083"
+      ],
+      [
+        85,
+        "AutomorphicRepresentationsGL.Hecke.pow"
+      ],
+      [
+        76,
+        "AutomorphicRepresentationsGL.SC"
+      ],
+      [
+        86,
+        "LocalHarmonicAnalysis.LinkedSegments.Cl"
+      ],
+      [
+        22,
+        "SymplecticTransfer.infPl"
+      ],
+      [
+        90,
+        "AutomorphicRepresentationsGL.embeddingComponent"
+      ],
+      [
+        71,
+        "AutomorphicRepresentationsGL.FiniteAdeles\u2084.mk'"
+      ],
+      [
+        20,
+        "SymplecticTransfer.mem_int_iff"
+      ],
+      [
+        32,
+        "WeilDeligneTheory.T.Weil"
+      ],
+      [
+        91,
+        "PadicHodge.Coef"
+      ],
+      [
+        24,
+        "PadicHodge.Ainf"
+      ],
+      [
+        25,
+        "PadicHodge.BdRPlus"
+      ],
+      [
+        92,
+        "PadicHodge.T.DRs"
+      ],
+      [
+        26,
+        "PadicHodge.epsL"
+      ],
+      [
+        135,
+        "GeneralLinearForms.RamanujanBridge.Ops"
+      ],
+      [
+        222,
+        "GaussianFoundations.Flag.glb"
+      ],
+      [
+        207,
+        "GaussianFoundations.deg_sup_add_inf"
+      ],
+      [
+        208,
+        "GaussianFoundations.Places.tailOf"
+      ],
+      [
+        202,
+        "GaussianFoundations.Sheaf.sheaf_top"
+      ]
+    ],
+    "namespace": [
+      [
+        183,
+        "LocalLanglandsTheory"
+      ],
+      [
+        69,
+        "AutomorphicRepresentationsGL"
+      ],
+      [
+        78,
+        "WeilDeligneTheory"
+      ],
+      [
+        117,
+        "BaseChangeAndInduction"
+      ],
+      [
+        13,
+        "CharactersWithLocalConditions"
+      ],
+      [
+        105,
+        "AutomorphicTensorProduct"
+      ],
+      [
+        87,
+        "LocalHarmonicAnalysis.LinkedSegments"
+      ],
+      [
+        0,
+        "AdelicSymplecticBasics"
+      ],
+      [
+        12,
+        "AutomorphyLiftingStatement"
+      ],
+      [
+        83,
+        "WeilDeligneTheory.F"
+      ],
+      [
+        84,
+        "AutomorphicRepresentationsGL.ZelevinskyClassification"
+      ],
+      [
+        107,
+        "BaseChangeAndInduction.QuadraticCharacterInduction"
+      ],
+      [
+        98,
+        "PadicHodge"
+      ]
+    ],
+    "open": [
+      [
+        123,
+        "_private.AlgebraicGeometry.CurvesAndAbelianSchemes.Definitions.DedekindDomain.CompletionBaseChange.0.IsDedekindDomain.HeightOneSpectrum.instCommRingAdicCompletion"
+      ]
+    ]
+  },
+  "selected_ordinals": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    22,
+    23,
+    24,
+    25,
+    26,
+    32,
+    36,
+    67,
+    69,
+    71,
+    74,
+    76,
+    78,
+    83,
+    84,
+    85,
+    86,
+    87,
+    90,
+    91,
+    92,
+    98,
+    102,
+    105,
+    106,
+    107,
+    108,
+    117,
+    123,
+    135,
+    136,
+    167,
+    181,
+    182,
+    183,
+    184,
+    185,
+    188,
+    189,
+    190,
+    191,
+    192,
+    193,
+    194,
+    195,
+    196,
+    197,
+    198,
+    199,
+    200,
+    201,
+    202,
+    203,
+    205,
+    207,
+    208,
+    209,
+    210,
+    211,
+    213,
+    215,
+    216,
+    217,
+    218,
+    219,
+    222,
+    224,
+    227,
+    228,
+    229,
+    230,
+    231,
+    232,
+    233,
+    236,
+    251,
+    268,
+    274,
+    378,
+    379,
+    380,
+    381,
+    633
+  ],
+  "selected_original_lines": 6519,
+  "supplement": {
+    "base_commit": "72f39a6adb58827fabdda2243c1a9d2ece2d7a04b9fbef7eb70427f0d835bd1e",
+    "files": {
+      "GaussianModel/Foundations/CategoriesAndStructures/Defs.lean": {
+        "base_commit": "72f39a6adb58827fabdda2243c1a9d2ece2d7a04b9fbef7eb70427f0d835bd1e",
+        "context": {
+          "lines": "4-7",
+          "sha256": "1a970880ed2139d94f4e2f4fdf4823d4253dcb1c785e17107adfe0ab6fd6f1ce"
+        },
+        "declarations": {
+          "GaussianFoundations.Statement.CategoriesGiveWeil": {
+            "included": true,
+            "present_in_original": false,
+            "source_lines": "28-32",
+            "source_slice_sha256": "419b056c25809780ebedc1bcb962803b91448e054d4fe756f0e6060fb6e1d7ac"
+          },
+          "GaussianFoundations.Statement.HasCode": {
+            "included": true,
+            "present_in_original": false,
+            "source_lines": "24-27",
+            "source_slice_sha256": "fa7b47a48e25772d2fcd85e98a0d20e745b8e1c16f96f7f72a89ec75c139920c"
+          },
+          "GaussianFoundations.Statement.IsCode": {
+            "included": true,
+            "present_in_original": false,
+            "source_lines": "9-18",
+            "source_slice_sha256": "83b68630aad94c99b88fd3525b848fd35804c42c2ea885937e012345b67d9f8b"
+          },
+          "GaussianFoundations.Statement.IsFaithful": {
+            "included": true,
+            "present_in_original": false,
+            "source_lines": "22-23",
+            "source_slice_sha256": "b659a38cdc683c2b1926c9dbe63baba284d623f6353e45051befeb4b9e52c962"
+          },
+          "GaussianFoundations.Statement.IsLipschitz": {
+            "included": true,
+            "present_in_original": false,
+            "source_lines": "19-21",
+            "source_slice_sha256": "79ff4d8a3e8b782a1af6a064f98ad1343d331a77d77b6e3f27b703be821bb8ba"
+          }
+        },
+        "deviation": "core-only supplement required because CategoriesGiveWeil is absent from pinned Challenge",
+        "namespace_end": {
+          "line": 33,
+          "sha256": "25b2fb4bfb94cc643f0c384f515e02254020270d26ab3f1cd46948920ce0d9b6"
+        },
+        "raw_sha256": "941cc8abd4c184440ff23f7f48b42f9633d69cd80200017da86a75fd31c1a070",
+        "source_file": "GaussianModel/Foundations/CategoriesAndStructures/Defs.lean",
+        "source_repository": "ghgit/gln-gaussian-core",
+        "source_sha256": "7e70bd3e121483463f7931dfe7d327cdb270e5468d5efc1c6f8c4d7b4f2f7340"
+      },
+      "GaussianModel/Foundations/Defs/Code.lean": {
+        "context_lines": "4-7",
+        "declarations": {
+          "GaussianFoundations.Primes.Independent": {
+            "lines": "17-17",
+            "present": false
+          },
+          "GaussianFoundations.Primes.Weil": {
+            "lines": "41-43",
+            "present": false
+          },
+          "GaussianFoundations.Primes.WeilInequality": {
+            "lines": "44-46",
+            "present": false
+          }
+        },
+        "namespace_end_line": 51,
+        "sha256": "5f142bd3538d7686b1431b26a4babb59d6d56368652d5b08f358af26b4bc8e91"
+      },
+      "GaussianModel/Foundations/Statement/Category.lean": {
+        "lines": "3-60",
+        "presence": {
+          "GaussianFoundations.Statement.IsBundle": false,
+          "GaussianFoundations.Statement.IsConstant": false,
+          "GaussianFoundations.Statement.IsSubbundle": false,
+          "GaussianFoundations.Statement.Numbers": false,
+          "GaussianFoundations.Statement.Rules": false,
+          "GaussianFoundations.Statement.Twists": false,
+          "GaussianFoundations.Statement.Twists.distance": false,
+          "GaussianFoundations.Statement.distance": false,
+          "GaussianFoundations.Statement.height": false,
+          "GaussianFoundations.Statement.twist": false
+        },
+        "sha256": "e419355e219db302b32ae2e23113fe006f2c797281437c038241a20e9c7d4778",
+        "slice_sha256": "2cb5c68afafbcd61d2130fe919b9b848fdf87d24265855a04709c6ddb083068c"
+      }
+    },
+    "instance_control": {
+      "line_count": 4,
+      "original_lines": "10773-10776",
+      "original_sha256": "7192667d9446d5714487fb3907e57df3184e74b949f0810ab0477fc7f0b54e1d",
+      "slice_sha256": "24a882be7a909821e7638d5121596841cf572f5cde8c07c6255c765e62068824",
+      "source_block_ordinal": 195
+    },
+    "placement": "after all selected original blocks and before Core stubs",
+    "raw_sha256": "9b0bb032885358906ef316706a706dae7898d36affaf8e3aa9ee20f8c25e116a",
+    "source_repository": "ghgit/gln-gaussian-core"
+  }
+}

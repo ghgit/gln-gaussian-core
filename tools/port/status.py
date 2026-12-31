@@ -1,8 +1,11 @@
 """Count modules that build, fail or are blocked, and rank failures by what they block.
 
-Usage: status.py ERRORS SOURCE_DIR    (ERRORS is the output of errors.py for a full build)
+Usage: status.py ERRORS SOURCE_DIR [SUMMARY]
+Pass the full build's summary row from build.yml to report progress.
+Without it, only known failures and their dependents can be counted.
 """
 import os
+import re
 import sys
 
 listing, src = sys.argv[1:3]
@@ -36,7 +39,20 @@ def downstream(start):
 
 blocked = downstream(fail) - fail
 ok = set(imports) - fail - blocked
-share = 100 * sum(size[m] for m in ok) / sum(size.values())
-print(f'build {len(ok)} ({share:.0f}% of lines), fail {len(fail)}, blocked {len(blocked)}')
+# An interrupted build can leave unattempted modules outside both sets.
+# Cross-check the inferred count against the workflow's .olean count, which
+# can include cached files. A short run may have no peak memory sample.
+summary = sys.argv[3].strip() if len(sys.argv) > 3 else ''
+row = re.fullmatch(r'\| full \| (\d+) \| \d+ \| \d* \| (\d+) \|', summary)
+if not row:
+    progress = 'unknown (no full build summary)'
+elif row[1] not in ('0', '1'):
+    progress = f'unknown (build exited {row[1]})'
+elif (row[1] == '1') != bool(fail) or int(row[2]) != len(ok):
+    progress = 'unknown (summary and diagnostics disagree)'
+else:
+    share = 100 * sum(size[m] for m in ok) / sum(size.values())
+    progress = f'{len(ok)} ({share:.0f}% of lines)'
+print(f'build {progress}, fail {len(fail)}, blocked {len(blocked)}')
 for m in sorted(fail, key=lambda m: -len(downstream([m]))):
     print(f'{len(downstream([m])):6} {m}')

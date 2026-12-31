@@ -311,3 +311,40 @@ self-test accepted a correct proof and rejected a wrong statement and an extra a
 
 The comparator's documentation recommends starting with no `.lake` folder. These runs restored
 the saved build instead, after removing any compiled copy of the challenge and solution files.
+
+**Pull request 1 (trimmed `Challenge.lean`) on the branch `test/pr-1`, Lean 4.34.1: all checks
+passed.** It is not merged. The proposed `Challenge.lean`, `CoreSolution.lean`,
+`comparator.json` and `selection-manifest.json` were tested unchanged; we edited the scripts,
+their tests and the guide.
+
+| Check | Result |
+|---|---|
+| Core build ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52888652007)) | Passed, 1 h 57 min |
+| Comparator, 46 targets: 5 main statements and 41 helpers ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52958878595), commit `abc475a`) | Accepted by `nanoda` and Lean's kernel; 23 min 48 s, 11.1 GiB |
+| Generating the files again from the original ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52959485393), commit `dcf08e7`) | `Challenge.lean`, `comparator.json` and the manifest all identical; script tests passed |
+
+A first attempt at the last check ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52958922374)) failed on a mistake in our job, before
+comparing anything.
+
+**Pull request 2 merged (2026-12-31).** By nickfast2025. `tools/port/status.py` counted modules
+that an interrupted build never reached as built. It now compares its count with the build's own
+summary and reports "unknown" when the build stopped early or the two disagree. Its Python was
+read line by line first. In Actions
+([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52963758120)) its three tests
+passed, the old script failed them (11 failures), and the counts were right on the real source
+tree. The progress figures recorded above are unchanged; the contributor reports that two early
+interrupted runs would now show as unknown.
+
+**Pull request 1 merged (2026-12-31).** By ama-newt-bot. Its `Challenge.lean` was first renamed
+to `ChallengeCore.lean`, because it covers only the core; the contents did not change. Both checks
+were run again with the new name, on `test/pr-1` at commit `4d00572`:
+
+| Check | Result |
+|---|---|
+| Comparator, Riemann hypothesis ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52963633950)) | Accepted, 9 min 58 s |
+| Comparator, 46 targets ([same run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52963633950)) | Accepted by `nanoda` and Lean's kernel; 24 min 50 s, 11.1 GiB |
+| Generating the files again ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52963637472)) | All three identical; script tests passed |
+
+The merge has the tested files, without the job that generates them again, which stays on
+`test/pr-1`. Left out of the merge: the author's run logs, review comment file and comparator
+shell script. The 46-target check has not been run on the Lean 4.37.1 port.

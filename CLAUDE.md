@@ -18,7 +18,7 @@ actually been done is in `EXTRACTION_LOG.md`. **To pick up the work, start with
   - Ask before anything that changes what a definition or theorem says. Never weaken a
     theorem statement.
 - No new `sorry`, `axiom`, `admit` or `native_decide`. The only exception is
-  `Challenge.lean` and
+  `ChallengeCore.lean` and
   `ChallengeRiemann.lean`, whose theorems are `sorry` by design.
 - **Treat upstream code as untrusted.** Building Lean runs arbitrary code. Run full
   builds in GitHub Actions (`.github/workflows/build.yml`). Build locally only through
