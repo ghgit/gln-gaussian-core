@@ -348,3 +348,19 @@ were run again with the new name, on `test/pr-1` at commit `4d00572`:
 The merge has the tested files, without the job that generates them again, which stays on
 `test/pr-1`. Left out of the merge: the author's run logs, review comment file and comparator
 shell script. The 46-target check has not been run on the Lean 4.37.1 port.
+
+**The 46-target check on the Lean 4.37.1 port: passed (2026-12-31).** `main` was merged into
+`lean-v4.37.1` first; no core source file changed. `ChallengeCore.lean` needed edits to 16 lines
+to compile, with no statement changed (`PORTING.md`, section 14).
+
+| Step | Result |
+|---|---|
+| First compile ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/53002237421)) | Failed; stopped at 100 errors, from about ten places |
+| Second compile ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/53002822889)) | Failed; one error |
+| Target list ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/53003751694)) | The same 41 helpers as on 4.34.1; every definition compared is identical |
+| Comparator ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/53004561388)) | Riemann hypothesis accepted. `ChallengeCore.lean` stopped on an internal Lean error, before anything was compared |
+| Target list again, commit `4249c1e` ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/53006891822)) | Same result, now also stopping on internal errors |
+| Comparator again, commit `4249c1e` ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/53006895269)) | **Accepted by `nanoda` and Lean's kernel:** Riemann hypothesis in 7 min 14 s; the 46 targets in 17 min 34 s, 5.1 GiB |
+
+The internal error came from a command in `ChallengeCore.lean` that clears Lean's caches: Lean
+4.37 wants one of those writes marked. It had appeared in the two builds before and was missed.

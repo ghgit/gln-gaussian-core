@@ -8,7 +8,8 @@ This branch moves the core from Lean 4.34.1 to 4.37.1. The unmodified original i
 | Mathlib | `d13f23b723b8a846827a245b89c10fc7d3f11612` (`v4.34.1`) | `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf` (`v4.37.1`) |
 
 **Status: complete.** It builds from scratch and passes the axiom audit, `leanchecker`, `nanoda`
-and the comparator for the Riemann hypothesis theorem. The runs are listed in the
+and the comparator, both for the Riemann hypothesis theorem and for the 46 targets of
+`ChallengeCore.lean`. The runs are listed in the
 [README](README.md) and `EXTRACTION_LOG.md`.
 
 Definitions and theorem statements are not changed without review. Each source edit is
@@ -278,4 +279,6 @@ Clearing the `casesOn` cache is now marked `(log := .unlogged)`, as in Lean's ow
 Without the mark Lean printed an internal error and carried on, but the comparator stops on one.
 
 On `main` this file can be generated again from the original and compared. Here it is an edited
-copy, so the scripts that generate it don't apply. What ties it to the core is the comparator.
+copy, so the scripts that generate it don't apply. What ties it to the core is the comparator, which passed
+([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/53006895269)): the definitions the
+main statements rely on are identical in both, and the proofs are accepted.

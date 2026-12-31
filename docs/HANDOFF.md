@@ -8,7 +8,8 @@ each port edit is explained in `PORTING.md` on the port branch.
 Updated 2026-12-31. Everything is pushed.
 
 **1. The 4.37.1 port is done and checked.** All checks passed; the runs are in
-`EXTRACTION_LOG.md`. It is tagged `port-lean-v4.37.1`.
+`EXTRACTION_LOG.md`. The tag `port-lean-v4.37.1-r2` includes the 46-target comparator, run on
+2026-12-31; `port-lean-v4.37.1` is from before that. The core's source is the same in both.
 
 **2. Pull request 1 is merged**, with its `Challenge.lean` renamed to `ChallengeCore.lean`. The
 46-target comparator and the regeneration check passed with the new name. The runs are at the end
@@ -18,8 +19,9 @@ of `EXTRACTION_LOG.md`.
   It needs a saved full build of the branch it runs on; `main` has none at the moment, `test/pr-1`
   does. To make one, run `build.yml` with `-f scope=full -f resume=false` (about 2 hours).
 - The job that generates the files again is only on `test/pr-1` (`-f tool=regenerate`).
-- `ChallengeCore.lean` has not been tried on the 4.37.1 port. The scripts' checksums and counts
-  are for 4.34.1 and would need updating there.
+- On `lean-v4.37.1`, `ChallengeCore.lean` is an edited copy (`PORTING.md`, section 14), so it can't
+  be generated again there. `-f tool=targets` checks quickly that its definitions match the core
+  and that `comparator.json` lists the right helpers; run it before the comparator.
 
 **3. Pull request 2** (progress counts for interrupted builds) is tested and merged.
 
@@ -35,7 +37,7 @@ upstream change and another project that met it.
 | Branch | State |
 |---|---|
 | `main` (Lean 4.34.1) | Done and checked: full build, axiom audit, `leanchecker`, `nanoda`, and the comparator for the Riemann hypothesis theorem and the 46 targets of `ChallengeCore.lean`. Tag `extracted-9924a35`. |
-| `lean-v4.37.1` | Done and checked: build from scratch, axiom audit, `leanchecker`, `nanoda`, and the comparator for the Riemann hypothesis theorem. Tag `port-lean-v4.37.1`. |
+| `lean-v4.37.1` | Done and checked: build from scratch, axiom audit, `leanchecker`, `nanoda`, and the comparator for the Riemann hypothesis theorem and the 46 targets of `ChallengeCore.lean`. Tag `port-lean-v4.37.1-r2`. |
 | `lean-v4.36.0` | Next. Paused since the start of the 4.37.1 port. |
 
 ## What the user has decided

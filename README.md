@@ -16,12 +16,14 @@ of the original library, which is about 18 million lines.
 > - The comparator confirms that the Riemann hypothesis theorem proves exactly the statement
 >   written using only Mathlib ([ChallengeRiemann.lean](ChallengeRiemann.lean),
 >   [run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52887960450)).
+> - The comparator also confirms the core's five main statements and 41 helper lemmas against
+>   [ChallengeCore.lean](ChallengeCore.lean), which gives the definitions they need in one file
+>   ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/53006895269)).
 >
 > The source is changed from the original so that it compiles. No theorem statement differs in
 > text, and each edited definition is explained in [PORTING.md](PORTING.md). These are automated
-> checks. The core's own definitions have not been reviewed, and the comparator has not yet
-> been run against [ChallengeCore.lean](ChallengeCore.lean) on this branch. The unmodified original, on Lean 4.34.1, is on the
-> [`main`](https://github.com/ghgit/gln-gaussian-core/tree/main) branch.
+> checks. The core's own definitions have not been reviewed. The unmodified original, on Lean
+> 4.34.1, is on the [`main`](https://github.com/ghgit/gln-gaussian-core/tree/main) branch.
 
 ## Provenance
 
@@ -39,7 +41,7 @@ This repository is not affiliated with the original author.
 | Branch | Lean | Mathlib | Contents |
 |---|---|---|---|
 | `main` | 4.34.1 | `v4.34.1` (`d13f23b7`) | Source files byte-for-byte identical to the original |
-| [`lean-v4.37.1`](https://github.com/ghgit/gln-gaussian-core/tree/lean-v4.37.1) | 4.37.1 | `v4.37.1` (`58f6e1ab`) | Port; builds and passes the same checks, except the comparator against `ChallengeCore.lean`. Changes to source files are listed in `PORTING.md` |
+| [`lean-v4.37.1`](https://github.com/ghgit/gln-gaussian-core/tree/lean-v4.37.1) | 4.37.1 | `v4.37.1` (`58f6e1ab`) | Port; builds and passes the same checks. Changes to source files are listed in `PORTING.md` |
 | [`lean-v4.36.0`](https://github.com/ghgit/gln-gaussian-core/tree/lean-v4.36.0) (paused) | 4.36.0 | `v4.36.0` (`fc4f59e5`) | Port, to resume next |
 
 ## Contents
@@ -73,7 +75,8 @@ helper lemmas have `sorry` in place of a proof, by design; the comparator checks
 real proofs, through `CoreSolution.lean`. The file covers **only the Gaussian core**, not the original
 library's other results. Contributed by ama-newt-bot in
 [#1](https://github.com/ghgit/gln-gaussian-core/pull/1); the
-[guide](docs/phase6_heavy_runner.md) explains how it is generated and checked.
+[guide](docs/phase6_heavy_runner.md) explains how it is generated and checked. On
+this branch it is an edited copy: 16 lines were changed for Lean 4.37.1 (`PORTING.md`, section 14).
 
 ## What a successful check would and would not show
 
