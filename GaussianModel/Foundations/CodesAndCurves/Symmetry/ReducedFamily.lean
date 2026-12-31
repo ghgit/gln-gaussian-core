@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.CodesAndCurves.Symmetry.MeanCrossingRule
 import GaussianModel.Foundations.CodesAndCurves.Symmetry.Group
 import GaussianModel.Foundations.Flag.CompleteLattice
@@ -120,7 +121,7 @@ theorem reducedFamilies [PrimeNumbers] [CodesHaveTestExtension] : ReducedFamilie
     rw [← gen, ρ.apply_apply _ _ (fieldOf_self A g), Z'.real_comm, ρ.mul_apply _ _ (fieldOf_self A g), e]
   have : N.Normal := ⟨fun u h g => mem _ (by rw [ρ.mul_apply _ _ b, ρ.mul_apply _ _ b, fix u h (ρ.mem g b)]; simp [b])⟩
   have closed : IsClosed (N : Set Z') := by
-    convert isClosed_eq (ρ.continuous b) (continuous_const (y := B)); exact Set.ext fun u => ⟨fun h => fix u h b, mem u⟩
+    convert isClosed_eq (ρ.continuous b) (continuous_const (y := B)) using 1; exact Set.ext fun u => ⟨fun h => fix u h b, mem u⟩
   have le : N ≤ Z'.ker := fun u h => (m.pos u).symm.trans (stabiliser_le f high h)
   let q := Z'.toQuotient N closed le
   have eq u u' : q u = q u' ↔ ρ u B = ρ u' B := by

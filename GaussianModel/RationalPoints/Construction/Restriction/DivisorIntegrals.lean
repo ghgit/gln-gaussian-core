@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.QuadraticForms.PositiveMixture
 
 noncomputable section
@@ -60,9 +61,11 @@ theorem exists_near [S.Growth] (d : n.PosDef) {ε : ℝ} (p : 0 < ε) :
     simp only [f, K, mul_assoc _ _ (1 + Z.exp z), Finset.sum_mul]; gcongr _ * ∑ i, _ * ?_ with i
     linarith [n.parallelogram (shift z (b i)) (b i), d.nonneg (shift z (b i) + b i), n.apply_shift (b i) z]
   have cont : Continuous f := by
-    refine continuous_const.mul (continuous_finsetSum _ fun i _ => ?_)
-    have := (n.kappa (b i) (b i)).continuous_eval
-    simp only [n.apply_sub, n.apply_shift, ← n.eval_kappa]; fun_prop
+    have part i : Continuous fun z => C i * n (shift z (b i) - b i) := by
+      have := (n.kappa (b i) (b i)).continuous_eval
+      simp only [n.apply_sub, n.apply_shift, ← n.eval_kappa]; fun_prop
+    have sum : Continuous fun z => ∑ i, C i * n (shift z (b i) - b i) := continuous_finsetSum _ fun i _ => part i
+    exact continuous_const.mul sum
   obtain ⟨η, q, small⟩ := exists_pos_mul_lt p (1 + K)
   obtain ⟨ψ, s, -, μ, ν, out⟩ := S.exists_divisor_near ((cont.tendsto 1).eventually_le_const (u := η) (by simpa [f])) q
   refine ⟨ψ, s, μ, ν, fun x => ?_⟩

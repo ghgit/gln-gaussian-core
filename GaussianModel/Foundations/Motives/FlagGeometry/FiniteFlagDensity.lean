@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Motives.FlagGeometry.Height
 
 namespace GaussianFoundations.Flag
@@ -95,8 +96,8 @@ variable [CompleteSpace α]
 
 theorem IsFinite.add_mem (h : y.IsFinite) (k : z.IsFinite) (t) : (y + z) t ∈ infClosure (insert ⊤ (image2 (· ⊔ ·) (range y) (range z))) :=
   ((Set.Finite.image2 _ h k).insert ⊤).infClosure.isClosed.mem_of_tendsto (tendsto_finset_inf_glb _) <| .of_forall fun _ =>
-    Finset.inf_mem _ (subset_infClosure (.inl rfl)) (fun _ a _ b => infClosed_infClosure a b) _ _ fun _ _ =>
-      subset_infClosure (.inr (mem_image2_of_mem ⟨_, rfl⟩ ⟨_, rfl⟩))
+    Finset.inf_mem _ (subset_infClosure (mem_insert _ _)) (fun _ a _ b => infClosed_infClosure a b) _ _ fun _ _ =>
+      subset_infClosure (mem_insert_of_mem _ (mem_image2_of_mem ⟨_, rfl⟩ ⟨_, rfl⟩))
 
 theorem IsFinite.induction (h : y.IsFinite) {p : Flag α → Prop} (const : ∀ c, p (const c)) (step : ∀ z, ∀ c > (0 : ℝ), ∀ t, p z → p (z + c • ind (y t))) :
     p y := by

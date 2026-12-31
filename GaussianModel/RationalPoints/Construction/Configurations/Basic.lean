@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Configurations.Margins
 import GaussianModel.RationalPoints.ProfileCalculus.AbelTheorem
 import GaussianModel.RationalPoints.ProfileCalculus.KernelSlopes
@@ -151,7 +152,7 @@ theorem slopesLe_quot (r : g.Room s) (f : Fits F s g.w x) : SlopesLe 0 (g.along 
     simpa [h0_neutral n (Class.top _) le_top] using h0_le_of_inf (subquotient_along_ambient f) ⟨n.1, Bdl.top, le_top⟩ le_top (inf_comm ..) 0
   | insert i t n ih =>
     rw [insert_subset_iff, sum_insert n]; rintro ⟨m, k⟩
-    refine le_of_tendsto ((continuous_h0 (subquotient_along_ambient f)).continuousWithinAt (s := .Iio _)) (eventually_nhdsWithin_of_forall (a := _ + _) (s := .Iio (_ + _)) fun a
+    refine le_of_tendsto ((continuous_h0 (subquotient_along_ambient f)).continuousWithinAt (s := .Iio _)) (eventually_nhdsWithin_of_forall (a := comass (x i) + ∑ i ∈ t, comass (x i)) (s := .Iio (comass (x i) + ∑ i ∈ t, comass (x i))) fun a
       (l : a < comass (x i) + ∑ i ∈ t, comass (x i)) => ?_)
     have dx := f.2 i m
     obtain ⟨y, dy, e, small, -⟩ := exists_divisor_low (c.spectrum.classOf (x i)) 0 (sub_pos.2 l)

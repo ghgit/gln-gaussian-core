@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Motives.Reductions.Defs
 import GaussianModel.Foundations.Motives.Reductions.Diagonal
 import GaussianModel.Foundations.Motives.FlagGeometry.Height
@@ -69,7 +70,7 @@ def on (S : Set Site) : Subgroup (Aut L) where
   inv_mem' {τ} h := by
     have e : graph τ⁻¹ = (graph τ).comap (.pull Sum.swap) := by
       ext x; simp only [mem_graph, mem_comap, Mat.pull_app, Sum.swap_inl, Sum.swap_inr]
-      constructor <;> intro h <;> rw [← h, ← mul_apply] <;> simp
+      constructor <;> intro h <;> rw [← h, ← Lin.Map.mul_apply] <;> simp
     change On S (graph τ⁻¹); rw [e]; exact (On S).comap h
 
 variable {σ τ}

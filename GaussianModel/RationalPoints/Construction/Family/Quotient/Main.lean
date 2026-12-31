@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Family.Quotient.Subsheaves
 import GaussianModel.RationalPoints.Construction.Family.Quotient.GridSums
 
@@ -90,7 +91,7 @@ theorem fast (h : Fast t Y) : Fast t Y' := by
   have := (card_nsmul_le_sum (Ico m (m + n)) f (Fam.h0 t Y Y' a - (rk Y' - rk Y) * (a + g)) fun i c => by
     have : (i : ℝ) < m + n := mod_cast (mem_Ico.1 c).2
     have := le a i (le_abs.2 (.inl (by push_cast; linarith)))
-    rw [Int.cast_natCast, max_eq_left o] at this; linarith).trans_lt (small _ (disjoint_right.2 fun i c => by have := sub c; simp_all))
+    rw [Int.cast_natCast, max_eq_left o] at this; linarith).trans_lt (Set.mem_Iio.1 (small (Ico m (m + n)) (disjoint_right.2 fun i c => by have := sub c; simp_all)))
   simp only [Nat.card_Ico, add_tsub_cancel_left, nsmul_eq_mul] at this
   have b : (n : ℝ) ≤ a ∧ (a : ℝ) ≤ 2 * n := mod_cast (by omega)
   linarith [mul_le_mul_of_nonneg_right b.1 (deg_le (p.lo.all.3 t) a), mul_le_mul_of_nonneg_right b.2 (deg_le (p.hi.all.3 t) a),

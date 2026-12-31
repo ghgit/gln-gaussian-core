@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Nullstellensatz.CocycleCorrection.Defs
 import GaussianModel.Foundations.Nullstellensatz.CocycleCorrection.Cocycle
 import GaussianModel.Foundations.Nullstellensatz.CocycleCorrection.Complements
@@ -59,7 +60,7 @@ theorem Prop84.prop86 [Spectral] (h : Prop84) : Prop86 := by
     obtain ⟨y, y₁, y₂⟩ := (sol.1.commute (sol.1.copy g₁) d₁).exists_joint
     rw [← (isMul_iff.1 mul).2, ← ((solves_iff d₁).1 sol).2, Label.image_map, ← y₂, ← y₁]
     simp only [Label.map_map, inv_map, map_mul_map]
-    refine within_map _ _ _ ((measureReal_mono (s₂ := ∅) fun p (l : _ < _) => l.not_ge (hη _ _ ?_)).trans (by simp; positivity))
+    refine within_map _ _ _ (le_trans (measureReal_mono (s₂ := ∅) fun p (l : _ < _) => (l.not_ge (hη _ _ ?_)).elim) (by simp; positivity))
     grw [norm_sub_le_norm_sub_add_norm_sub _ (M (p.1 * (x (f p.2))⁻¹)), M.norm_sub_right, M.norm_sub_left, M.norm_sub_inv, near, near]; linarith
   filter_upwards [tw.eventually_within (tends.fEmb (Λ' := Λ') fun i => (E i).j) close (ε := 2 * ε / 3) (by linarith),
     eventually_rigid Λ Λ' M sol coc.countable d₁ m near δ0 (fun V => ⟨_, n, fun i => o i V⟩) lim] with i close rigid

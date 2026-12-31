@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Elliptic.ScalarFields.LineOfPoint
 import GaussianModel.RationalPoints.Elliptic.PencilGeneration
 
@@ -52,7 +53,8 @@ theorem exists_linear (u e : ℕ → V) : ∃ φ : (M k → k) →ₗ[k] V, (∀
       have h₂ := congrFun h q
       have := Ground.two_ne (k := k)
       simp [T, hp, hq, -mul_eq_zero, ← e] at h₁ h₂ ⊢; grind
-    have n : (X ^ 3 - X : k[X]) ≠ 0 := fun h => by simpa using congrArg (coeff · 1) h
+    have n : (X ^ 3 - X : k[X]) ≠ 0 := fun h => by
+      simpa [Polynomial.coeff_X_pow, Polynomial.coeff_X] using congrArg (fun q : k[X] => q.coeff 1) h
     exact Prod.ext (zero_of_eval_zero _ fun a => (e a).1) ((mul_eq_zero.1 (zero_of_eval_zero _ fun a => (e a).2)).resolve_left n))
   have h (x) {f} (e : T x = f) : G f = x := e ▸ LinearMap.congr_fun h x
   refine ⟨(lsum fun n => .toSpanSingleton k V (u n)).coprod (lsum fun n => .toSpanSingleton k V (e n)) ∘ₗ G ∘ₗ .funLeft k k Subtype.val,

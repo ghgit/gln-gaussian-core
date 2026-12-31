@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.SharpPoints.ContinuousPoints
 import GaussianModel.RationalPoints.SharpPoints.HeightSemicontinuity
 
@@ -24,7 +25,7 @@ theorem cont_perm (g) (h : Λ.Cont Y) : Λ.Cont (perm g Y) :=
 
 theorem closed_cont : Λ.Cont.Closed := fun ι _ => by
   have e := LipschitzWith.uniformEquicontinuous (fun z (Y : {Y : L'.Sub ι | Λ.K Y}) => Λ.tr z Y.1) 1 fun z => (Λ.tr z).lipschitzOn.to_restrict
-  convert (Λ.ample_K.closed ι).isClosedMap_subtype_val _ (e.equicontinuous.isClosed_setOfPred_tendsto (l := comap Flow.Seq.lim (𝓝 1)) continuous_subtype_val)
+  convert (Λ.ample_K.closed ι).isClosedMap_subtype_val _ (e.equicontinuous.isClosed_setOfPred_tendsto (l := comap Flow.Seq.lim (𝓝 1)) continuous_subtype_val) using 1
   exact Set.ext fun Y => ⟨fun h => ⟨⟨Y, h.1⟩, h.2, rfl⟩, fun ⟨Y, h, e⟩ => e ▸ ⟨Y.2, h⟩⟩
 
 theorem continuous_of_cont (h : Λ.Cont (P line)) (b : Bdl (P line)) : Λ.Continuous P :=

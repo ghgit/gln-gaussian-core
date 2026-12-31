@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Nullstellensatz.CavityMethod.Defs
 import GaussianModel.Foundations.Nullstellensatz.CavityMethod.LongRangeOrder
 import GaussianModel.Foundations.Nullstellensatz.Symmetry.Grading
@@ -142,13 +143,16 @@ theorem exists_root [∀ i, ComplementedLattice ((K i).Sub Unit)] (H : FlatVaria
       (fun _ => isOpen_lt (by fun_prop) (by fun_prop)) fun g _ => Set.mem_iUnion.2 ⟨g, by simpa⟩
   have a0 : A.Nonempty := (net 1).imp fun _ h => h.1
   have pack := (FlatTheory.rich Λ rich).packings
-  obtain ⟨P, y, d, law, spin⟩ := exists_dials pack h (PMF.uniformOfFinset A a0).toMeasure
+  have prob : IsProbabilityMeasure (Measure.uniformOfFinset A) := ⟨by
+    rw [Measure.uniformOfFinset_apply, Finset.filter_true_of_mem fun _ _ => Set.mem_univ _]
+    exact ENNReal.div_self (Nat.cast_ne_zero.2 a0.card_pos.ne') (ENNReal.natCast_ne_top _)⟩
+  obtain ⟨P, y, d, law, spin⟩ := exists_dials pack h (Measure.uniformOfFinset A)
   obtain ⟨N, n⟩ := exists_lt_nsmul (pow_pos α0 2) ((‖(1 : M.E)‖ + ‖(1 : M.E)‖) ^ 2)
   obtain ⟨l, l1⟩ := exists_lt_nsmul α0 1
   rw [nsmul_eq_mul] at n l1
   have ch : Choices M y α N (l + 2) A (#A : ℝ)⁻¹ := ⟨α0, fun g h => by grw [norm_sub_le, M.norm_apply, M.norm_apply, n], by simp, by push_cast; linarith,
     fun g => (net g).imp fun _ h => ⟨h.1, h.2.le⟩, by positivity, fun a m => by
-      rw [Label.rk_eq _ (.singleton a), law, Measure.real, PMF.toMeasure_apply_singleton _ _ (.singleton a)]; simp [m]⟩
+      rw [Label.rk_eq _ (.singleton a), law, Measure.real, Measure.uniformOfFinset_apply_singleton]; simp [m]⟩
   choose Y p o e using fun k => Λ.exists_lim_on_sites (X := near M y (α ^ 2) 0 1 k) (d.on_pair 0 1 _)
   choose Z z eZ using fun i => exists_edges (o · i)
   obtain ⟨β, β0, ord⟩ := ((eventually_gt_atTop 0).and (eventually_ordered Λ z d ch (fun v w k n => by

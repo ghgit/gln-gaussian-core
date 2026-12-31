@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Integers.FaithfulCodes
 import GaussianModel.Foundations.CodesAndCurves.Symmetry.Group
 
@@ -25,13 +26,15 @@ theorem Absolute.exists_near_classes {D : PrimeDivisors L Nat.Primes} (θ : Clas
     with x ⟨u, l⟩ (far : (Real.log x.1)⁻¹ < _)
   rw [lt_min_iff] at l
   have s := small (Real.log x.1 - Z'.pos u) (by simpa [pos, θ.pos_cls, abs_sub_comm] using (Z.abs_pos_sub_le ..).trans_lt l.1)
-  obtain ⟨n, (m : d n x < _)⟩ := dense.exists_mem_open (s := {u | dist (i (f u x)) (θ.cls x) < ε / 3 + ε / 3}) (isOpen_lt (by fun_prop) continuous_const)
+  obtain ⟨n, (m : d n x < ε / 3 + ε / 3)⟩ := dense.exists_mem_open (s := {u | dist (i (f u x)) (θ.cls x) < ε / 3 + ε / 3}) (isOpen_lt (by fun_prop) continuous_const)
     ⟨u, by simpa [f] using (Z.dist_mul_mul_le ..).trans_lt (add_lt_add s l.2)⟩
   exact (Nat.find_spec (ex x)).trans (by linarith [ciInf_le (f := (d · x)) ⟨0, forall_mem_range.2 fun _ => dist_nonneg⟩ n])
 
 variable [HasCopies L] [Theory] [ThetaPeriods] [HasFrobenius] [PrimeNumbers] [CodeSymmetries] [LowTwists] [Rigidity] [Interpolation] [RationalDivisors]
   [FinitenessCriterion]
 
+set_option trace.profiler true in
+set_option trace.profiler.threshold 5000 in
 theorem Cover.eq_top_of_periods (N : Cover Θ Z) {S : Subgroup Z} (closed : IsClosed (S : Set Z)) (onto : ∀ t, ∃ u ∈ S, Z.pos u = t)
     (h : ∀ ε > 0, HoldsForMostPlaces Θ.primes fun x => ∃ u ∈ N.act.periods x.2, Z.pos u = Real.log x.1 ∧ ∃ z ∈ S, dist z u ≤ ε) : S = ⊤ := by
   obtain ⟨Z', i, inj, pos, range⟩ := Symmetry.exists_subflow S closed onto

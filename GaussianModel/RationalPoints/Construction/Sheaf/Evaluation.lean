@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Sheaf.Substitution
 
 noncomputable section
@@ -112,7 +113,7 @@ theorem tendsto_ev {β : Type*} {l : Filter β} {v : β → Axis c → Z → ℝ
     linarith [F.dist_K_le ((k.profile m).add p) ((f.profile m).add p)]
   refine (moving_le_of_generators (P := P) (fun ι _ => isClosed_of_closure_subset fun X m => ?_) (fun r => ⟨moving_of_rational r, by simp [ev_rat r, tendsto_const_nhds]⟩)
     (fun {F ι _ B} m r => ⟨moving_of_subsheaf (sh_Γ m r), ?_⟩) K h).2
-  · have h : V.Mov X := closure_minimal (fun _ h => h.1) (V.closed_moving ι) m
+  · have h : V.Mov X := closure_minimal (s := {X | P X}) (t := {X | V.Mov X}) (fun _ h => h.1) (V.closed_moving ι) m
     refine ⟨h, Metric.tendsto_nhds.2 fun ε p => ?_⟩
     obtain ⟨Y, y, d⟩ := Metric.mem_closure_iff.1 m (ε / 3) (by positivity)
     filter_upwards [Metric.tendsto_nhds.1 y.2 (ε / 3) (by positivity)] with i e

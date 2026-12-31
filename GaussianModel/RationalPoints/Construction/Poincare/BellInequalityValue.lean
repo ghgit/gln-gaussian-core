@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Poincare.Volume
 import GaussianModel.RationalPoints.Construction.Poincare.BellInequalityMaximum
 import GaussianModel.RationalPoints.Construction.Poincare.Moments
@@ -49,7 +50,9 @@ theorem rk_times {T} (m : MeasurableSet B) (b : Subbundle F) (b' : Subbundle T) 
 
 variable {P} [Complete K]
 
-set_option maxHeartbeats 800000 in
+set_option trace.profiler true in
+set_option trace.profiler.threshold 5000 in
+set_option maxHeartbeats 4000000 in
 theorem Bounded.test_eq (h : P.Bounded B s) (f : Bundles P₁ P₂ t H w c) (roomy : Roomy e s t a c r) (pos : 0 < t.A) :
     let Y₁ := P.on B H (times P₁ fun _ => ⊤)
     let T := secondPencil (k := k) ((H : ℕ) • a)

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Motives.FlagGeometry.Height
 import GaussianModel.Foundations.Motives.FlagGeometry.NonpositiveCurvature
 
@@ -156,8 +157,11 @@ theorem jensen₂ {z : Ω → Flag β} (k : Random μ z) {φ : Flag α → Flag 
   (h.isBary.prod k.isBary).jensen (φ := fun p => φ p.fst.1 p.snd.1) ((WithLp.prod_continuous_toLp ..).comp_aestronglyMeasurable (h.1.prodMk k.1))
     (lsc.comp (WithLp.prod_continuous_ofLp ..)) fun _ _ => c ..
 
-theorem cost_diffMean_barycentre_le (k : Random μ z) {φ} (c : IsYoung φ) : cost φ (bary μ y) (bary μ z) ≤ ∫⁻ ω, cost φ (y ω) (z ω) ∂μ :=
-  h.jensen₂ k (c.lowerSemicontinuous.comp (Sq.continuous_val.prodMap Sq.continuous_val)) c.cost_diffMean_mid_le
+theorem cost_diffMean_barycentre_le (k : Random μ z) {φ} (c : IsYoung φ) : cost φ (bary μ y) (bary μ z) ≤ ∫⁻ ω, cost φ (y ω) (z ω) ∂μ := by
+  have l : LowerSemicontinuous fun p : Sq α × Sq α => cost φ p.1.1 p.2.1 := by
+    have s := c.lowerSemicontinuous.comp ((Sq.continuous_val (α := α)).prodMap (Sq.continuous_val (α := α)))
+    exact s
+  exact h.jensen₂ (φ := fun a b => cost φ a b) k l c.cost_diffMean_mid_le
 
 theorem lintegral_bary_le {φ} (c : IsYoung φ) : ∫⁻ x, .ofReal (φ x) ∂(bary μ y).law ≤ ∫⁻ ω, ∫⁻ x, .ofReal (φ x) ∂(y ω).law ∂μ := by
   have e : bary μ (fun _ => (0 : Flag α)) = 0 := (const 0).bary_eq (by simp) (by simp)
