@@ -270,3 +270,10 @@ with the first round 9 fixes, three files short
 ([last files](https://github.com/ghgit/gln-gaussian-core/actions/runs/52877250883)). Full rebuild
 ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52877250918), build step 308 s):
 1,931 of 2,016 modules build (97% of the lines), 6 new files fail, 79 are blocked.
+
+**Round 11 (6 files): fixed**
+([first 5](https://github.com/ghgit/gln-gaussian-core/actions/runs/52878710851),
+[last file](https://github.com/ghgit/gln-gaussian-core/actions/runs/52879445554)). Full build
+one file short ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52878710931),
+build step 227 s): 1,978 of 2,016 modules build (99% of the lines), 4 new files fail, 33 are
+blocked.
