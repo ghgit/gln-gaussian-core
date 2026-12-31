@@ -2,14 +2,14 @@
 
 Instructions for a separate Claude Code session. The goal is to pull out the small, self-contained part of the anonymous GL_n library that defines **Theta, Code, Flow and Point**, proves that a model with a Theta exists, and derives the Riemann hypothesis for ζ from codes. The RH proof does not use the `Theta` structure or the model: it builds the codes it needs directly (see "What the core is"). That part becomes its own Lean package and its own GitHub repo, so it can be built, axiom-checked and read without the other ~18 million lines.
 
-> **Revised 2026-12-29.** The first version of this plan is in the git history. Main changes: the repo already exists and is public; builds run mainly in GitHub Actions; there are two branches (Lean 4.34.1 and 4.36.0); the Lake configuration is corrected; the closure script now reports imports it can't resolve. A later revision the same day added how the RH piece relates to `Theta` and to the `Foundations` folder. The port in progress is now `lean-v4.37.1`, with `lean-v4.36.0` paused; Phase 8 applies to both, with the versions changed.
+> **Revised 2026-12-29.** The first version of this plan is in the git history. Main changes: the repo already exists and is public; builds run mainly in GitHub Actions; there are two branches (Lean 4.34.1 and a port to a newer version); the Lake configuration is corrected; the closure script now reports imports it can't resolve. A later revision the same day added how the RH piece relates to `Theta` and to the `Foundations` folder. Revised 2026-12-31: the port is to Lean 4.37.1.
 
 ## Branches and versions
 
-| | `main` | `lean-v4.36.0` |
+| | `main` | `lean-v4.37.1` |
 |---|---|---|
-| Lean | 4.34.1 | 4.36.0 |
-| Mathlib | tag `v4.34.1` = `d13f23b723b8a846827a245b89c10fc7d3f11612` | tag `v4.36.0` = `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` |
+| Lean | 4.34.1 | 4.37.1 |
+| Mathlib | tag `v4.34.1` = `d13f23b723b8a846827a245b89c10fc7d3f11612` | tag `v4.37.1` = `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf` |
 | Source files | Byte-identical to upstream | Minimal edits allowed, each recorded in `PORTING.md` |
 | Comparator | Standalone [`leanprover/comparator`](https://github.com/leanprover/comparator) with `landrun` and `lean4export` | Built in: `lake comparator` and `lake check` (since Lean 4.35.0) |
 
@@ -73,7 +73,7 @@ Facts the session can rely on, all checked against the pinned commit:
 1. **Never change proof content on `main`.** Files are copied byte for byte. New files are limited to those listed in `NOTICE`, which covers the explanation PDF the user will supply for `docs/`. If any source file must be edited to build, stop and report it; don't work around it. The rules for the port are in Phase 8.
 2. **No new `sorry`, `axiom`, `admit` or `native_decide`** anywhere. Grep for them before every commit. The one exception is `Challenge.lean`, whose appended theorems are `sorry` by design; exclude it from the grep.
 3. **Treat the source as untrusted.** Building Lean runs compile-time code (macros, elaborators). Build in GitHub Actions, or locally only inside a sandbox. Don't run any scripts that ship with the source repo.
-4. Use the existing elan, lake and gh setup. Only Lean 4.36.0 is installed locally; ask before adding others.
+4. Use the existing elan, lake and gh setup. Neither branch's Lean version is installed locally; ask before adding one.
 5. Record every command and its outcome in `EXTRACTION_LOG.md`.
 
 ## Phase 0: Preflight
@@ -201,7 +201,7 @@ name = "CoreAudit"
 roots = ["CoreAudit"]
 ```
 
-The globs cover exactly the copied files, because only the import closure is copied. Listing just the entry modules as `roots` failed in a small test package on Lean 4.36.0: Lake didn't build their imports. The glob form worked there; confirm it on 4.34.1 in the first Actions run.
+The globs cover exactly the copied files, because only the import closure is copied. Listing just the entry modules as `roots` failed in a small local test package: Lake didn't build their imports. The glob form worked there; confirm it on 4.34.1 in the first Actions run.
 
 `.gitignore`, `NOTICE` and `LICENSE` are already in place.
 
@@ -256,7 +256,7 @@ theorem audit_categoriesGiveWeil : GaussianFoundations.Statement.CategoriesGiveW
 lake build CoreAudit 2>&1 | tee audit.log
 ```
 
-Pass condition: every `#print axioms` lists only `propext`, `Classical.choice` and `Quot.sound`, and `#print RiemannHypothesis` shows Mathlib's definition. Then re-check the built core with `leanchecker`, which ships with both toolchains. `nanoda_bin` ships with 4.36.0 but not 4.34.1, so on `main` it has to be built separately.
+Pass condition: every `#print axioms` lists only `propext`, `Classical.choice` and `Quot.sound`, and `#print RiemannHypothesis` shows Mathlib's definition. Then re-check the built core with `leanchecker`, which ships with both toolchains. `nanoda_bin` ships with 4.37.1 but not 4.34.1, so on `main` it has to be built separately.
 
 ## Phase 6: Trimmed challenge and comparator
 
@@ -288,7 +288,7 @@ The original `Challenge.lean` (37,779 lines) is a concatenation of `section … 
 
 7. **Run the comparator.** Record the results in the log.
    - On `main` (4.34.1), build the standalone comparator, `lean4export`, `landrun` and `nanoda`. The comparator repo has a `v4.34.0` tag but none for 4.34.1; check that it works with 4.34.1.
-   - On `lean-v4.36.0`, use `lake comparator`. Check its documentation for the config format, which may differ from the one above.
+   - On `lean-v4.37.1`, use `lake comparator`. Check its documentation for the config format, which may differ from the one above.
 
 Report the line count of the trimmed challenge. It's the human-auditable definition layer, and the main deliverable for checking whether the definitions mean what their names say.
 
@@ -318,17 +318,17 @@ git push origin extracted-9924a35
   - The model is built with ultrafilters, so it's non-constructive. The RH proof does not import the model, but the RH piece uses ultrafilters in its own constructions, so it is non-constructive too.
   - abc and the Langlands results are **not** in this package.
 
-## Phase 8: Port to Lean 4.36.0
+## Phase 8: Port to Lean 4.37.1
 
 Start once `main` builds and passes the audit.
 
-1. Branch `lean-v4.36.0` from `main`. Set `lean-toolchain` to `leanprover/lean4:v4.36.0` and the Mathlib `rev` to `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, then regenerate the manifest with `lake update`.
+1. Branch `lean-v4.37.1` from `main`. Set `lean-toolchain` to `leanprover/lean4:v4.37.1` and the Mathlib `rev` to `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf`, then regenerate the manifest with `lake update`.
 2. Build it unmodified first and log every failure. The size of that list decides whether the port is practical; report it before starting on fixes.
 3. Prefer fixes that leave the source alone, such as compatibility options in `lakefile.toml`. Otherwise make the smallest edit to the proof that works.
 4. Don't change definitions or theorem statements without asking. If one must change, explain why it still means the same thing.
 5. Record each edit in `PORTING.md` (file, reason, before and after) and add a change notice to the file, as Apache-2.0 section 4(b) requires.
 6. Repeat Phases 5 and 6 on this branch. Compare its `Challenge.lean` with the one on `main`: any difference is a difference in definitions and needs review.
-7. Tag the result `extracted-9924a35-lean-v4.36.0`.
+7. Tag the result.
 
 ## Phase 9: Report back
 

@@ -19,13 +19,13 @@ No upstream Lean code has been built or run yet.
   directories the plan names for the core.
 
 **Local tools**
-- elan 4.4.0 with Lean 4.36.0 only. About 15 GB of disk free, 6 GB RAM, no swap.
+- elan 4.4.0 with one Lean version, newer than 4.34.1. About 15 GB of disk free, 6 GB RAM, no swap.
 - Lean 4.34.1 unpacks to 2,926 MiB. Measured by streaming the release archive, without
-  installing it. It includes `leanchecker` but not `nanoda_bin`; 4.36.0 has both.
+  installing it. It includes `leanchecker` but not `nanoda_bin`.
 - Standalone `comparator` not found locally. It has been part of Lean since 4.35.0, as
   `lake comparator`.
 
-**Lake configuration test** (three-line toy package, Lean 4.36.0)
+**Lake configuration test** (three-line toy package, on the Lean installed locally)
 
 | Configuration | Result |
 |---|---|
@@ -40,7 +40,8 @@ Not yet tested on 4.34.1.
 
 **Decisions**
 - The repo stays public, and GitHub Actions is the main build environment.
-- `main` holds the unmodified source on Lean 4.34.1. `lean-v4.36.0` will hold a port.
+- `main` holds the unmodified source on Lean 4.34.1. A second branch will hold a port
+  to a newer Lean.
 
 **Not yet checked:** module and line counts, the import closure, and any build.
 
@@ -192,13 +193,10 @@ Branch `lean-v4.37.1`. Each edit is described in `PORTING.md` there.
   are blocked
   ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52613999753)).
 - Main cause: Mathlib made `Set` a structure
-  ([#41506](https://github.com/leanprover-community/mathlib4/pull/41506)). Lean 4.36.0's
-  Mathlib has this change too.
+  ([#41506](https://github.com/leanprover-community/mathlib4/pull/41506)).
 - Two builds were lost to crashes. Lake repeats a module-system warning for every transitive
   import, over 100,000 times for one module. One build ended with a stack overflow; the
   other lost its runner, probably for the same reason. Fixed with `allowNonModules = true`.
-
-The 4.36.0 port is paused. Its small build failed on the same `ofSetLike` change.
 
 **Second layer (28 files): fixed**
 ([test](https://github.com/ghgit/gln-gaussian-core/actions/runs/52627238975)). Full rebuild

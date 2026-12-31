@@ -33,9 +33,8 @@ actually been done is in `EXTRACTION_LOG.md`. **To pick up the work, start with
 ## Branches
 
 - `main`: Lean 4.34.1, unmodified source, shared docs.
-- `lean-v4.37.1`: the active port.
-- `lean-v4.36.0`: paused until 4.37.1 works; carry its fixes back then.
-- Merge `main` into the port branches, never the reverse.
+- `lean-v4.37.1`: the port, finished and checked.
+- Merge `main` into the port branch, never the reverse.
 
 ## Practical notes
 
