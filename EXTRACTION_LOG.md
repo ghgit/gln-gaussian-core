@@ -259,3 +259,9 @@ full build with round 8 in it. Paused here.
 1,656 of 2,016 modules build (83% of the lines), 15 new files fail, 345 are blocked. Of the 122
 files tried for the first time, 15 failed (12%). Both runs waited hours for a machine because of
 a GitHub Actions incident on 2026-12-30.
+
+**Round 9 (15 files): fixed**
+([last files](https://github.com/ghgit/gln-gaussian-core/actions/runs/52869075909)). Full build
+with the first round 9 fixes, three files short
+([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52868001600), build step 608 s):
+1,785 of 2,016 modules build (90% of the lines), 10 new files fail, 218 are blocked.

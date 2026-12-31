@@ -5,10 +5,10 @@ each port edit is explained in `PORTING.md` on the port branch.
 
 ## Resume here
 
-Round 8 is done. Round 9 (15 files) is pushed on `lean-v4.37.1` and being tested; check
+Rounds 1 to 9 are done. Round 10 (10 files) is pushed on `lean-v4.37.1` and being tested; check
 `gh run list` and the branch log for how it went.
 
-1. Fix whatever in round 9 still fails, using the errors from its test run.
+1. Fix whatever in round 10 still fails, using the errors from its test run.
 2. Remove temporary profiling before finishing the round:
    `git grep "trace.profiler true" -- GaussianModel`.
 3. Add a section to `PORTING.md`, log the totals, and start the next round from the latest full
@@ -22,11 +22,11 @@ branch, mainly the matrix norm in `ClassesAndDivisors.lean`. There are no open q
 | Branch | State |
 |---|---|
 | `main` (Lean 4.34.1) | Done and checked: full build, axiom audit, `leanchecker`, `nanoda`, and the comparator for the Riemann hypothesis theorem. Tag `extracted-9924a35`. |
-| `lean-v4.37.1` | Port in progress: 1,656 of 2,016 modules build (83% of lines). Rounds 1 to 8 are done. |
+| `lean-v4.37.1` | Port in progress: 1,785 of 2,016 modules build (90% of lines). Rounds 1 to 9 are done. |
 | `lean-v4.36.0` | Paused until 4.37.1 is finished. |
 
-Last full port build: [run 52821833029](https://github.com/ghgit/gln-gaussian-core/actions/runs/52821833029),
-at commit `c7479dc`: 15 files failed and 345 were blocked.
+Last finished full port build: [run 52868001600](https://github.com/ghgit/gln-gaussian-core/actions/runs/52868001600),
+at commit `7a1be18`: 13 files failed (3 since fixed) and 218 were blocked.
 
 ## What the user has decided
 
