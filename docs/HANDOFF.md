@@ -5,14 +5,20 @@ each port edit is explained in `PORTING.md` on the port branch.
 
 ## Resume here
 
-Rounds 1 to 11 are done. Round 12 (4 files) is pushed on `lean-v4.37.1` and being tested; check
-`gh run list` and the branch log for how it went.
+All 2,016 modules build on Lean 4.37.1
+([run 52880881480](https://github.com/ghgit/gln-gaussian-core/actions/runs/52880881480)). `main`
+is merged into `lean-v4.37.1`, and the port's declarations have been compared with the original.
+Final checks, in order:
 
-1. Fix whatever in round 12 still fails, using the errors from its test run.
-2. Remove temporary profiling before finishing the round:
-   `git grep "trace.profiler true" -- GaussianModel`.
-3. Add a section to `PORTING.md`, log the totals, and start the next round from the latest full
-   build.
+1. The build from scratch and the axiom audit:
+   [run 52880885379](https://github.com/ghgit/gln-gaussian-core/actions/runs/52880885379), at
+   commit `a50ff60`.
+2. When it passes, the independent checks:
+   `gh workflow run recheck.yml --ref lean-v4.37.1 -f tool=all`. The workflow on the port branch
+   is new and has not been run yet.
+3. Then update the README on both branches, `PORTING.md` and the log with links to the runs, and
+   tag the result.
+4. Then go back to `lean-v4.36.0`.
 
 For the user to look over: the two definition edits in section 7 of `PORTING.md` on the port
 branch, mainly the matrix norm in `ClassesAndDivisors.lean`. There are no open questions.
@@ -22,11 +28,8 @@ branch, mainly the matrix norm in `ClassesAndDivisors.lean`. There are no open q
 | Branch | State |
 |---|---|
 | `main` (Lean 4.34.1) | Done and checked: full build, axiom audit, `leanchecker`, `nanoda`, and the comparator for the Riemann hypothesis theorem. Tag `extracted-9924a35`. |
-| `lean-v4.37.1` | Port in progress: 1,978 of 2,016 modules build (99% of lines). Rounds 1 to 11 are done. |
+| `lean-v4.37.1` | All 2,016 modules build. Final checks are under way. |
 | `lean-v4.36.0` | Paused until 4.37.1 is finished. |
-
-Last finished full port build: [run 52878710931](https://github.com/ghgit/gln-gaussian-core/actions/runs/52878710931),
-at commit `58f2369`: 5 files failed (1 since fixed) and 33 were blocked.
 
 ## What the user has decided
 

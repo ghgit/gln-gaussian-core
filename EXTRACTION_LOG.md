@@ -277,3 +277,15 @@ with the first round 9 fixes, three files short
 one file short ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52878710931),
 build step 227 s): 1,978 of 2,016 modules build (99% of the lines), 4 new files fail, 33 are
 blocked.
+
+**Round 12 (4 files) and the last file: fixed. All 2,016 modules build**
+([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52880881480), commit `a50ff60`).
+This build reused earlier output for modules that had not changed. The full build before it had
+2,010 modules and one failure
+([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52879903293)).
+
+A text comparison with `main` (`tools/port/compare_decls.py`) covered 36,183 declarations. No
+theorem statement differs. 24 definitions, structures or instances do: 18 only in a proof inside
+them, and 6 in ways explained in `PORTING.md`.
+
+Still to do: a build from scratch, the axiom audit, `leanchecker`, `nanoda` and the comparator.
