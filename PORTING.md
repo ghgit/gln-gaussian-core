@@ -204,3 +204,21 @@ All inside proofs. Mostly the causes listed above, and mostly timeouts:
 
 All inside proofs, with the causes listed above: sets, functions or values to name, `convert`
 going into a set, and statements to give in full so that Lean doesn't unfold real arithmetic.
+
+### 13. Last file, and a comparison with the original
+
+`Isotropic/Powers/Pairing.lean` needed two sets named, inside a proof.
+
+`tools/port/compare_decls.py` compares every declaration's text with `main`, leaving out the
+proofs of theorems. Over 2,016 files and 36,183 declarations:
+
+- **No theorem statement differs.**
+- Four private helper lemmas were added: one in `ArtinReciprocity/FrobeniusArtinMap.lean` and
+  three in `Cube/Centre/LatticeBuilding.lean`.
+- 24 definitions, structures or instances differ. In 18 of them only a proof inside the
+  definition changed. The other six are explained above: the two uses of
+  `PartialOrder.ofSetLike` (section 1), `onto` (5), `Classes` (6), and the matrix norm and
+  `Spread` (7).
+
+This compares text. Where Mathlib or Lean changed the meaning of something the core uses, the
+text here would look the same; the sections above list the changes that were noticed.
