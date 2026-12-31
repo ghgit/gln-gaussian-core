@@ -1,3 +1,4 @@
+/- Modified from the file of the same name on `main` for Lean 4.37.1; see PORTING.md. -/
 import Mathlib
 
 set_option autoImplicit false
@@ -602,13 +603,13 @@ def jM (v : Pl K) : Matrix ι ι (Fv K v) →* Matrix ι ι (FiniteAdeles₄ K) 
   map_one' := by
     refine Matrix.ext fun a b => ext_ev fun w => ?_
     by_cases h : w = v
-    · subst h; simp [ev_update_self, one_apply, apply_ite (ev w)]
+    · subst h; simp [ev_update_self, Matrix.one_apply, apply_ite (ev w)]
     · simp [ev_update_ne h]
   map_mul' g g' := by
     refine Matrix.ext fun a b => ext_ev fun w => ?_
     by_cases h : w = v
-    · subst h; simp [ev_update_self, mul_apply]
-    · simp [ev_update_ne h, mul_apply, one_apply, apply_ite (ev w)]
+    · subst h; simp [ev_update_self, Matrix.mul_apply]
+    · simp [ev_update_ne h, Matrix.mul_apply, Matrix.one_apply, apply_ite (ev w)]
 
 def localIdeleEmbedding₂ (v : Pl K) (x : (Fv K v)ˣ) : IdeleGroup₃ K := (1, ⟨upd v 1 x.val, upd v 1 x⁻¹.val,
   ext_ev fun w => by
@@ -1853,9 +1854,9 @@ def σP (g : Γ p) : ModP (PadicComplexIntegers₃ p) p →+* ModP (PadicComplex
 
 def σF (g : Γ p) : Fl p →+* Fl p := Perfection.map p (σP g)
 
-def σA (g : Γ p) : Ainf p →ₐ[ℤ_[p]] Ainf p := ⟨WittVector.map (σF g), wittVector_map_padicInt _⟩
+def σA (g : Γ p) : Ainf p →ₐ[ℤ_[p]] Ainf p := { toRingHom := WittVector.map (σF g), commutes' := wittVector_map_padicInt _ }
 
-def φA : Ainf p →ₐ[ℤ_[p]] Ainf p := ⟨WittVector.map (frobenius (Fl p) p), wittVector_map_padicInt _⟩
+def φA : Ainf p →ₐ[ℤ_[p]] Ainf p := { toRingHom := WittVector.map (frobenius (Fl p) p), commutes' := wittVector_map_padicInt _ }
 
 abbrev tm (x : Fl p) : Ainf p := WittVector.teichmuller p x
 
@@ -2379,7 +2380,7 @@ variable {𝕜 : Type} [RCLike 𝕜]
 
 def infinitePlaceEmbedding (w : InfinitePlace F) (e : w.Completion ≃+* 𝕜) : GL (Fin n) 𝕜 →* G F n := emb
   { toFun := fun x => (Pi.single (M := fun w : InfinitePlace F => w.Completion) w (e.symm x), 0)
-    map_zero' := Prod.ext (by simp; rfl) rfl
+    map_zero' := Prod.ext (by simp) rfl
     map_add' := fun x y => Prod.ext (by rw [map_add]; exact Pi.single_add ..) (add_zero _).symm
     map_mul' := fun x y => Prod.ext (by rw [map_mul]; exact Pi.single_mul ..) (mul_zero _).symm }
 
@@ -3078,12 +3079,12 @@ abbrev WittVectorsOfTilt : Type := WittVector p (Cfl p)
 
 instance instAlgebraPadicIntWittVectorsOfTilt : Algebra ℤ_[p] (WittVectorsOfTilt p) := (zpW p (Cfl p)).toAlgebra
 
-def ainfToWittTilt : Ainf p →ₐ[ℤ_[p]] WittVectorsOfTilt p := ⟨WittVector.map (algebraMap (Fl p) (Cfl p)), wittVector_map_padicInt _⟩
+def ainfToWittTilt : Ainf p →ₐ[ℤ_[p]] WittVectorsOfTilt p := { toRingHom := WittVector.map (algebraMap (Fl p) (Cfl p)), commutes' := wittVector_map_padicInt _ }
 
 def σW (g : Γ p) : WittVectorsOfTilt p →ₐ[ℤ_[p]] WittVectorsOfTilt p :=
-  ⟨WittVector.map (IsFractionRing.map (σF_injective g)), wittVector_map_padicInt _⟩
+  { toRingHom := WittVector.map (IsFractionRing.map (σF_injective g)), commutes' := wittVector_map_padicInt _ }
 
-def φW : WittVectorsOfTilt p →ₐ[ℤ_[p]] WittVectorsOfTilt p := ⟨WittVector.map (frobenius (Cfl p) p), wittVector_map_padicInt _⟩
+def φW : WittVectorsOfTilt p →ₐ[ℤ_[p]] WittVectorsOfTilt p := { toRingHom := WittVector.map (frobenius (Cfl p) p), commutes' := wittVector_map_padicInt _ }
 
 def coeffTensorMap (A : Type) [CommRing A] [Algebra ℤ_[p] A] {B B' : Type} [CommRing B] [Algebra ℤ_[p] B]
     [CommRing B'] [Algebra ℤ_[p] B'] (f : B →ₐ[ℤ_[p]] B') : A ⊗[ℤ_[p]] B →ₐ[A] A ⊗[ℤ_[p]] B' :=
@@ -3140,7 +3141,7 @@ def Coef : Prop := (∀ a : A, (p : A) * a = 0 → a = 0) ∧ IsAdicComplete (sp
 def J0 : Ideal (Ainf p) := span {(p : Ainf p)} ⊔ RingHom.ker (θ p)
 
 def TensorAinfIdeal : Ideal (A ⊗[ℤ_[p]] Ainf p) :=
-  (J0 p).map (Algebra.TensorProduct.includeRight (R := ℤ_[p]) (A := A))
+  (J0 p).map (Algebra.TensorProduct.includeRight (R := ℤ_[p]) (A := A) (B := Ainf p)).toRingHom
 
 def AinfWithCoefficients : Type := AdicCompletion (TensorAinfIdeal p A) (A ⊗[ℤ_[p]] Ainf p)
 
@@ -3244,14 +3245,14 @@ theorem J0_map (f : Ainf p →ₐ[ℤ_[p]] Ainf p) (h : ∀ a, θ p a = 0 → f 
 
 variable (A) in
 def mσ (g : Γ p) : Mor p A A := ⟨AlgHom.id _ _, σA g, J0_map _ fun a h =>
-  mem_sup_right (show θ p _ = 0 by rw [θ_σA, h, map_zero])⟩
+  Ideal.mem_sup_right (show θ p _ = 0 by rw [θ_σA, h, map_zero])⟩
 
 variable (p A) in
 def mφ : Mor p A A := ⟨AlgHom.id _ _, φA, J0_map _ fun a h => by
   obtain ⟨w, hw⟩ := φA_sub a
   rw [hw]
-  exact add_mem (mem_sup_right (pow_mem_of_mem _ h _ (Fact.out : p.Prime).pos))
-    (mem_sup_left (mem_span_singleton.2 (dvd_mul_right _ _)))⟩
+  exact add_mem (Ideal.mem_sup_right (pow_mem_of_mem _ h _ (Fact.out : p.Prime).pos))
+    (Ideal.mem_sup_left (mem_span_singleton.2 (dvd_mul_right _ _)))⟩
 
 variable (A) in
 def gD (g : Γ p) : BdRPlusWithCoefficients p A →+* BdRPlusWithCoefficients p A := (mσ A g).D fun a h => by
@@ -4218,7 +4219,7 @@ instance instSetLikeForallM : SetLike (L.Sub ι) (ι → L.M) where
   coe X := X.group
   coe_injective := by rintro ⟨X, _⟩ ⟨Y, _⟩ h; congr; exact SetLike.coe_injective h
 
-instance instPartialOrder : PartialOrder (L.Sub ι) := .ofSetLike (L.Sub ι) (ι → L.M)
+instance instPartialOrder : PartialOrder (L.Sub ι) := .ofSetLike (L.Sub ι)
 
 instance instAddSubgroupClassForallM : AddSubgroupClass (L.Sub ι) (ι → L.M) := sorry
 
