@@ -5,22 +5,11 @@ each port edit is explained in `PORTING.md` on the port branch.
 
 ## Resume here
 
-Stopped for the night on 2026-12-30. Everything is pushed. Two separate pieces of work are open.
+Updated 2026-12-31. Everything is pushed.
 
-**1. Final checks of the 4.37.1 port** (say "continue the final checks")
-
-- Passed: the build from scratch and the axiom audit
-  ([run 52880885379](https://github.com/ghgit/gln-gaussian-core/actions/runs/52880885379)), and the
-  comparator for the Riemann hypothesis theorem
-  ([run 52887960450](https://github.com/ghgit/gln-gaussian-core/actions/runs/52887960450)).
-- [Run 52887409095](https://github.com/ghgit/gln-gaussian-core/actions/runs/52887409095): `nanoda` and
-  the smallest `leanchecker` group passed. The `Foundations` and `RationalPoints` groups were still
-  running. This run ends red whatever they do, because its comparator job had a setup mistake,
-  fixed since; read each job.
-- When both groups pass: log all of these, update the README on both branches and `PORTING.md`
-  with links to the runs, and tag the port. The comparator and `leanchecker` used saved compiled
-  modules rather than an empty folder; say so.
-- Then go back to `lean-v4.36.0`.
+**1. The 4.37.1 port is done and checked.** All checks passed; the runs are in
+`EXTRACTION_LOG.md`. It is tagged `port-lean-v4.37.1`. Next is `lean-v4.36.0`: its Mathlib already
+has the `Set` change, so many of the 4.37.1 fixes should carry over.
 
 **2. Pull request 1, the trimmed `Challenge.lean`** (say "continue the PR 1 checks")
 
@@ -47,8 +36,8 @@ branch, mainly the matrix norm in `ClassesAndDivisors.lean`.
 | Branch | State |
 |---|---|
 | `main` (Lean 4.34.1) | Done and checked: full build, axiom audit, `leanchecker`, `nanoda`, and the comparator for the Riemann hypothesis theorem. Tag `extracted-9924a35`. |
-| `lean-v4.37.1` | All 2,016 modules build. Final checks are under way. |
-| `lean-v4.36.0` | Paused until 4.37.1 is finished. |
+| `lean-v4.37.1` | Done and checked: build from scratch, axiom audit, `leanchecker`, `nanoda`, and the comparator for the Riemann hypothesis theorem. Tag `port-lean-v4.37.1`. |
+| `lean-v4.36.0` | Next. Paused since the start of the 4.37.1 port. |
 
 ## What the user has decided
 
