@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.BellInequality.Defs
 import GaussianModel.RationalPoints.Construction.BellInequality.GradedSheaves.Labels.FourthMoments
 import GaussianModel.RationalPoints.Construction.FlatSheaf.Limit
@@ -44,6 +45,8 @@ end
 namespace Limit
 variable (Λ : W.Limit 𝒰 k K) {l l' : Label K Chern}
 
+set_option trace.profiler true in
+set_option trace.profiler.threshold 5000 in
 include Λ in
 theorem exists_law (m : ∀ᶠ n in 𝒰, (W n).sum (fun j => (W n j).size * ‖g n j‖ ^ 4) ≤ C) : ∃ μ ∈ fourth (E := Chern) (C + 1),
     (∀ B ∈ Label.cells (μ : Measure Chern), Tendsto (fun n => (W n).rk (W.select (fun n => g n ⁻¹' B) n)) 𝒰 (𝓝 ((μ : Measure Chern).real B))) ∧
@@ -55,8 +58,10 @@ theorem exists_law (m : ∀ᶠ n in 𝒰, (W n).sum (fun j => (W n j).size * ‖
     filter_upwards [pos, m, (Λ.tendsto_size.mul_const (C + 1)).eventually_const_le (u := C) (by simp)] with n p m l
     exact ⟨(h n p.ne' _).1, le_of_mul_le_mul_left ((h n p.ne' _).2.ge.trans (m.trans l)) p⟩
   obtain ⟨μ, four, t : Tendsto ν 𝒰 _⟩ := isCompact_fourth.ultrafilter_le_nhds' (𝒰.map ν) mem
-  have key {f : Chern → ℝ} {a} (t : Tendsto (fun n => ∫ r, f r ∂ν n) 𝒰 (𝓝 a)) : Tendsto (fun n => (W n).sum fun j => (W n j).size * f (g n j)) 𝒰 (𝓝 a) :=
-    (one_mul a ▸ Λ.tendsto_size.mul t :).congr' (pos.mono fun n p => (h n p.ne' f).2.symm)
+  have key {f : Chern → ℝ} {a} (t : Tendsto (fun n => ∫ r, f r ∂ν n) 𝒰 (𝓝 a)) : Tendsto (fun n => (W n).sum fun j => (W n j).size * f (g n j)) 𝒰 (𝓝 a) := by
+    have s := Λ.tendsto_size.mul t
+    rw [one_mul] at s
+    exact s.congr' (pos.mono fun n p => (h n p.ne' f).2.symm)
   refine ⟨μ, four, fun B b => ?_, fun c b => key ((continuousOn_fourth c b μ four).tendsto.comp (tendsto_nhdsWithin_iff.2 ⟨t, mem⟩))⟩
   refine (key (f := B.indicator 1) ?_).congr fun n => (W.rk_select (fun n => g n ⁻¹' B) n).symm
   simp only [integral_indicator_one b.1]
@@ -120,7 +125,7 @@ protected theorem congr (near : Tendsto (fun n => (W n).sum fun j => (W n j).siz
   refine (eq_of_forall_dist_le fun ε pos => ?_ : Y = l B) ▸ y
   have t := (ENNReal.tendsto_toReal (by simp)).comp (tendsto_measure_thickening_of_isClosed (μ := l.law) ⟨1, by simp⟩ (isClosed_frontier (s := B)))
   obtain ⟨u, p, small⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1 (t.eventually_le_const (u := ε) (by simpa [z]))
-  obtain ⟨δ, i, null⟩ := exists_null_frontier_thickening l.law (frontier B) p
+  obtain ⟨δ, i, null⟩ := exists_null_frontier_thickening l.law (frontier B) (Set.mem_Ioi.1 p)
   refine (le_of_tendsto_of_tendsto' (y.tendsto_dist (h B m z)) ((h.tendsto_rk Metric.isOpen_thickening.measurableSet null).add (near.mul_const (δ ^ 2)⁻¹))
     fun n => ?_).trans (by rw [zero_mul, add_zero]; exact small i)
   gather_sums

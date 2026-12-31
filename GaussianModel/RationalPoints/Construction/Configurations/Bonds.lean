@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Configurations.IntersectionNumbers
 import GaussianModel.RationalPoints.Construction.Configurations.Margins
 import GaussianModel.RationalPoints.Construction.QuadraticForms.RealForms
@@ -147,7 +148,9 @@ theorem error_bondConfiguration (k : m.Closed s) (x v) : (b.gas m).error s x v =
   induction k using Matching.Closed.induction with
   | empty => simp
   | union i s k _ d ih =>
-    rw [(b.apart (m.closed_pair i) d).error_eq (b.rank_bondConfiguration_pos (m.closed_pair i)).ne' (b.rank_bondConfiguration_pos k).ne', ih, sum_union d]; congr 1
+    rw [sum_union d]
+    refine ((b.apart (m.closed_pair i) d).error_eq (b.rank_bondConfiguration_pos (m.closed_pair i)).ne' (b.rank_bondConfiguration_pos k).ne' x v).trans ?_
+    refine congrArg₂ (· + ·) ?_ ih
     rcases eq_or_ne (m.p i) i with n | n
     · simp [n]
     · simp [sum_pair n.symm, m.invol, pair_comm (m.p i), card_pair n.symm]

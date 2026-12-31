@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Motives.Readings.Values.RareChanges
 import GaussianModel.Foundations.Motives.Readings.Probabilities
 
@@ -76,7 +77,7 @@ theorem flag_eq (e : ∀ x y, k x = k y ↔ EqOn (γ.1 x) (γ.1 y) T) : V.flag k
 
 theorem gate_smul_flag_comp (γ : Gate I A) (k : (I → A) → α) : V.gate γ • V.flag (fun x => k (γ.1 x)) = V.flag k := by
   by_cases h : ∃ p : Gate I A × Finset I, ∀ x y, k x = k y ↔ EqOn (p.1.1 x) (p.1.1 y) p.2
-  · obtain ⟨p, e⟩ := h; rw [V.flag_eq e, V.flag_eq (γ := p.1 * γ) fun _ _ => e _ _]; simp [mul_smul]
+  · obtain ⟨p, e⟩ := h; rw [V.flag_eq e, V.flag_eq (k := fun x => k (γ.1 x)) (γ := p.1 * γ) fun _ _ => e _ _]; simp [mul_smul]
   · rw [flag, flag, dite_eq_right h, dite_eq_right fun ⟨p, e⟩ => h ⟨(p.1 * γ⁻¹, p.2), by simp [← e]⟩, aut_zero]
 
 end

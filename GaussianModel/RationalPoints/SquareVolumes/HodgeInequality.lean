@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.SquareVolumes.CupProductNumbers
 
 noncomputable section
@@ -75,6 +76,8 @@ theorem Sharps.defect_nonneg (h : Sharps Λ (Sum.elim P Q)) (B : σ → τ → G
     (m.hodge h (a.axes i) s.isOpen ((F i).bundle_kernel s) (le_of_max_le_right x) (le_of_max_le_right y))
   simpa [N] using this
 
+set_option trace.profiler true in
+set_option trace.profiler.threshold 5000 in
 theorem defect_nonneg (a : ∀ j, (P j).Sharp) (b : ∀ j, (Q j).Sharp) (B : σ → τ → ℂ) : 0 ≤ defect Λ P Q ψ B := by
   obtain ⟨P', Q', h, u, v⟩ := exists_placed₂ (Λ := Λ) (fun j => ⟨a j, (p j).mem _⟩) fun j => ⟨b j, (q j).mem _⟩
   choose g x using id u
@@ -92,7 +95,9 @@ theorem defect_nonneg (a : ∀ j, (P j).Sharp) (b : ∀ j, (Q j).Sharp) (B : σ 
   let A (r : ℝ) j l : GaussianInt := ⟨⌊r * (B j l).re⌋, ⌊r * (B j l).im⌋⟩
   have t : Tendsto (fun (r : ℝ) j l => (r⁻¹ : ℝ) * (A r j l : ℂ)) atTop (𝓝 B) := tendsto_pi_nhds.2 fun j => tendsto_pi_nhds.2 fun l => by
     simpa [A, GaussianInt.toComplex_def, mul_add, mul_assoc] using (floor (B j l).re).ofReal.add ((floor (B j l).im).ofReal.mul_const .I)
-  refine e ▸ ge_of_tendsto ((Continuous.tendsto (f := defect Λ P' Q' ψ) (by unfold defect cross index; fun_prop) B).comp t) ?_
+  have cont : Continuous (defect Λ P' Q' ψ) := by unfold defect cross index; fun_prop
+  rw [e]
+  refine ge_of_tendsto ((cont.tendsto B).comp t) ?_
   filter_upwards [eventually_gt_atTop 0] with r pos
   refine (mul_nonneg (sq_nonneg r⁻¹) (h.defect_nonneg p' q' (s.smul pos.le) compact.mul_left (A r))).trans_eq ?_
   have i (t : ℝ) (B : σ → τ → ℂ) : index Λ P' Q' (fun j l => t * B j l) = t ^ 2 * index Λ P' Q' B := by

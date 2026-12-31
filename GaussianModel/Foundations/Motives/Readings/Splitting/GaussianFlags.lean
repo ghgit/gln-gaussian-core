@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.Foundations.Motives.Readings.Splitting.Endomorphisms
 import GaussianModel.Foundations.Motives.FlagGeometry.TensorFactors
 
@@ -59,7 +60,7 @@ theorem exists_gauss {y z : ℕ → L.SubspaceFlag} (d : Site → ℕ) (o : ∀ 
   choose N ev using ex
   have lin := linear_of_pair (q := fun c => s c (N c)) (linearCombination ℝ lapply) fun c c' => by
     obtain ⟨n, ⟨a, l⟩, b, -⟩ := ((ev c).and (ev c')).exists
-    simp [a, b, p, linearCombination_apply, sum_of_support_subset _ l]
+    simp [a, b, p, linearCombination_apply, sum_of_support_subset _ l]; rfl
   have e i : s (single i 1) (N (single i 1)) = y i := by
     have k n : s (single i 1) n = if i < n then y i else 0 := by
       induction n with

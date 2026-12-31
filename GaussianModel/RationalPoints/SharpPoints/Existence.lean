@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.SharpPoints.DiagonalLimits
 import GaussianModel.RationalPoints.SharpPoints.Averaging
 
@@ -17,7 +18,7 @@ theorem spans : Spans Λ.K (Λ.rep k) (Λ.H k).subtypeₗᵢ where
   move z P v p e := by
     obtain ⟨h, rfl⟩ := Λ.continuous_of_cls p e
     exact ⟨_, Λ.over_move (.const z) p, (h.move _).coe_cls.symm.trans (congrArg Subtype.val (Λ.cls_move _ p)), (Λ.dilates _).blur p.bdl (p.mem _)⟩
-  dense := Λ.dense_cls.mono (Submodule.span_mono (Set.image_subset_iff.2 fun P p => ⟨P, p.1, p.coe_cls.symm⟩))
+  dense := Λ.dense_cls.mono (Submodule.span_mono (Set.image_subset_iff.2 (by exact fun P (p : Λ.Continuous P) => ⟨P, p.1, p.coe_cls.symm⟩)))
 
 theorem exists_imitation {σ : Type} [Finite σ] {P : σ → Point k L'} (h : ∀ j, Λ.Continuous (P j)) : ∃ Q : σ → Point k L',
     (∀ j, (Q j).Sharp ∧ Λ.Continuous (Q j)) ∧ ∀ z j l, (Λ.move z (Q j)).pairing (Q l) = (Λ.move z (P j)).pairing (P l) := by

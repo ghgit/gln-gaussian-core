@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Configurations.DivisorApproximation
 import GaussianModel.RationalPoints.Construction.Configurations.Basic
 import GaussianModel.RationalPoints.Construction.Configurations.IntersectionNumbers
@@ -46,7 +47,7 @@ theorem rk_along (r : g.Room s) (f : Fits F s g.w x) : (∏ i ∈ s, (F i).width
       ∀ i ∈ s, ∀ j ∈ s, Converges atTop (fun n => Ψ n i j) (g.ψ i j) := by
     have each (i j) : ∃ A : ℕ → Zeros.ThetaDivisorTraces.Test Z, (∀ n, 0 ≤ A n) ∧ (i = j → A = 0) ∧ (i ∈ s → j ∈ s → Converges atTop (fun n => A n) (g.ψ i j)) := by
       by_cases h : i ∈ s ∧ j ∈ s ∧ i ≠ j
-      · exact (exists_nonneg_tests_converges lie (r.1 i h.1 j h.2.1).smooth).imp (by tauto)
+      · exact (exists_nonneg_tests_converges lie (r.1 i h.1 j h.2.1).smooth).imp fun A a => ⟨a.1, fun e => absurd e h.2.2, fun _ _ => a.2⟩
       · exact ⟨0, by simp, by simp, fun _ _ => by simpa [show i = j by tauto, g.self] using Converges.const .zero⟩
     choose A p z t using each
     refine ⟨fun n i j => (2⁻¹ : ℝ) • (A i j n + star (A j i n)), fun n i j => Zeros.ThetaDivisorTraces.Test.smul_nonneg (by simp)

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Plane.Defs
 import GaussianModel.RationalPoints.Construction.Plane.Limit.GradedFlag
 import GaussianModel.RationalPoints.Construction.Instability.Sublinearity
@@ -104,8 +105,9 @@ private theorem entry_smul (σ) (t : ℝ) (ξ) (g : Forms e I) : entry σ (t •
 
 theorem forgets_spec : Continuous M.forgets ∧ 0 ≤ M.forgets ∧ ∀ (t : ℝ) s, M.forgets (t • s) = t ^ (4 * 1) * M.forgets s := by
   have c := continuous_entry (e := e) (I := I)
+  have tail : Continuous fun ξ : I → ℝ => ∑ a, rk (M.H a) * (entry .A ξ ξ (M.γ a) * entry .M ξ ξ (M.γ a)) := by fun_prop
   refine ⟨.sub (continuous_iff_continuousAt.2 fun ξ => tendsto_iff_dist_tendsto_zero.2 <| squeeze_zero (fun _ => dist_nonneg)
-    (fun _ => abs_grPair_sub_le M.chain ..) (Continuous.tendsto' ?_ _ _ (by simp))) (by fun_prop),
+    (fun _ => abs_grPair_sub_le M.chain ..) (Continuous.tendsto' ?_ _ _ (by simp))) tail,
     fun ξ => (sub_nonneg.2 (pair_le_grPair ..)).trans (M.forgets_eq ξ).ge, fun t s => ?_⟩
   · have this f : ‖M.Φ f‖ = √(∑ a, rk (M.H a) * f a ^ 2) := by simp [← norm_Φ_sq]
     simp only [flag, d2_Φ, this]; fun_prop

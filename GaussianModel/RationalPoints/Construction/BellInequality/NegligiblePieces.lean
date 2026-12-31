@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Poincare.Moments
 import GaussianModel.RationalPoints.Construction.BellInequality.CellRanks
 
@@ -61,8 +62,10 @@ theorem tendsto_of_le (p : 0 < ε) {f : ℕ → Ω → ℝ} {C : ℝ} (l : ∀ n
     (integral_const_mul ..)) (by simpa using (h.tendsto_bad p).const_mul C)
 
 theorem tendsto_rank (p : 0 < ε) : Tendsto (fun n : ℕ => μ.real (good g η ε n)ᶜ * n ^ 4) atTop (𝓝 0) := by
-  refine (h.tendsto_of_le p (f := fun n _ => (n : ℝ) ^ 4) (C := 1) fun n => .of_forall fun ω => ?_).congr fun n => setIntegral_const _
-  rw [abs_of_nonneg (by positivity)]; nlinarith [norm_nonneg (g ω), sq_nonneg (n : ℝ)]
+  have bound (n : ℕ) : ∀ᵐ ω ∂μ, |(n : ℝ) ^ 4| ≤ 1 * ((n : ℝ) ^ 2 + ‖g ω‖) ^ 2 := .of_forall fun ω => by
+    rw [abs_of_nonneg (by positivity)]; nlinarith [norm_nonneg (g ω), sq_nonneg (n : ℝ)]
+  have t := h.tendsto_of_le p (f := fun n _ => (n : ℝ) ^ 4) (C := 1) bound
+  exact t.congr fun n => (setIntegral_const ((n : ℝ) ^ 4)).trans (smul_eq_mul ..)
 
 theorem exists_bound (q : Area) : ∃ C, ∀ n : ℕ, ∀ᵐ ω ∂μ, |q.at n (g ω) (η' ω)| ≤ C * ((n : ℝ) ^ 2 + ‖g ω‖) ^ 2 := by
   obtain ⟨s, z, b⟩ := h.bounded

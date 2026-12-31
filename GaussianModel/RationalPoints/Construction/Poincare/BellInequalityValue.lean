@@ -50,8 +50,6 @@ theorem rk_times {T} (m : MeasurableSet B) (b : Subbundle F) (b' : Subbundle T) 
 
 variable {P} [Complete K]
 
-set_option trace.profiler true in
-set_option trace.profiler.threshold 5000 in
 set_option maxHeartbeats 4000000 in
 theorem Bounded.test_eq (h : P.Bounded B s) (f : Bundles P₁ P₂ t H w c) (roomy : Roomy e s t a c r) (pos : 0 < t.A) :
     let Y₁ := P.on B H (times P₁ fun _ => ⊤)

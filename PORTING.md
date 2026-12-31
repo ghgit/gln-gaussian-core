@@ -164,11 +164,9 @@ spent unfolding integrals: a `▸` in `Graphs/Boxes/Main.lean`, a composition wi
 in `Motives/FlagGeometry/Moments.lean`, and a congruence in `Zeros/RiemannZeta/XiFunction.lean`.
 Each is now stated in full first.
 
-### 9. Repairs, round 8 (26 files, in progress)
+### 9. Repairs, round 8 (27 files)
 
-25 of the 26 files build; `RationalPoints/Isotropic/SymmetryBreaking.lean` still times out. All
-edits are inside proofs. Three theorems carry temporary profiling options, to be removed. New
-causes so far:
+All edits are inside proofs. New causes:
 
 | Upstream change | Fix |
 |---|---|
@@ -176,3 +174,15 @@ causes so far:
 | `injective_pair_iff_ne` exists both at the root and in `Matrix` | Write `_root_.injective_pair_iff_ne` |
 | `LinearIndependent.rank_matrix` no longer matches the rank of `mulVecLin` | Go through `Matrix.finrank_range_mulVecLin` |
 | An equivalence is not converted to `→ₜ*` automatically | `.toContinuousMonoidHom` |
+
+### 10. Repairs, round 9 (15 files)
+
+All inside proofs. Mostly the causes listed above. New ones:
+
+| Upstream change | Fix |
+|---|---|
+| `PMF.uniformOfFinset` is replaced by the measure `Measure.uniformOfFinset`, with the same values | Use the measure, and prove it is a probability measure |
+| The project-wide time limit is now above the one `Bounded.test_eq` set for itself | Raise that one too, from 800,000 to 4,000,000 |
+
+Two more timeouts came from `congrArg _` and from arguments left for Lean to work out while
+it compared large expressions.
