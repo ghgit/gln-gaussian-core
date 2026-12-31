@@ -3212,7 +3212,7 @@ def R : AinfWithCoefficients p A →+* AinfWithCoefficients p A' :=
   compMap _ _ (Algebra.TensorProduct.map m.x m.f).toRingHom (by
     rw [TensorAinfIdeal, map_le_iff_le_comap]
     intro a ha
-    simpa [TensorAinfIdeal] using mem_map_of_mem (Algebra.TensorProduct.includeRight (R := ℤ_[p]) (A := A'))
+    simpa [TensorAinfIdeal] using mem_map_of_mem (Algebra.TensorProduct.includeRight (R := ℤ_[p]) (A := A') (B := Ainf p)).toRingHom
       (m.hf a ha))
 
 theorem morphism_map_ainf (b : Ainf p) : m.R (iR p A b) = iR p A' (m.f b) := sorry

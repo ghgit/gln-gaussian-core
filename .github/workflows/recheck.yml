@@ -11,7 +11,7 @@ on:
     inputs:
       tool:
         type: choice
-        options: [all, leanchecker, nanoda, comparator]
+        options: [all, leanchecker, nanoda, comparator, targets]
         default: all
 
 permissions:
@@ -166,3 +166,32 @@ jobs:
           grep -E 'Elapsed|Maximum resident' time-core.log | tee -a "$GITHUB_STEP_SUMMARY"
           tail -n 20 comparator-core.log >> "$GITHUB_STEP_SUMMARY"
           grep -qx 'Your solution is okay!' comparator-core.log
+
+  # Lists what ChallengeCore.lean and the core state alike but prove differently: those
+  # helper lemmas must be comparator targets. Fails if comparator.json doesn't list them.
+  targets:
+    if: inputs.tool == 'targets'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-built-core
+      - name: Build both sides and compare them
+        run: |
+          set -o pipefail
+          sudo fallocate -l 24G /swap-targets && sudo chmod 600 /swap-targets && sudo mkswap /swap-targets && sudo swapon /swap-targets
+          lake build ChallengeCore CoreSolution 2>&1 | grep -vE 'declaration uses|designed for use with the module system' | tail -n 30
+          lake env lean --run tools/HelperTargets.lean Core.riemann Core.points Core.scalars Core.presentations Core.categories | tee targets.tsv
+          echo "$(grep -c '^HELPER' targets.tsv) helpers; other records: $(grep -vc '^HELPER' targets.tsv || true)"
+          python3 -I - <<'PY'
+          import json
+          rows = [x.rstrip('\n').split('\t') for x in open('targets.tsv')]
+          bad = [r for r in rows if r[0] != 'HELPER']
+          want = sorted(r[1] for r in rows if r[0] == 'HELPER')
+          have = sorted(n for n in json.load(open('comparator.json'))['theorem_names'] if not n.startswith('Core.'))
+          print('missing from comparator.json:', sorted(set(want) - set(have)))
+          print('no longer needed:', sorted(set(have) - set(want)))
+          raise SystemExit(1 if bad or want != have else 0)
+          PY
