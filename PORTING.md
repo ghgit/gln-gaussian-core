@@ -199,3 +199,8 @@ All inside proofs. Mostly the causes listed above, and mostly timeouts:
   expressions before it knows the value (`Poincare/WidthBounds.lean`, and
   `Poincare/BellInequalityValue.lean` in round 9). The result is now stated first with every
   value given.
+
+### 12. Repairs, rounds 11 and 12 (10 files)
+
+All inside proofs, with the causes listed above: sets, functions or values to name, `convert`
+going into a set, and statements to give in full so that Lean doesn't unfold real arithmetic.
