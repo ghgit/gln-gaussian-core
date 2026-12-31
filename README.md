@@ -90,7 +90,7 @@ library's other results. Contributed by ama-newt-bot in
 
 ## Documentation
 
-- [A motivated explanation of the definitions](docs/A_motivated_explanation_of_the_definitions_at_the_core_of_the_gln_formalization.pdf) (PDF, unsigned draft)
+- [A motivated explanation of the definitions](docs/A_motivated_explanation_of_the_definitions_at_the_core_of_the_gln_formalization.pdf) (PDF, unsigned draft; [TeX source](docs/A_motivated_explanation_of_the_definitions_at_the_core_of_the_gln_formalization.tar.gz))
 - [Extraction plan](docs/gln_core_extraction_instructions.md)
 - [Extraction log](EXTRACTION_LOG.md)
 
