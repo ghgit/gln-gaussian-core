@@ -7,10 +7,21 @@ anonymous Lean 4 library [`constantterm/gln`](https://github.com/constantterm/gl
 The aim is a package small enough to build, axiom-check and read without the rest
 of the original library, which is about 18 million lines.
 
-> **This is the Lean 4.37.1 port. Its final checks are still running, so nothing here is
-> verified yet.** The unmodified original, on Lean 4.34.1, is on the
-> [`main`](https://github.com/ghgit/gln-gaussian-core/tree/main) branch. Changes are listed
-> in [PORTING.md](PORTING.md).
+> **This is the Lean 4.37.1 port. It builds and passes machine checking.** All 2,016 modules
+> build from scratch, and the key theorems use only Lean's three standard axioms
+> ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52880885379)).
+> - `leanchecker` accepts every module, and `nanoda`, an independent checker, accepts the six key
+>   theorems and all they depend on ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52887409095); its comparator job failed on a setup
+>   mistake and was rerun below).
+> - The comparator confirms that the Riemann hypothesis theorem proves exactly the statement
+>   written using only Mathlib ([ChallengeRiemann.lean](ChallengeRiemann.lean),
+>   [run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52887960450)).
+>
+> The source is changed from the original so that it compiles. No theorem statement differs in
+> text, and each edited definition is explained in [PORTING.md](PORTING.md). These are automated
+> checks. The core's own definitions have not been reviewed, and the comparator has not been run
+> on the other five theorems. The unmodified original, on Lean 4.34.1, is on the
+> [`main`](https://github.com/ghgit/gln-gaussian-core/tree/main) branch.
 
 ## Provenance
 
@@ -76,7 +87,7 @@ a sandbox or a disposable machine.
 
 ```bash
 lake exe cache get                      # prebuilt Mathlib
-lake build GaussianCore ResultsCore     # about 2 hours on 4 CPUs
+lake build GaussianCore ResultsCore     # took 48 minutes on 4 CPUs
 lake build CoreAudit                    # prints the axioms each key theorem uses
 ```
 
