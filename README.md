@@ -42,7 +42,6 @@ This repository is not affiliated with the original author.
 |---|---|---|---|
 | `main` | 4.34.1 | `v4.34.1` (`d13f23b7`) | Source files byte-for-byte identical to the original |
 | [`lean-v4.37.1`](https://github.com/ghgit/gln-gaussian-core/tree/lean-v4.37.1) | 4.37.1 | `v4.37.1` (`58f6e1ab`) | Port; builds and passes the same checks. Changes to source files are listed in `PORTING.md` |
-| [`lean-v4.36.0`](https://github.com/ghgit/gln-gaussian-core/tree/lean-v4.36.0) (paused) | 4.36.0 | `v4.36.0` (`fc4f59e5`) | Port, to resume next |
 
 ## Contents
 

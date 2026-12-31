@@ -25,9 +25,6 @@ of `EXTRACTION_LOG.md`.
 
 **3. Pull request 2** (progress counts for interrupted builds) is tested and merged.
 
-**4. After that, `lean-v4.36.0`.** Its Mathlib already has the `Set` change, so many of the 4.37.1
-fixes should carry over. Wait for the user to say to start.
-
 For the user to look over: the two definition edits in section 7 of `PORTING.md` on the port
 branch, mainly the matrix norm in `ClassesAndDivisors.lean`. Each definition edit now cites the
 upstream change and another project that met it.
@@ -38,7 +35,6 @@ upstream change and another project that met it.
 |---|---|
 | `main` (Lean 4.34.1) | Done and checked: full build, axiom audit, `leanchecker`, `nanoda`, and the comparator for the Riemann hypothesis theorem and the 46 targets of `ChallengeCore.lean`. Tag `extracted-9924a35`. |
 | `lean-v4.37.1` | Done and checked: build from scratch, axiom audit, `leanchecker`, `nanoda`, and the comparator for the Riemann hypothesis theorem and the 46 targets of `ChallengeCore.lean`. Tag `port-lean-v4.37.1-r2`. |
-| `lean-v4.36.0` | Next. Paused since the start of the 4.37.1 port. |
 
 ## What the user has decided
 
@@ -107,8 +103,6 @@ new files while the test checks the fixes.
    the comparator and nanoda to matching versions. Lean 4.35 and later include `leanexport`
    and `lake comparator`, and 4.37 also includes `nanoda_bin`.
 4. Compare the port's definitions with `main`, update `PORTING.md` and the README, and tag it.
-5. Go back to `lean-v4.36.0`. Its Mathlib already has the `Set` change, so many fixes should
-   carry over.
 
 ## Still open on `main`
 

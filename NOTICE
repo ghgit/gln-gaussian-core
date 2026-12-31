@@ -7,7 +7,7 @@ import closure. lean-toolchain, lake-manifest.json and LICENSE also come from
 that repository.
 
 Branch main: no source file is modified.
-Branch lean-v4.36.0: a port to a newer Lean and Mathlib. Any source file changed
+Branch lean-v4.37.1: a port to a newer Lean and Mathlib. Any source file changed
 for the port carries a notice saying so, and is listed in PORTING.md on that
 branch. lean-toolchain and lake-manifest.json are changed there too.
 
