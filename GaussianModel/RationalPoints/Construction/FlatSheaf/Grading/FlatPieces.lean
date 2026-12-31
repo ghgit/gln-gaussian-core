@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.FlatSheaf.Grading.Refinement
 import GaussianModel.RationalPoints.Construction.FlatSheaf.Grading.Stage
 import GaussianModel.RationalPoints.Construction.FlatSheaf.EnsembleRefinement
@@ -115,7 +116,7 @@ theorem Stages.Chain.exists_cover {W : Stages c U I} (C : W.Chain) (sw : c.C.Has
         have ext {P P' : Piece c U} : P.vars = P'.vars → P.probe = P'.probe → P.lo = P'.lo → P.hi = P'.hi → P.form = P'.form → P = P' := by
           cases P; cases P'; simp +contextual
         exact ext (congrArg Piece.vars k :) (congrArg Piece.probe k :) (key p.1 p.2 p.2.2.le).symm (key p.1 _ p.2.2).symm rfl
-      weight_eq p := (E.weight_eq p.1).imp (mul_eq_zero_of_right _) (congrArg _) }
+      weight_eq p := (E.weight_eq p.1).imp (mul_eq_zero_of_right _) (congrArg fun w : ℝ => (r : ℝ) * w) }
   have p₁ : 0 ≤ r * δ ^ 2 := by positivity
   have p₂ : 0 ≤ r * (K * (A + 1)) * δ ^ 2 := by positivity
   refine ⟨E', ⟨⟨fun x => (bounds x x).1.trans ?_, fun x v => (bounds x v).2.1.trans ?_⟩, h.fair, fun m => ?_, fun x => ?_, h.low⟩, ⟨E.size_refine T r,

@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.FlatSheaf.Sections.GridParts
 import GaussianModel.RationalPoints.Construction.FlatSheaf.Sections.EqualDegreeParts
 import GaussianModel.RationalPoints.Construction.FlatSheaf.SectionAlgebra
@@ -40,7 +41,7 @@ theorem exists_untwisted (centred : ∀ n j, M.round n j = (W n j).form) (sw : c
   have level {A} (p : 0 < A) := DependsOnlyOnPieceData.level N (s := M.first A) flat r (fun _ _ _ _ _ _ => rfl) sw g (M.degree_first p.le) p
   obtain ⟨G⟩ := level pos
   obtain ⟨G'⟩ := (M.few_secondGridPart centred A).level N flat r sw g (M.degree_second pos.le) pos
-  obtain ⟨G₂⟩ := DependsOnlyOnPieceData.level N (s := M.first A ⊔ M.second A) flat r (fun i j j' v p e => congrArg (_ ∪ ·) (M.few_secondGridPart centred A i j j' v p e)) sw g
+  obtain ⟨G₂⟩ := DependsOnlyOnPieceData.level N (s := M.first A ⊔ M.second A) flat r (fun i j j' v p e => congrArg (M.first A i j ∪ ·) (M.few_secondGridPart centred A i j j' v p e)) sw g
     (M.degree_both pos.le) (add_pos pos pos)
   obtain ⟨Q⟩ := G₂.nonempty_link G le_sup_left (by linarith) (M.free_both A)
   obtain ⟨Q'⟩ := G₂.nonempty_link G' le_sup_right (by linarith) (M.free_both A)

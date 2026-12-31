@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Restriction.SheafHypotheses
 import GaussianModel.RationalPoints.Construction.Peeling.TwoSidedInequality
 import GaussianModel.RationalPoints.Construction.RegularSheaves.Family.EnsembleMembers
@@ -16,7 +17,12 @@ theorem exists_le_chi (v) : ∃ f : Form (S.I → e.ideal), ∀ x, f x ≤ S.chi
     exact ⟨∑ a, S.R.weight a • f a, fun x => (Form.sum_apply ..).trans_le (Finset.sum_le_sum fun a _ => mul_le_mul_of_nonneg_left (h a x) (S.rk_H a ▸ rk_nonneg _))⟩
   intro a
   obtain v | t := v
-  · refine ⟨(S.form a).1.ch v + -((20 : ℝ) • ∑ F ∈ S.vars.axes, S.bondSize a F v • S.bondSize a F), fun x => add_le_add (by simp [Form.auxForm_comm _ x]) ?_⟩
+  · refine ⟨(S.form a).1.ch v + -((20 : ℝ) • ∑ F ∈ S.vars.axes, S.bondSize a F v • S.bondSize a F), fun x => ?_⟩
+    have value : ((S.form a).1.ch v + -((20 : ℝ) • ∑ F ∈ S.vars.axes, S.bondSize a F v • S.bondSize a F)) x =
+        (S.form a).1.ch v x + -((20 : ℝ) * ∑ F ∈ S.vars.axes, S.bondSize a F v * S.bondSize a F x) := by
+      simp only [Form.add_apply, Form.neg_apply, Form.smul_apply, Form.sum_apply]
+    rw [value]
+    refine add_le_add (by simp [Form.auxForm_comm _ x]) ?_
     refine le_trans ?_ (abs_le.1 (WeightedConfiguration.Bond.abs_error_le _ (S.R.closed a) _ _)).1
     simp [mul_comm]
   · exact ⟨(S.form a).2.1 t • (S.form a).1, by simp [error, mul_comm]⟩

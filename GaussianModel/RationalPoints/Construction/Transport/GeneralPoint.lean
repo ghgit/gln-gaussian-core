@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.Transport.FlatSheafStages
 import GaussianModel.RationalPoints.Construction.Plane.Limit.PlaneInequality
 
@@ -9,7 +10,7 @@ variable {k : Type} [Field k] [Ground k] [Uncountable k] [CharZero k] {L : Lin} 
 
 abbrev Tolerance := {θ : ℝ // 0 < θ ∧ θ ∈ Set.range Rat.cast}
 
-instance : Countable Tolerance := ((Set.countable_range Rat.cast).mono fun _ h => h.2).to_subtype
+instance : Countable Tolerance := ((Set.countable_range Rat.cast).mono (s₁ := {θ : ℝ | 0 < θ ∧ θ ∈ Set.range Rat.cast}) fun _ h => h.2).to_subtype
 
 theorem exists_tolerance {a : ℕ → ℝ} (h : Tendsto a atTop (𝓝 0)) :
     ∃ θ : ℕ → Tolerance, Tendsto (fun n => (θ n).1) atTop (𝓝 0) ∧ Tendsto (fun n => a n / θ n) atTop (𝓝 0) := by
