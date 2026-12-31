@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Curves.LFunctionOrders
 import GaussianModel.RationalPoints.Duality.MultiplicityCount
 import GaussianModel.RationalPoints.Duality.DiscreteDecomposition
@@ -96,7 +97,7 @@ theorem theoremC_of_cup (B : h.TheoremB) (D : h.RationalPointsDuality) (vectors 
     obtain ⟨π', c⟩ := π.exists_isConjugate
     obtain ⟨m, o, -⟩ := B.order π
     have o' : HasOrder N π' m := by rwa [orders, (Irrep.isConjugate_iff.1 c).1, (Irrep.isConjugate_iff.1 c).2, S.conj, ← orders]
-    exact add_eq_zero_iff_eq_neg.2 ((parts π π' m c o (eq o) (eq o')).2 u (mem_sup_left mem)).2
+    exact add_eq_zero_iff_eq_neg.2 ((parts π π' m c o (eq o) (eq o')).2 u (Submodule.mem_sup_left mem)).2
   have sq : ∀ u, J (J u) = -u := B.discrete.induction (fun u m => eq_neg_of_add_eq_zero_left (ker m)) (isClosed_eq (c.comp c) continuous_neg)
   exact ⟨.ofSurjective ⟨J, fun u => (le u).antisymm (by simpa [sq] using le (J u))⟩ fun u => ⟨J (-u), (sq _).trans (neg_neg u)⟩, star, sq⟩
 

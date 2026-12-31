@@ -45,8 +45,6 @@ end
 namespace Limit
 variable (Λ : W.Limit 𝒰 k K) {l l' : Label K Chern}
 
-set_option trace.profiler true in
-set_option trace.profiler.threshold 5000 in
 include Λ in
 theorem exists_law (m : ∀ᶠ n in 𝒰, (W n).sum (fun j => (W n j).size * ‖g n j‖ ^ 4) ≤ C) : ∃ μ ∈ fourth (E := Chern) (C + 1),
     (∀ B ∈ Label.cells (μ : Measure Chern), Tendsto (fun n => (W n).rk (W.select (fun n => g n ⁻¹' B) n)) 𝒰 (𝓝 ((μ : Measure Chern).real B))) ∧

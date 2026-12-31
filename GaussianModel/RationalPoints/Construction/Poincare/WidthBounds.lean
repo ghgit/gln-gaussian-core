@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Construction.FlatSheaf.TwistBounds
 import GaussianModel.RationalPoints.Construction.Poincare.BellInequalityValue
 
@@ -31,7 +32,9 @@ theorem eventually_roomy (e : S.N) (a : Fin 2 → GaussianInt) (φ : ℝ) {s : �
 
 variable [Complete K]
 
-set_option maxHeartbeats 800000 in
+set_option trace.profiler true in
+set_option trace.profiler.threshold 5000 in
+set_option maxHeartbeats 4000000 in
 theorem Pair.eventually_attained (bdd : BddAbove (P.η 1 '' B)) (a : Fin 2 → GaussianInt) (φ : ℝ) :
     ∀ᶠ C : ℝ in atTop, ∀ (v : ℂ) (c : ℝ), ∀ᶠ ε : ℝ in 𝓝[>] 0, ∀ᶠ n : ℕ in atTop, ∃ R ≥ 0, ∀ B', MeasurableSet B' → B' ⊆ B → (∀ ω ∈ B', P.η 0 ω ≤ ε * n ^ 4) →
       ∀ x : Chern, ‖x‖ ≤ ε * n ^ 2 + 1 → ∀ t, t = (params C φ v n).shift (‖e‖ ^ 2) x → ∀ (pos : 0 < t.A) (ι : Type) [Finite ι]
@@ -57,8 +60,10 @@ theorem Pair.eventually_attained (bdd : BddAbove (P.η 1 '' B)) (a : Fin 2 → G
     grw [sup_le (P.on_le _) (P.on_le _), ← card, rk_pow, P.Λ.rk_eq m]; apply le_of_eq; simp; ring
   rw [← ready.eq ready.s₂, show (params C φ v n).ℓ = t.ℓ by rw [eq]; rfl, mul_assoc (_ + _)]
   obtain ⟨l₁, l₂, l₃, l₄⟩ := roomy.le
-  refine ⟨ready.attained (φ := t.φ • ⟨e, P.mem⟩) roomy.room (by linarith) (by linarith), ?_, ?_, fun q => ⟨?_, ?_⟩⟩
-  · grw [← size, ready.ht_le (φ := t.φ • ⟨e, P.mem⟩) roomy.room, mul_left_comm, ← two_mul]
+  have att := ready.attained (s := t.s) (b := t.b) (φ := t.φ • (⟨e, P.mem⟩ : P.N)) roomy.room (by linarith) (by linarith)
+  have low := ready.ht_le (φ := t.φ • (⟨e, P.mem⟩ : P.N)) roomy.room
+  refine ⟨att, ?_, ?_, fun q => ⟨?_, ?_⟩⟩
+  · grw [← size, low, mul_left_comm, ← two_mul]
     exact mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (by positivity)) (mul_nonneg hw.le (rk_nonneg _))
   · grw [← size, mul_left_comm, (eq_inv_mul_iff_mul_eq₀ pos.ne').2 (ready.ht_pure (φ := ⟨e, P.mem⟩) room), sub_le_self _ (rk_nonneg _)]
     rw [mul_comm (rk _), ← mul_assoc t.A⁻¹, inv_mul_eq_div]

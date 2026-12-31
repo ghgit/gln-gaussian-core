@@ -83,8 +83,6 @@ theorem Slopes.mono_centred {f} (s : Slopes R f h) (p : n.PosDef) (d : S.Divisor
   integral_mono (s.integrable_centred d ..) (s.integrable_centred d ..) fun z =>
     mul_le_mul_of_nonneg_left (s.mono _ (sub_le_sub_right (mul_le_mul_of_nonneg_left l (p.nonneg _)) _)) (d.nonneg z)
 
-set_option trace.profiler true in
-set_option trace.profiler.threshold 5000 in
 theorem Sections.exists_cut (k : Sections h x v c m m' Q) (s : Slopes R g h) (p : 0 ≤ c) (d : S.Divisor ψ) (μ : mass ψ = 1) (ν : comass ψ = 1) :
     ∃ C, ∀ (a t σ) {u : Z → ℝ} {δ : ℝ}, 0 ≤ δ → Continuous u → (Integrable fun z => ψ z * u z) →
       Q (a + δ) (t - δ • S.classOf ψ) - Q a t + (σ + c * ((∫ z, ψ z * u z) - a - 2 * ⟪t, S.classOf ψ⟫)) * (h x (a + δ) - h x a) ≤
@@ -93,8 +91,8 @@ theorem Sections.exists_cut (k : Sections h x v c m m' Q) (s : Slopes R g h) (p 
   have ie : Integrable fun z => ψ z * e z := (integral_affine d ..).1
   refine ⟨c * R * (∫ z, |ψ z * e z|) / 2, fun a t σ u δ q cu iu => ?_⟩
   obtain ⟨i, mean⟩ := integral_affine d a t (-δ)
-  have ⟨_, _⟩ := And.intro t.continuous_eval (-S.classOf ψ).continuous_eval
-  have cb : Continuous fun z => u z - (a * Z.exp z + 2 * t.eval z + -δ) := by fun_prop
+  have cb : Continuous fun z => u z - (a * Z.exp z + 2 * t.eval z + -δ) :=
+    cu.sub (((Z.continuous_exp.const_mul a).add (t.continuous_eval.const_mul 2)).add continuous_const)
   have ib : Integrable fun z => (δ • ψ) z * (u z - (a * Z.exp z + 2 * t.eval z + -δ)) := by
     simpa only [Pi.smul_apply, smul_eq_mul, mul_assoc δ, mul_sub (ψ _)] using (iu.sub' i).const_mul δ
   have mb : ∫ z, (δ • ψ) z * (u z - (a * Z.exp z + 2 * t.eval z + -δ)) = mass (δ • ψ) * ((∫ z, ψ z * u z) - a - 2 * ⟪t, S.classOf ψ⟫ + δ) := by
