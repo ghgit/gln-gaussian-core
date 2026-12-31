@@ -5,23 +5,42 @@ each port edit is explained in `PORTING.md` on the port branch.
 
 ## Resume here
 
-All 2,016 modules build on Lean 4.37.1
-([run 52880881480](https://github.com/ghgit/gln-gaussian-core/actions/runs/52880881480)). `main`
-is merged into `lean-v4.37.1`, and the port's declarations have been compared with the original.
-Final checks, in order:
+Stopped for the night on 2026-12-30. Everything is pushed. Two separate pieces of work are open.
 
-1. The build from scratch and the axiom audit:
-   [run 52880885379](https://github.com/ghgit/gln-gaussian-core/actions/runs/52880885379), at
-   commit `a50ff60`.
-2. When it passes, the independent checks:
-   `gh workflow run recheck.yml --ref lean-v4.37.1 -f tool=all`. The workflow on the port branch
-   is new and has not been run yet.
-3. Then update the README on both branches, `PORTING.md` and the log with links to the runs, and
-   tag the result.
-4. Then go back to `lean-v4.36.0`.
+**1. Final checks of the 4.37.1 port** (say "continue the final checks")
+
+- Passed: the build from scratch and the axiom audit
+  ([run 52880885379](https://github.com/ghgit/gln-gaussian-core/actions/runs/52880885379)), and the
+  comparator for the Riemann hypothesis theorem
+  ([run 52887960450](https://github.com/ghgit/gln-gaussian-core/actions/runs/52887960450)).
+- [Run 52887409095](https://github.com/ghgit/gln-gaussian-core/actions/runs/52887409095): `nanoda` and
+  the smallest `leanchecker` group passed. The `Foundations` and `RationalPoints` groups were still
+  running. This run ends red whatever they do, because its comparator job had a setup mistake,
+  fixed since; read each job.
+- When both groups pass: log all of these, update the README on both branches and `PORTING.md`
+  with links to the runs, and tag the port. The comparator and `leanchecker` used saved compiled
+  modules rather than an empty folder; say so.
+- Then go back to `lean-v4.36.0`.
+
+**2. Pull request 1, the trimmed `Challenge.lean`** (say "continue the PR 1 checks")
+
+- It is being tested on the branch `test/pr-1` (worktree `../gln-pr1`). Its Python was read in full
+  and found safe; the edits made to it are in commit `abc475a`.
+- The branch needs a build of the 4.34.1 core first:
+  [run 52888652007](https://github.com/ghgit/gln-gaussian-core/actions/runs/52888652007).
+- When that is green, check `gh run list --branch test/pr-1` for the next two. Start any that is
+  missing:
+  `gh workflow run recheck.yml --ref test/pr-1 -f tool=comparator` (46 targets) and
+  `gh workflow run recheck.yml --ref test/pr-1 -f tool=regenerate`.
+- If both pass: the user decides on merging. Nothing has been posted to the pull request. Still
+  undecided is whether to rename the file, for example to `ChallengeCore.lean`. Leave out
+  `phase6_review_comment.md`, the shell script and the author's run logs.
+
+**Pull request 2** (progress counts for interrupted builds) was read and looks good. The user has not
+yet said to merge it. Shorten and move its log entry when merging.
 
 For the user to look over: the two definition edits in section 7 of `PORTING.md` on the port
-branch, mainly the matrix norm in `ClassesAndDivisors.lean`. There are no open questions.
+branch, mainly the matrix norm in `ClassesAndDivisors.lean`.
 
 ## State
 
