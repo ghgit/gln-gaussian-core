@@ -265,3 +265,8 @@ a GitHub Actions incident on 2026-12-30.
 with the first round 9 fixes, three files short
 ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52868001600), build step 608 s):
 1,785 of 2,016 modules build (90% of the lines), 10 new files fail, 218 are blocked.
+
+**Round 10 (12 files): fixed**
+([last files](https://github.com/ghgit/gln-gaussian-core/actions/runs/52877250883)). Full rebuild
+([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52877250918), build step 308 s):
+1,931 of 2,016 modules build (97% of the lines), 6 new files fail, 79 are blocked.
