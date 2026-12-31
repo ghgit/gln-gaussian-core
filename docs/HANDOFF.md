@@ -5,28 +5,51 @@ each port edit is explained in `PORTING.md` on the port branch.
 
 ## Resume here
 
-Updated 2026-12-31. Everything is pushed.
+Updated 2026-12-31, morning. Everything is pushed.
 
 **1. The 4.37.1 port is done and checked.** All checks passed; the runs are in
-`EXTRACTION_LOG.md`. It is tagged `port-lean-v4.37.1`. Next is `lean-v4.36.0`: its Mathlib already
-has the `Set` change, so many of the 4.37.1 fixes should carry over.
+`EXTRACTION_LOG.md`. It is tagged `port-lean-v4.37.1`.
 
-**2. Pull request 1, the trimmed `Challenge.lean`** (say "continue the PR 1 checks")
+**2. Pull request 1, the trimmed `Challenge.lean`: two checks are running.** They run on GitHub
+whether or not a session is open.
 
-- It is being tested on the branch `test/pr-1` (worktree `../gln-pr1`). Its Python was read in full
-  and found safe; the edits made to it are in commit `abc475a`.
-- The branch needs a build of the 4.34.1 core first:
-  [run 52888652007](https://github.com/ghgit/gln-gaussian-core/actions/runs/52888652007).
-- When that is green, check `gh run list --branch test/pr-1` for the next two. Start any that is
-  missing:
-  `gh workflow run recheck.yml --ref test/pr-1 -f tool=comparator` (46 targets) and
-  `gh workflow run recheck.yml --ref test/pr-1 -f tool=regenerate`.
-- If both pass: the user decides on merging. Nothing has been posted to the pull request. Still
-  undecided is whether to rename the file, for example to `ChallengeCore.lean`. Leave out
-  `phase6_review_comment.md`, the shell script and the author's run logs.
+- It is tested on the branch `test/pr-1` (worktree `../gln-pr1`), never by running its code
+  locally. `Challenge.lean`, `CoreSolution.lean`, `comparator.json` and the manifest there are the
+  author's, unchanged. Its Python was read in full and found safe. The edits to the scripts,
+  their tests and the guide are in `abc475a`.
+- Comparator, 46 targets:
+  [run 52958878595](https://github.com/ghgit/gln-gaussian-core/actions/runs/52958878595). It must
+  end with `Your solution is okay!`. The author's own run took 39 minutes.
+- Regeneration:
+  [run 52959485393](https://github.com/ghgit/gln-gaussian-core/actions/runs/52959485393). It
+  compiles the full original file and rebuilds `Challenge.lean`, `comparator.json` and
+  `selection-manifest.json`; all three must be identical to the committed ones. A difference in
+  the manifest alone could come from our name-matching fix, because it records why each block was
+  chosen. A difference in `Challenge.lean` needs a proper look. An earlier attempt
+  (run 52958922374) failed on a mistake in our job, before comparing anything.
+- To rerun either: `gh workflow run recheck.yml --ref test/pr-1 -f tool=comparator` or
+  `-f tool=regenerate`. Both need the saved build of that branch; if GitHub has dropped it, run
+  `build.yml` there first with `-f scope=full -f resume=false` (about 2 hours).
+- If both pass, log the runs and ask the user about merging. Nothing has been merged or posted to
+  the pull request.
+- When merging: bring over the edited scripts, their tests and the guide. Leave out
+  `phase6_review_comment.md`, the comparator shell script, the author's run logs and the
+  `regenerate` job, which is for the test branch. Restore `main`'s own comparator step in
+  `recheck.yml` and add the 46-target check beside it. Say in the README that the file covers only
+  the Gaussian core. Link our runs, not the author's. Resolve the conflicts in
+  `EXTRACTION_LOG.md` and this file, and credit the author.
 
-**Pull request 2** (progress counts for interrupted builds) was read and looks good. The user has not
-yet said to merge it. Shorten and move its log entry when merging.
+**3. Pull request 2** (progress counts for interrupted builds) was read and looks good; its code has
+not been run here. When merging, shorten its log entry and move it to the right date.
+
+**4. After that, `lean-v4.36.0`.** Its Mathlib already has the `Set` change, so many of the 4.37.1
+fixes should carry over. Wait for the user to say to start.
+
+**Questions waiting for the user**
+
+- Merge pull request 2?
+- If pull request 1 passes, rename its `Challenge.lean`, for example to `ChallengeCore.lean`, to
+  avoid confusion with the original? That means changing the target list and rerunning the check.
 
 For the user to look over: the two definition edits in section 7 of `PORTING.md` on the port
 branch, mainly the matrix norm in `ClassesAndDivisors.lean`.
