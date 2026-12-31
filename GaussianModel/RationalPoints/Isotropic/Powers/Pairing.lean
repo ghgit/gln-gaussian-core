@@ -1,3 +1,4 @@
+/- Modified from constantterm/gln@9924a35 for Lean 4.37.1; see PORTING.md. -/
 import GaussianModel.RationalPoints.Isotropic.Powers.PointsFromSubsheaves
 import GaussianModel.RationalPoints.Isotropic.Defs
 
@@ -49,7 +50,7 @@ theorem pairing_of_embeddings {F : FlatSheaf k (Fin 2 → Bool → E) K} {y : Fl
   obtain ⟨J, j₀, j₁⟩ := cv'.exists_pair
   let G := J.map (fun p => p.1 ∧ p.2) .of_discrete
   have nG : G.In (neutral F) := (Label.in_of_coordinates closed_neutral' (j₀ ▸ nv _) (j₁ ▸ nv _)).map
-  have eG : G {p | p} = v false {p | p} ⊓ v true {p | p} := by simp only [G, ← j₀, ← j₁, Label.map_apply _ .of_discrete]; exact J.inter .of_discrete .of_discrete
+  have eG : G {p | p} = v false {p | p} ⊓ v true {p | p} := by simp only [G, ← j₀, ← j₁, Label.map_apply _ .of_discrete]; exact J.inter (V := Prod.fst ⁻¹' {p : Prop | p}) (V' := Prod.snd ⁻¹' {p : Prop | p}) .of_discrete .of_discrete
   obtain ⟨β₁, β₂, sum, van, int⟩ := l.exists_pairing false true (v := G) (fun B => ⟨nG B, fun H j => by
     obtain ⟨R, b, e⟩ := LPoint.exists_restrict (P := y.div H) (G.isCompl (V := B) .of_discrete) (Label.inv_iff.1 (by simp) _ .of_discrete) fun j =>
       Label.inv_iff.1 (J.inv_le_map (Label.inv_of_coordinates (j₀ ▸ iv _ H j) (j₁ ▸ iv _ H j))) _ .of_discrete
