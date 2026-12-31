@@ -246,3 +246,36 @@ proofs of theorems. Over 2,016 files and 36,183 declarations:
 
 This compares text. Where Mathlib or Lean changed the meaning of something the core uses, the
 text here would look the same; the sections above list the changes that were noticed.
+
+### 14. `ChallengeCore.lean`
+
+This file is not part of the core. It restates the core's main results on top of Mathlib alone,
+and came from `main` after the port was finished. It needed edits to 16 lines. No statement
+changed.
+
+Three kinds of edit touch definitions; meaning unchanged.
+
+- **`instPartialOrder`** has the edit of section 1.
+- **Five algebra homomorphisms** (`σA`, `φA`, `ainfToWittTilt`, `σW`, `φW`) were built as `⟨f, h⟩`
+  and are now `{ toRingHom := f, commutes' := h }`. The structure has a new field, which Lean fills
+  in from the other two.
+  - Mathlib added the field in [#46255](https://github.com/leanprover-community/mathlib4/pull/46255).
+  - Others did the same: [TauCeti](https://github.com/TauCetiProject/TauCeti/commit/a902a033f1a28b2ffdb026083f09cf49c24b80f6)
+    (for example in `HopfIdeal/Quotient/Kernel/Epi.lean`).
+- **`TensorAinfIdeal`** is the image of an ideal under `includeRight`. The map is now written
+  `includeRight.toRingHom`, the same function seen as a ring homomorphism.
+  - Mathlib made `Ideal.map` take a ring homomorphism in [#46278](https://github.com/leanprover-community/mathlib4/pull/46278), and changed its own
+    uses to match.
+  - Others did the same: [TauCeti](https://github.com/TauCetiProject/TauCeti/commit/c7c4564a2d2b8569c6b0b754ab2de02515355909)
+    writes the map in the ways Mathlib offers, `includeRightRingHom` or `RingHomClass.toRingHom`.
+
+These are inside proofs: full names for `Matrix.one_apply`, `Matrix.mul_apply`,
+`Ideal.mem_sup_left` and `Ideal.mem_sup_right`, one more `.toRingHom`, and a leftover `rfl`.
+
+One edit is to a helper command, `new_file`, which clears three of Lean's caches between blocks.
+Clearing the `casesOn` cache is now marked `(log := .unlogged)`, as in Lean's own
+[write to it](https://github.com/leanprover/lean4/blob/v4.37.1/src/Lean/Meta/Constructions/SparseCasesOn.lean#L138).
+Without the mark Lean printed an internal error and carried on, but the comparator stops on one.
+
+On `main` this file can be generated again from the original and compared. Here it is an edited
+copy, so the scripts that generate it don't apply. What ties it to the core is the comparator.

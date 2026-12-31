@@ -182,6 +182,8 @@ jobs:
         run: |
           set -o pipefail
           sudo fallocate -l 24G /swap-targets && sudo chmod 600 /swap-targets && sudo mkswap /swap-targets && sudo swapon /swap-targets
+          find .lake/build \( -name 'ChallengeCore*' -o -name 'CoreSolution*' \) -exec rm -rf {} +
+          export LEAN_ABORT_ON_PANIC=1 # as the comparator does
           lake build ChallengeCore CoreSolution 2>&1 | grep -vE 'declaration uses|designed for use with the module system' | tail -n 30
           lake env lean --run tools/HelperTargets.lean Core.riemann Core.points Core.scalars Core.presentations Core.categories | tee targets.tsv
           echo "$(grep -c '^HELPER' targets.tsv) helpers; other records: $(grep -vc '^HELPER' targets.tsv || true)"

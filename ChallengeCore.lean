@@ -16,7 +16,7 @@ elab "new_file" m:(ppSpace ident)? : command => do
   if let some m := m then modifyEnv (·.setMainModule m.getId)
   modifyEnv (auxLemmasExt.setState · {})
   modifyEnv (Match.matcherExt.setState · {})
-  modifyEnv (sparseCasesOnCacheExt.setState · {})
+  modifyEnv (sparseCasesOnCacheExt.setState (log := .unlogged) · {})
 end
 
 section
