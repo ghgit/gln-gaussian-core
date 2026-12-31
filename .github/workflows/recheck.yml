@@ -5,6 +5,7 @@ name: Recheck proofs
 # nanoda: an independent checker; checks the key theorems and everything they
 #         depend on, including the parts of Mathlib they use, from nothing.
 # comparator: confirms that the statement proved is the one stated using only Mathlib.
+# Lean 4.37 ships all three tools, and the exporter they need, so nothing else is built here.
 on:
   workflow_dispatch:
     inputs:
@@ -66,40 +67,27 @@ jobs:
     if: inputs.tool == 'all' || inputs.tool == 'nanoda'
     runs-on: ubuntu-latest
     timeout-minutes: 355
-    env:
-      LEAN4EXPORT_REV: 076e8e57707e813375e8f9da8bf989799ace9680 # tag v4.34.0
-      NANODA_REV: 7aa17cf6d5aca6a298db935f5a317076db2d1e25 # 0.4.33
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-built-core
-      - name: Build lean4export and nanoda
-        run: |
-          mkdir "$RUNNER_TEMP/tools"; cp lean-toolchain "$RUNNER_TEMP/tools/"; cd "$RUNNER_TEMP/tools"
-          git clone -q https://github.com/leanprover/lean4export.git
-          git -C lean4export checkout -q "$LEAN4EXPORT_REV"
-          cp lean-toolchain lean4export/lean-toolchain
-          (cd lean4export && lake build)
-          git clone -q https://github.com/ammkrn/nanoda_lib.git
-          git -C nanoda_lib checkout -q "$NANODA_REV"
-          cargo build --release --locked --manifest-path nanoda_lib/Cargo.toml
-          mkdir bin; cp lean4export/.lake/build/bin/lean4export nanoda_lib/target/release/nanoda_bin bin/
       - name: Self-test (a valid proof passes, a disallowed axiom is rejected)
         run: |
-          tools="$RUNNER_TEMP/tools/bin"; mkdir "$RUNNER_TEMP/tiny"
+          bin="$(lean --print-prefix)/bin"; echo "$bin" >> "$GITHUB_PATH"; PATH="$bin:$PATH"
+          mkdir "$RUNNER_TEMP/tiny"
           echo 'theorem tiny (p : Prop) : p ∨ ¬p := Classical.em p' > "$RUNNER_TEMP/tiny/Tiny.lean"
           cp lean-toolchain "$RUNNER_TEMP/tiny/"; (cd "$RUNNER_TEMP/tiny" && lean -o Tiny.olean Tiny.lean)
-          LEAN_PATH="$RUNNER_TEMP/tiny" LEAN_SYSROOT="$(lean --print-prefix)" "$tools/lean4export" Tiny -- tiny > "$RUNNER_TEMP/tiny/tiny.ndjson"
+          LEAN_PATH="$RUNNER_TEMP/tiny" leanexport Tiny -- tiny > "$RUNNER_TEMP/tiny/tiny.ndjson"
           python3 -I tools/nanoda_config.py "$RUNNER_TEMP/tiny/tiny.ndjson" tiny > good.json
           python3 -I tools/nanoda_config.py --forbid Classical.choice "$RUNNER_TEMP/tiny/tiny.ndjson" tiny > bad.json
-          "$tools/nanoda_bin" good.json
-          if "$tools/nanoda_bin" bad.json > bad.log 2>&1; then echo "nanoda accepted a disallowed axiom"; exit 1; fi
+          nanoda_bin good.json
+          if nanoda_bin bad.json > bad.log 2>&1; then echo "nanoda accepted a disallowed axiom"; exit 1; fi
           cat bad.log; grep -q 'Classical.choice' bad.log
       - name: Export the key theorems
         run: |
           start=$(date +%s)
-          lake env "$RUNNER_TEMP/tools/bin/lean4export" CoreAudit -- $(python3 -I tools/nanoda_config.py --list) > "$RUNNER_TEMP/core.ndjson"
+          lake env leanexport CoreAudit -- $(python3 -I tools/nanoda_config.py --list) > "$RUNNER_TEMP/core.ndjson"
           echo "export: $(( $(date +%s) - start )) s, $(du -h "$RUNNER_TEMP/core.ndjson" | cut -f1), $(wc -l < "$RUNNER_TEMP/core.ndjson") lines" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Check with nanoda
         run: |
@@ -107,7 +95,7 @@ jobs:
           sudo fallocate -l 24G /swap-recheck && sudo chmod 600 /swap-recheck && sudo mkswap /swap-recheck && sudo swapon /swap-recheck
           free -g
           python3 -I tools/nanoda_config.py "$RUNNER_TEMP/core.ndjson" > core.json; cat core.json
-          /usr/bin/time -v -o time.log "$RUNNER_TEMP/tools/bin/nanoda_bin" core.json 2>&1 | tee nanoda.log
+          /usr/bin/time -v -o time.log "$(command -v nanoda_bin)" core.json 2>&1 | tee nanoda.log
           grep -E 'Elapsed|Maximum resident' time.log | tee -a "$GITHUB_STEP_SUMMARY"
           tail -n 60 nanoda.log >> "$GITHUB_STEP_SUMMARY"
       - name: Upload logs
@@ -125,33 +113,34 @@ jobs:
     if: inputs.tool == 'all' || inputs.tool == 'comparator'
     runs-on: ubuntu-latest
     timeout-minutes: 355
-    env:
-      COMPARATOR_REV: d03acab154d269c06e60e4de7e4cc85deebff94b # tag v4.34.0
-      LEAN4EXPORT_REV: 076e8e57707e813375e8f9da8bf989799ace9680 # tag v4.34.0
-      NANODA_REV: 7aa17cf6d5aca6a298db935f5a317076db2d1e25 # 0.4.33
-      LANDRUN_REV: 573aa723afb16bb1da2dbe24fc00df46cd0ad13b
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-built-core
-      - name: Build comparator and its tools
+      - name: Install the sandbox the comparator needs
         run: |
-          mkdir -p "$RUNNER_TEMP/tools/bin"; cp lean-toolchain "$RUNNER_TEMP/tools/"; cd "$RUNNER_TEMP/tools"
-          get() { git clone -q "https://github.com/$1.git" "$2"; git -C "$2" checkout -q "$3"; }
-          get leanprover/comparator comparator "$COMPARATOR_REV"
-          get leanprover/lean4export lean4export "$LEAN4EXPORT_REV"
-          get ammkrn/nanoda_lib nanoda_lib "$NANODA_REV"
-          get Zouuup/landrun landrun "$LANDRUN_REV"
-          cp lean-toolchain comparator/; cp lean-toolchain lean4export/
-          (cd comparator && lake build)
-          (cd lean4export && lake build)
-          cargo build --release --locked --manifest-path nanoda_lib/Cargo.toml
-          (cd landrun && go build -o ../bin/landrun cmd/landrun/main.go)
-          cp comparator/.lake/build/bin/comparator lean4export/.lake/build/bin/lean4export nanoda_lib/target/release/nanoda_bin bin/
-          echo "$PWD/bin" >> "$GITHUB_PATH"
-      - name: Self-test (comparator's own accept and reject cases)
-        run: cd "$RUNNER_TEMP/tools/comparator" && lean --run runtests.lean
+          sudo apt-get update -q && sudo apt-get install -yq bubblewrap
+          # Ubuntu blocks unprivileged namespaces by default; bwrap can't start without them
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          bwrap --ro-bind / / true
+      - name: Self-test (accepts a match, rejects a wrong statement and an extra axiom)
+        run: |
+          mkdir "$RUNNER_TEMP/selftest"; cp lean-toolchain "$RUNNER_TEMP/selftest/"; cd "$RUNNER_TEMP/selftest"
+          printf 'name = "selftest"\n' > lakefile.toml
+          for m in Challenge Good Wrong Extra; do printf '\n[[lean_lib]]\nname = "%s"\n' $m >> lakefile.toml; done
+          echo 'theorem t (a b : Nat) : a + b = b + a := sorry' > Challenge.lean
+          echo 'theorem t (a b : Nat) : a + b = b + a := Nat.add_comm a b' > Good.lean
+          echo 'theorem t (a b : Nat) : a + b = a + b := rfl' > Wrong.lean
+          printf 'axiom cheat (a b : Nat) : a + b = b + a\ntheorem t (a b : Nat) : a + b = b + a := cheat a b\n' > Extra.lean
+          lake update
+          for m in Good Wrong Extra; do
+            printf '{"challenge_module": "Challenge", "solution_module": "%s", "theorem_names": ["t"], "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"], "enable_nanoda": true}' $m > $m.json
+            status=0; lake comparator --config=$m.json > $m.log 2>&1 || status=$?
+            echo "== $m: exit $status"; tail -n 5 $m.log
+            if [ $m = Good ]; then [ $status = 0 ] && grep -qx 'Your solution is okay!' $m.log; else [ $status = 1 ]; fi
+          done
+          grep -q 'do not match' Wrong.log; grep -q 'cheat' Extra.log
       - name: Compare the Riemann hypothesis statement and check the proof
         run: |
           set -o pipefail
@@ -159,7 +148,7 @@ jobs:
           find .lake/build \( -name 'ChallengeRiemann*' -o -name 'SolutionRiemann*' \) -print -exec rm -rf {} +
           sudo fallocate -l 24G /swap-recheck && sudo chmod 600 /swap-recheck && sudo mkswap /swap-recheck && sudo swapon /swap-recheck
           cat ChallengeRiemann.lean
-          /usr/bin/time -v -o time.log lake env comparator comparator-riemann.json 2>&1 | tee comparator.log
+          /usr/bin/time -v -o time.log lake comparator --config=comparator-riemann.json 2>&1 | tee comparator.log
           grep -E 'Elapsed|Maximum resident' time.log | tee -a "$GITHUB_STEP_SUMMARY"
           tail -n 20 comparator.log >> "$GITHUB_STEP_SUMMARY"
           grep -qx 'Your solution is okay!' comparator.log
