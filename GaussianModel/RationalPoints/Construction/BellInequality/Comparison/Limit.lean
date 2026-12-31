@@ -29,7 +29,9 @@ theorem Null.tail {f : ∀ n, (W n).J → ℝ} {i s ε} (h : Null W 𝒰 fun n j
     (m : ∀ᶠ n in 𝒰, (W n).sum (fun j => (W n j).size * ‖g n j‖ ^ 4) ≤ μ) (p : 0 < s) (q : 0 < ε) :
     ∀ᶠ n in 𝒰, (W n).sum (fun j => (W n j).size * max (|f n j| - s) 0) ≤ μ / s ^ 3 + ε := by
   filter_upwards [m, ((size.mul_const (ε / 2)).add (h.2.mul_const ε⁻¹)).eventually_le_const (by linarith : _ < ε)] with n m l
-  refine le_trans ?_ (add_le_add (mul_le_mul_of_nonneg_right m (by positivity : 0 ≤ (s ^ 3)⁻¹)) l)
+  have m' : (W n).sum (fun j => (W n j).size * ‖g n j‖ ^ 4) * (s ^ 3)⁻¹ ≤ μ / s ^ 3 := by
+    rw [div_eq_mul_inv]; exact mul_le_mul_of_nonneg_right m (by positivity)
+  refine le_trans ?_ (add_le_add m' l)
   simp only [Stage.size, ← Stage.sum_mul_const, ← Stage.sum_add, mul_assoc, ← mul_add]
   refine Stage.sum_le _ fun j => ?_
   suffices main : max (|f n j| - s) 0 ≤ ‖g n j‖ ^ 4 * (s ^ 3)⁻¹ + (ε / 2 + (f n j - g n j i) ^ 2 * ε⁻¹) from
