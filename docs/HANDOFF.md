@@ -5,28 +5,39 @@ each port edit is explained in `PORTING.md` on the port branch.
 
 ## Resume here
 
-Rounds 1 to 11 are done. Round 12 (4 files) is pushed on `lean-v4.37.1` and being tested; check
-`gh run list` and the branch log for how it went.
+Updated 2026-12-31. Everything is pushed.
 
-1. Fix whatever in round 12 still fails, using the errors from its test run.
-2. Remove temporary profiling before finishing the round:
-   `git grep "trace.profiler true" -- GaussianModel`.
-3. Add a section to `PORTING.md`, log the totals, and start the next round from the latest full
-   build.
+**1. The 4.37.1 port is done and checked.** All checks passed; the runs are in
+`EXTRACTION_LOG.md`. It is tagged `port-lean-v4.37.1`. Next is `lean-v4.36.0`: its Mathlib already
+has the `Set` change, so many of the 4.37.1 fixes should carry over.
+
+**2. Pull request 1, the trimmed `Challenge.lean`** (say "continue the PR 1 checks")
+
+- It is being tested on the branch `test/pr-1` (worktree `../gln-pr1`). Its Python was read in full
+  and found safe; the edits made to it are in commit `abc475a`.
+- The branch needs a build of the 4.34.1 core first:
+  [run 52888652007](https://github.com/ghgit/gln-gaussian-core/actions/runs/52888652007).
+- When that is green, check `gh run list --branch test/pr-1` for the next two. Start any that is
+  missing:
+  `gh workflow run recheck.yml --ref test/pr-1 -f tool=comparator` (46 targets) and
+  `gh workflow run recheck.yml --ref test/pr-1 -f tool=regenerate`.
+- If both pass: the user decides on merging. Nothing has been posted to the pull request. Still
+  undecided is whether to rename the file, for example to `ChallengeCore.lean`. Leave out
+  `phase6_review_comment.md`, the shell script and the author's run logs.
+
+**Pull request 2** (progress counts for interrupted builds) was read and looks good. The user has not
+yet said to merge it. Shorten and move its log entry when merging.
 
 For the user to look over: the two definition edits in section 7 of `PORTING.md` on the port
-branch, mainly the matrix norm in `ClassesAndDivisors.lean`. There are no open questions.
+branch, mainly the matrix norm in `ClassesAndDivisors.lean`.
 
 ## State
 
 | Branch | State |
 |---|---|
 | `main` (Lean 4.34.1) | Done and checked: full build, axiom audit, `leanchecker`, `nanoda`, and the comparator for the Riemann hypothesis theorem. Tag `extracted-9924a35`. |
-| `lean-v4.37.1` | Port in progress: 1,978 of 2,016 modules build (99% of lines). Rounds 1 to 11 are done. |
-| `lean-v4.36.0` | Paused until 4.37.1 is finished. |
-
-Last finished full port build: [run 52878710931](https://github.com/ghgit/gln-gaussian-core/actions/runs/52878710931),
-at commit `58f2369`: 5 files failed (1 since fixed) and 33 were blocked.
+| `lean-v4.37.1` | Done and checked: build from scratch, axiom audit, `leanchecker`, `nanoda`, and the comparator for the Riemann hypothesis theorem. Tag `port-lean-v4.37.1`. |
+| `lean-v4.36.0` | Next. Paused since the start of the 4.37.1 port. |
 
 ## What the user has decided
 

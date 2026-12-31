@@ -277,3 +277,37 @@ with the first round 9 fixes, three files short
 one file short ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52878710931),
 build step 227 s): 1,978 of 2,016 modules build (99% of the lines), 4 new files fail, 33 are
 blocked.
+
+**Round 12 (4 files) and the last file: fixed. All 2,016 modules build**
+([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52880881480), commit `a50ff60`).
+This build reused earlier output for modules that had not changed. The full build before it had
+2,010 modules and one failure
+([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52879903293)).
+
+A text comparison with `main` (`tools/port/compare_decls.py`) covered 36,183 declarations. No
+theorem statement differs. 24 definitions, structures or instances do: 18 only in a proof inside
+them, and 6 in ways explained in `PORTING.md`.
+
+Still to do: a build from scratch, the axiom audit, `leanchecker`, `nanoda` and the comparator.
+
+**Build from scratch and axiom audit: passed**
+([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52880885379), commit `a50ff60`,
+no earlier build output reused except prebuilt Mathlib). All 2,016 modules in 48 minutes, peak
+memory 3.6 GiB. The six key theorems depend only on `propext`, `Classical.choice` and
+`Quot.sound`.
+
+**Independent checks of the 4.37.1 port: all passed.** They used the compiled modules saved by
+the build from scratch, with the checkers that ship with Lean 4.37.1.
+
+| Check | Result |
+|---|---|
+| `leanchecker` ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52887409095)) | All 2,016 modules and the audit file: `Foundations` 1,121 in 2,366 s, `RationalPoints` 759 in 2,818 s, the rest 137 in 443 s |
+| `nanoda`, six key theorems and all they depend on ([same run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52887409095)) | 183,546 declarations, no errors, 3 min 14 s, 3.1 GiB |
+| Comparator, Riemann hypothesis only ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52887960450)) | Same statement as `ChallengeRiemann.lean`; accepted by `nanoda` and Lean's kernel; 8 min 49 s |
+
+The first run is marked failed because its comparator job could not find `nanoda_bin`, a mistake
+in the workflow; no proof was checked in that job. The second run is the corrected one. Its
+self-test accepted a correct proof and rejected a wrong statement and an extra axiom.
+
+The comparator's documentation recommends starting with no `.lake` folder. These runs restored
+the saved build instead, after removing any compiled copy of the challenge and solution files.
