@@ -124,6 +124,8 @@ jobs:
           # Ubuntu blocks unprivileged namespaces by default; bwrap can't start without them
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           bwrap --ro-bind / / true
+          # lake looks for nanoda_bin on the PATH, not next to itself
+          echo "$(lean --print-prefix)/bin" >> "$GITHUB_PATH"
       - name: Self-test (accepts a match, rejects a wrong statement and an extra axiom)
         run: |
           mkdir "$RUNNER_TEMP/selftest"; cp lean-toolchain "$RUNNER_TEMP/selftest/"; cd "$RUNNER_TEMP/selftest"
@@ -138,9 +140,12 @@ jobs:
             printf '{"challenge_module": "Challenge", "solution_module": "%s", "theorem_names": ["t"], "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"], "enable_nanoda": true}' $m > $m.json
             status=0; lake comparator --config=$m.json > $m.log 2>&1 || status=$?
             echo "== $m: exit $status"; tail -n 5 $m.log
-            if [ $m = Good ]; then [ $status = 0 ] && grep -qx 'Your solution is okay!' $m.log; else [ $status = 1 ]; fi
+            if [ $m = Good ]; then want=0; else want=1; fi # 1 means rejected, 2 means it could not run
+            [ $status = $want ] || { echo "self-test failed: $m should exit $want"; exit 1; }
           done
-          grep -q 'do not match' Wrong.log; grep -q 'cheat' Extra.log
+          grep -qx 'Your solution is okay!' Good.log
+          grep -q 'do not match' Wrong.log
+          grep -q 'cheat' Extra.log
       - name: Compare the Riemann hypothesis statement and check the proof
         run: |
           set -o pipefail
