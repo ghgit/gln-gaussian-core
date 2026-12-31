@@ -14,9 +14,16 @@ of the original library, which is about 18 million lines.
 > - The comparator confirms that the Riemann hypothesis theorem proves exactly the statement
 >   written using only Mathlib ([ChallengeRiemann.lean](ChallengeRiemann.lean)).
 >
-> These are automated checks. The core's own definitions have not been reviewed, and the
-> comparator has not been run on the other five theorems. Details are in
-> [EXTRACTION_LOG.md](EXTRACTION_LOG.md).
+> **A port to Lean 4.37.1 is complete and passes the same checks.** It is on the
+> [`lean-v4.37.1`](https://github.com/ghgit/gln-gaussian-core/tree/lean-v4.37.1) branch,
+> tagged [`port-lean-v4.37.1`](https://github.com/ghgit/gln-gaussian-core/tree/port-lean-v4.37.1).
+> Some source files had to be edited for the newer Lean and Mathlib, so they are not identical
+> to the original, but no theorem statement was changed. Every edit is explained in
+> [PORTING.md](https://github.com/ghgit/gln-gaussian-core/blob/lean-v4.37.1/PORTING.md).
+>
+> On both versions, these are automated checks. The core's own definitions have not been
+> reviewed, and the comparator has been run only on the Riemann hypothesis theorem. Details are
+> in [EXTRACTION_LOG.md](EXTRACTION_LOG.md).
 
 ## Provenance
 
