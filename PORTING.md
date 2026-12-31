@@ -110,6 +110,12 @@ conversion automatically. It is now written as `(toFlow K).toContinuousMonoidHom
 the same function, and the surrounding facts still hold by `rfl`. All other edits are inside
 proofs or private helper lemmas.
 
+- Mathlib removed the automatic conversion in [#46439](https://github.com/leanprover-community/mathlib4/pull/46439), which made this same edit
+  to its own definitions, such as `ContinuousMulEquiv.toProfiniteGrpIso`.
+- Others did the same:
+  [TauCeti](https://github.com/TauCetiProject/TauCeti/commit/a902a033f1a28b2ffdb026083f09cf49c24b80f6)
+  (for example in `GroupTheory/Amenable/Basic.lean`).
+
 ### 6. Repairs, round 5 (36 files)
 
 Mostly the causes listed above (sets, matrix lemma names, terms Lean has to guess). New ones:
@@ -125,6 +131,12 @@ Mostly the causes listed above (sets, matrix lemma names, terms Lean has to gues
 **One of these touches a definition; meaning unchanged.** In `Statement/Codes.lean`, the
 structure `Classes` has a field named `given`. Two later fields use it as an argument, and
 now write `(given)`. The parentheses only affect parsing.
+
+- Lean reserved the word in signatures in
+  [#14825](https://github.com/leanprover/lean4/pull/14825).
+- Others hit the same problem:
+  [Nerodia, in downstream-lean4](https://github.com/leanprover/downstream-lean4/commit/93f75da51f2a177dc25b40e5172834cd6eedc353)
+  escaped an argument of that name as `«given»`. That is another way to write the same name.
 
 ### 7. Repairs, round 6 (41 files)
 
@@ -148,8 +160,16 @@ arithmetic. New ones:
   `SeminormedAddGroup.toESeminormedAddMonoid.toContinuousENorm`. Mathlib removed the first
   instance and builds the second from the same norm with the same continuity proof. The
   extra fields of the larger structure are proofs and the existing addition on matrices.
+  - Mathlib replaced the instance in [#43172](https://github.com/leanprover-community/mathlib4/pull/43172).
+  - Others did the same: TauCeti had the
+    [same expression](https://github.com/TauCetiProject/TauCeti/pull/5745) for the extended norm on real symmetric matrices, and
+    [changed it](https://github.com/TauCetiProject/TauCeti/commit/1f9b4414105d86e487a4ac4c3d3397076a44d0d2) to
+    `ESeminormedAddMonoid.toContinuousENorm`, leaving Lean to find the first step. It writes
+    [the full path](https://github.com/TauCetiProject/TauCeti/commit/8a39203840796a3b4d02667bbd86b4e4a4a762d8), as here, for
+    operators.
 - `Foundations/CodesAndCurves/Divisors/Defs.lean`: two fields of the structure `Spread` now
-  write `(given P a)`. The parentheses only affect parsing.
+  write `(given P a)`. The parentheses only affect parsing. The cause, and the other project
+  that hit it, are the same as for `Classes` in section 6.
 
 ### 8. Repairs, round 7 (45 files)
 
