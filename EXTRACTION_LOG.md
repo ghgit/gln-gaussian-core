@@ -343,8 +343,8 @@ were run again with the new name, on `test/pr-1` at commit `4d00572`:
 | Comparator, 46 targets ([same run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52963633950)) | Accepted by `nanoda` and Lean's kernel; 24 min 50 s, 11.1 GiB |
 | Generating the files again ([run](https://github.com/ghgit/gln-gaussian-core/actions/runs/52963637472)) | All three identical; script tests passed |
 
-The merge has the tested files, without the job that generates them again, which stays on
-`test/pr-1`. Left out of the merge: the author's run logs, review comment file and comparator
+The merge has the tested files, without the job that generates them again, which was only on
+`test/pr-1` (since deleted). Left out of the merge: the author's run logs, review comment file and comparator
 shell script. The 46-target check has not been run on the Lean 4.37.1 port.
 
 **The 46-target check on the Lean 4.37.1 port: passed (2026-12-31).** `main` was merged into
