@@ -16,9 +16,10 @@ Updated 2026-12-31. Everything is pushed.
 of `EXTRACTION_LOG.md`.
 
 - The comparator job in `recheck.yml` now checks both the Riemann hypothesis and the 46 targets.
-  It needs a saved full build of the branch it runs on; `main` has none at the moment, `test/pr-1`
-  does. To make one, run `build.yml` with `-f scope=full -f resume=false` (about 2 hours).
-- The job that generates the files again is only on `test/pr-1` (`-f tool=regenerate`).
+  It needs a saved full build of the branch it runs on; `main` has none at the moment.
+  To make one, run `build.yml` with `-f scope=full -f resume=false` (about 2 hours).
+- The workflow job that generated the files again was on the test branch, now deleted. The steps
+  are in `docs/phase6_heavy_runner.md`.
 - On `lean-v4.37.1`, `ChallengeCore.lean` is an edited copy (`PORTING.md`, section 14), so it can't
   be generated again there. `-f tool=targets` checks quickly that its definitions match the core
   and that `comparator.json` lists the right helpers; run it before the comparator.
